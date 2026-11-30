@@ -135,8 +135,11 @@ export interface PnlResult {
   lucro_real_com_frustrados: Cents;
   /** lucro_real − lucro_afterpay (o "buraco" que o Afterpay não mostra). */
   diferenca_afterpay: Cents;
-  /** O lucro do BlueSales: o lucro real SEM os custos variáveis (imposto,
-   *  ferramentas…), que o BlueSales não tem. É o do card do topo. */
+  /** O "Lucro total" do BlueSales (card do topo): o lucro real SEM os custos
+   *  variáveis (imposto, ferramentas…), que o BlueSales não tem, e SEM o
+   *  custo real de frustração — o card dele não desconta (29/11/2026: card
+   *  26.794,84 = Lucro líquido do P&L 25.862,85 + frustração 932,00). A
+   *  frustração continua descontada no Lucro Real da Demonstração. */
   lucro_sem_variaveis: Cents;
   margem_sem_variaveis: number;
 
@@ -354,7 +357,7 @@ export function calcularPnl(
   const margem_real = safeDiv(lucro_real, receita_aprovada);
   const lucro_real_com_frustrados = receita_aprovada - (custosBase + valor_frustrado);
   const diferenca_afterpay = lucro_real - lucro_afterpay;
-  const lucro_sem_variaveis = receita_aprovada - (custos_afterpay + desconto_frustrados);
+  const lucro_sem_variaveis = receita_aprovada - custos_afterpay;
   const margem_sem_variaveis = safeDiv(lucro_sem_variaveis, receita_aprovada);
 
   const valor_pendente = valor_agendado - receita_aprovada;

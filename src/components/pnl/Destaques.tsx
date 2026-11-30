@@ -294,7 +294,7 @@ export function Destaques({
             Icon={TrendingUp}
             cor={lucroPositivo ? COR.verde : COR.vermelho}
             rotulo={lucroPositivo ? 'Lucro total' : 'Prejuízo total'}
-            sub={`Sem custos variáveis · margem ${formatPercent(pnl.margem_sem_variaveis)}`}
+            sub={`Sem custos variáveis e frustração · margem ${formatPercent(pnl.margem_sem_variaveis)}`}
             selo={selo}
           />
           <div className="flex items-end justify-between gap-3 mt-auto pt-5">

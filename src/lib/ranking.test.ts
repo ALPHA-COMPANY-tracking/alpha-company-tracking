@@ -367,10 +367,12 @@ describe('lucro por vendedor (coluna "Lucro" do Ranking do BlueSales)', () => {
     const pnl = calcularPnl(dailies, [], periodo, { descontarFrustrados: 'real' }, p);
     const linhas = rankingVendedores(p, dailies, periodo);
     const soma = linhas.reduce((s, l) => s + l.lucro, 0);
-    // O card "Lucro total" do BlueSales = P&L + custo de frustração. Só a
+    // O card "Lucro total" do BlueSales = P&L + custo de frustração = soma
+    // dos vendedores; o nosso card também (lucro_sem_variaveis). Só a
     // cobrança é arredondada por vendedor: no máximo 1 centavo cada.
     expect(pnl.desconto_frustrados).toBeGreaterThan(0);
-    expect(Math.abs(soma - (pnl.lucro_sem_variaveis + pnl.desconto_frustrados))).toBeLessThanOrEqual(linhas.length);
+    expect(Math.abs(soma - pnl.lucro_sem_variaveis)).toBeLessThanOrEqual(linhas.length);
+    expect(pnl.lucro_sem_variaveis - pnl.desconto_frustrados).toBe(pnl.lucro_real); // sem custos variáveis aqui
     expect(linhas.reduce((s, l) => s + l.custos.anuncio, 0)).toBe(anuncioDoPeriodo(dailies, periodo));
   });
 
