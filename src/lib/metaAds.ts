@@ -89,7 +89,7 @@ export interface CambioAoVivo {
   regra: RegraDolar | null;
   /** A última PTAX que o Banco Central publicou. */
   ultima?: Ptax | null;
-  /** A PTAX que vale para o gasto de hoje (a do último dia útil antes de hoje). */
+  /** A PTAX que vale para o gasto de hoje (a de hoje, se já saiu; senão a do último dia útil). */
   vigente?: Ptax | null;
   /** O dólar de hoje, com spread e IOF. */
   hoje?: number | null;

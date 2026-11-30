@@ -1107,7 +1107,8 @@ function LinhaCambio(p: {
 /**
  * Câmbio das contas em dólar, como o BlueSales (27/11/2026): PTAX de venda
  * do Banco Central + spread do banco + IOF. Cada dia guarda o câmbio usado
- * (a PTAX do último dia útil antes dele); mudar spread ou IOF vale da data
+ * (a PTAX do próprio dia, assim que sai por volta das 13h; antes disso e em
+ * fim de semana, a do último dia útil); mudar spread ou IOF vale da data
  * escolhida em diante e não mexe nos dias de antes.
  */
 function CambioDolar(p: {
@@ -1122,10 +1123,6 @@ function CambioDolar(p: {
   const regraHoje = regraDoDia(p.hoje, p.regras);
   const ptaxHoje = ehPtax(regraHoje) ? regraHoje : null;
   const vigente = p.cambio?.vigente ?? null;
-  const ultima = p.cambio?.ultima ?? null;
-  // A PTAX publicada hoje à tarde só vale a partir de amanhã (só diz isso se
-  // o gasto de hoje é pela PTAX).
-  const novaParaAmanha = ptaxHoje && ultima && vigente && ultima.data > vigente.data ? ultima : null;
   /** Desde quando vale o spread (ou o IOF) de hoje: volta enquanto o dia de
    *  antes tinha o mesmo valor — mudar só o IOF não muda a data do spread. */
   const desdeDe = (qual: 'spread' | 'iof'): string | undefined => {
@@ -1207,21 +1204,17 @@ function CambioDolar(p: {
             {p.cambio?.hoje != null ? `R$ ${numBR(p.cambio.hoje, 4)}` : '—'}
           </span>
         </div>
-        {((regraHoje && !ehPtax(regraHoje)) || novaParaAmanha) && (
+        {regraHoje && !ehPtax(regraHoje) && (
           <div className="py-2.5 text-[11.5px] text-dim2 leading-relaxed">
-            {!ptaxHoje && regraHoje && !ehPtax(regraHoje) && (
-              <>
-                Hoje vale a taxa fixa de <b className="text-dim">R$ {numBR(regraHoje.valor)}</b>
-                {regraHoje.desde !== SEMPRE && <> (desde {formatData(regraHoje.desde)})</>}. Ao salvar spread ou IOF, o dólar
-                passa a ser a PTAX do Banco Central + spread + IOF a partir da data escolhida.{' '}
-              </>
-            )}
-            {novaParaAmanha && (
-              <>
-                O Banco Central já publicou a PTAX de {quandoPtax(novaParaAmanha)} (R$ {numBR(novaParaAmanha.venda, 4)}): ela vale
-                a partir de amanhã — o gasto de hoje fica com a de {quandoPtax(vigente!)}.
-              </>
-            )}
+            Hoje vale a taxa fixa de <b className="text-dim">R$ {numBR(regraHoje.valor)}</b>
+            {regraHoje.desde !== SEMPRE && <> (desde {formatData(regraHoje.desde)})</>}. Ao salvar spread ou IOF, o dólar
+            passa a ser a PTAX do Banco Central + spread + IOF a partir da data escolhida.
+          </div>
+        )}
+        {ptaxHoje && vigente && vigente.data < p.hoje && (
+          <div className="py-2.5 text-[11.5px] text-dim2 leading-relaxed">
+            A PTAX de hoje sai por volta das 13h; até lá o gasto de hoje usa a de {quandoPtax(vigente)} e troca sozinho na
+            próxima sincronização.
           </div>
         )}
         <details className="py-2.5 group">

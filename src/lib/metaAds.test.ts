@@ -22,7 +22,7 @@ import {
   normalizarConta,
   novaCotacaoDesde,
   novaRegraPtax,
-  ptaxAntesDe,
+  ptaxDoDia,
   regraDoDia,
   SEMPRE,
   ultimaRegraPtax,
@@ -431,11 +431,44 @@ describe('câmbio do BlueSales: PTAX + spread + IOF (27/11/2026)', () => {
     expect(cot.at(-1)).toEqual({ data: '2026-11-26', venda: 5.7446, hora: '13:11' });
   });
 
-  it('o dia usa a PTAX do último dia útil ANTES dele (a de hoje à tarde vale amanhã)', () => {
-    expect(ptaxAntesDe(ptax, '2026-11-27')?.venda).toBe(5.7446);
-    expect(ptaxAntesDe(ptax, '2026-11-26')?.venda).toBe(5.95); // a do próprio dia não vale ainda
-    expect(ptaxAntesDe(ptax, '2026-11-20')?.venda).toBe(5.9); // feriado: a do último dia útil
-    expect(ptaxAntesDe(ptax, '2026-11-19')).toBeNull();
+  it('o dia usa a PTAX DELE assim que sai; antes disso (e em feriado) a do último dia útil', () => {
+    expect(ptaxDoDia(ptax, '2026-11-26')?.venda).toBe(5.7446); // a do próprio dia
+    expect(ptaxDoDia(ptax, '2026-11-27')?.venda).toBe(5.7446); // a de 27/11 ainda não saiu
+    expect(ptaxDoDia(ptax, '2026-11-20')?.venda).toBe(5.9); // feriado: a do último dia útil
+    expect(ptaxDoDia(ptax, '2026-11-18')).toBeNull();
+  });
+
+  it('27/11/2026 como no BlueSales: depois das 13:21 o dia passa para a PTAX dele (R$ 5,5430)', () => {
+    const comA27 = [...ptax, { data: '2026-11-27', venda: 5.543, hora: '13:21' }];
+    const opts = { regras, dias: {}, fixa: 6.15, ptax: comA27 };
+    expect(cambioDoDia('2026-11-27', opts)).toBe(5.8756); // 5,5430 × 1,06
+    expect(cambioDoDia('2026-11-28', opts)).toBe(5.8756); // sábado: a de sexta
+    expect(cambioDoDia('2026-11-29', opts)).toBe(5.8756); // domingo
+  });
+
+  it('o gasto real de 27/11 (US$ 199,49 + US$ 307,88) com a PTAX do dia: o Resultado Diário do BlueSales', async () => {
+    const { f } = fetchFalso([
+      [/act_1\/insights/, { data: [{ spend: '199.49', account_currency: 'USD', date_start: '2026-11-27' }] }],
+      [/act_2\/insights/, { data: [{ spend: '307.88', account_currency: 'USD', date_start: '2026-11-27' }] }],
+      [
+        /olinda\.bcb\.gov\.br/,
+        { value: [...PTAX.value, { cotacaoVenda: 5.543, dataHoraCotacao: '2026-11-27 13:21:05.123456' }] },
+      ],
+    ]);
+    const dias = await gastoMetaPorDia({
+      fetch: f,
+      token: 't',
+      contas: ['1', '2'],
+      desde: '2026-11-27',
+      ate: '2026-11-27',
+      cotacaoFixa: 6.15,
+      cotacaoDoDia: (d, p) => cambioDoDia(d, { regras, dias: {}, fixa: 6.15, ptax: p }),
+      precisaPtax: true,
+    });
+    // BlueSales: R$ 2.981,09 (ele não arredonda o câmbio em 4 casas; aqui
+    // 5,8756 dá 1 centavo a mais). Com a PTAX de 26/11 eram R$ 3.089,52.
+    expect(dias[0].partes.map((x) => x.cotacao)).toEqual([5.8756, 5.8756]);
+    expect(Math.abs(dias[0].reais - 2981.09)).toBeLessThanOrEqual(0.01);
   });
 
   it('câmbio efetivo = PTAX × (1 + spread) × (1 + IOF), com 4 casas', () => {
@@ -524,7 +557,7 @@ describe('câmbio do BlueSales: PTAX + spread + IOF (27/11/2026)', () => {
     expect(usaPtax(regras, { '2026-11-27': 6.01 }, '2026-11-25', '2026-11-27')).toBe(false);
   });
 
-  it('a sincronização: 26/11 a R$ 6,15 e 27/11 a PTAX de 26/11 + 6% (R$ 6,0893)', async () => {
+  it('a sincronização: 26/11 a R$ 6,15 e 27/11, antes de sair a PTAX dele, a de 26/11 + 6% (R$ 6,0893)', async () => {
     const { f, chamadas } = fetchFalso([
       [
         /insights/,

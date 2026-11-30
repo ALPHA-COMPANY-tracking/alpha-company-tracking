@@ -376,16 +376,19 @@ export interface Ptax {
 }
 
 /**
- * PTAX que vale para o gasto de um dia: a do último dia útil ANTES dele — a
- * que estava publicada quando o dia começou. É a que o BlueSales guarda no
- * dia (27/11/2026: "Cotação do dia R$ 5,7446 · 26/11 às 13:11", e o gasto de
- * 27/11 a R$ 5,7446 × 1,06 = R$ 6,0893). Fim de semana e feriado caem no
- * último dia útil, e a PTAX do próprio dia (publicada à tarde) só vale a
- * partir do dia seguinte.
+ * PTAX que vale para o gasto de um dia: a do PRÓPRIO dia, assim que o Banco
+ * Central publica (fechamento, ~13h); antes disso, e em fim de semana ou
+ * feriado, a do último dia útil antes dele. É a que o BlueSales usa: na manhã
+ * de 27/11/2026 ele gravou 27/11 com a de 26/11 (R$ 5,7446 × 1,06 = 6,0893),
+ * mas depois que saiu a de 27/11 (R$ 5,5430, 13:21) a sincronização refez o
+ * dia com ela — em 29/11 o Resultado Diário dele mostrava 27/11 = R$ 2.981,09
+ * = US$ 507,37 × 5,5430 × 1,06 (com a de 26/11 dava R$ 3.089,52).
+ * A sincronização daqui refaz os últimos dias a cada 30 min, então o dia
+ * passa sozinho para a PTAX dele quando ela sai.
  */
-export function ptaxAntesDe(cotacoes: Ptax[], dia: string): Ptax | null {
+export function ptaxDoDia(cotacoes: Ptax[], dia: string): Ptax | null {
   let achada: Ptax | null = null;
-  for (const c of cotacoes) if (c.data < dia && (!achada || c.data > achada.data)) achada = c;
+  for (const c of cotacoes) if (c.data <= dia && (!achada || c.data > achada.data)) achada = c;
   return achada;
 }
 
@@ -544,8 +547,8 @@ export function usaPtax(regras: RegraDolar[], dias: Record<string, number>, desd
 
 /**
  * Dólar de um dia, com tudo: o digitado para o dia (o valor exato do
- * cartão); senão a regra que vale nele — fixa, ou PTAX do último dia útil
- * antes dele × (1 + spread) × (1 + IOF). Sem regra, `fixa`. Regra de PTAX
+ * cartão); senão a regra que vale nele — fixa, ou PTAX do dia (ptaxDoDia)
+ * × (1 + spread) × (1 + IOF). Sem regra, `fixa`. Regra de PTAX
  * sem a cotação do Banco Central ERRA de propósito: melhor não gravar do que
  * gravar o gasto com a taxa errada.
  */
@@ -558,7 +561,7 @@ export function cambioDoDia(
   const regra = regraDoDia(dia, opts.regras);
   if (!regra) return opts.fixa;
   if (!ehPtax(regra)) return regra.valor;
-  const p = ptaxAntesDe(opts.ptax ?? [], dia);
+  const p = ptaxDoDia(opts.ptax ?? [], dia);
   if (!p) throw new Error(`Sem a cotação PTAX do Banco Central para ${dia}: tente de novo em alguns minutos.`);
   return cambioEfetivo(p.venda, regra.spread, regra.iof);
 }

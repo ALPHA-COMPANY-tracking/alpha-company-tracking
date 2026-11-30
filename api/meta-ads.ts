@@ -418,7 +418,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         cambio = {
           ...cambio,
           ultima: ptax[ptax.length - 1] ?? null,
-          vigente: meta.ptaxAntesDe(ptax, hojeSP),
+          vigente: meta.ptaxDoDia(ptax, hojeSP),
           hoje: meta.cambioDoDia(hojeSP, { regras: efetiva.cotacoes_usd, dias: efetiva.cotacoes_dia, fixa: efetiva.cotacao_usd, ptax }),
         };
       } catch (e) {
