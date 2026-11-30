@@ -5,7 +5,7 @@ import { addDias } from '@/lib/dates';
 import { FRUSTRACAO_PREVISTA, planoDaMeta, preverMes } from '@/lib/previsao';
 
 const HOJE = '2026-10-10';
-const PLANO = 'DERMAX PREMIUM - 6 POTE'; // produto 83 + frete 33 = 116
+const PLANO = 'DERMAX PREMIUM - 6 POTE'; // produto 80 + frete 31 = 111
 
 let n = 0;
 const ped = (status: string, data: string, extra: Partial<Pedido> = {}): Pedido => ({
@@ -68,13 +68,13 @@ describe('Previsão do Mês', () => {
   it('entregue que não paga perde a média das frustrações depois de entregue; sem histórico, o pedido inteiro', () => {
     const entregue = ped('entregue', '2026-10-08');
     const com = preverMes([...historico(), entregue], dailies, [], HOJE);
-    // Histórico: a perda de cobrança (produto 83 + frete 33).
-    expect(com.lucro.frustracao_prevista).toBe(Math.round(0.2 * 116 * 100));
+    // Histórico: a perda de cobrança (produto 80 + frete 31).
+    expect(com.lucro.frustracao_prevista).toBe(Math.round(0.2 * 111 * 100));
     expect(com.linhas.find((l) => l.etapa === 'aguardando')!.previsto).toBe(58_800);
     // Sem nenhuma frustração depois de entregue no histórico: conta produto + frete.
     const semFalhaEntregue = historico().filter((p) => p.status !== 'perda_de_cobranca');
     const sem = preverMes([...semFalhaEntregue, entregue], dailies, [], HOJE);
-    expect(sem.lucro.frustracao_prevista).toBe(Math.round(0.2 * 116 * 100));
+    expect(sem.lucro.frustracao_prevista).toBe(Math.round(0.2 * 111 * 100));
   });
 
   it('pedido em rota: valor × chance de pagar, e o pagamento cai no dia certo do gráfico', () => {
@@ -92,7 +92,7 @@ describe('Previsão do Mês', () => {
   it('negociação e pedido parado demais ficam fora, com a perda se não pagarem', () => {
     expect(pr.fora.negociacao).toEqual({ qtd: 1, valor: 73_500 });
     expect(pr.fora.parados).toEqual({ qtd: 1, valor: 73_500 });
-    expect(pr.fora.perda_se_nao_pagarem).toBe(2 * 11_600);
+    expect(pr.fora.perda_se_nao_pagarem).toBe(2 * 11_100);
     expect(pr.linhas.find((l) => l.etapa === 'aguardando')!.qtd).toBe(0);
   });
 
@@ -100,10 +100,10 @@ describe('Previsão do Mês', () => {
     expect(pr.linhas.map((l) => l.etapa)).toEqual(['aguardando', 'rota', 'preparo']);
     const l = pr.lucro;
     expect(l.previsto).toBe(l.ate_agora + l.receita_prevista - l.custos_da_receita - l.frustracao_prevista);
-    // Frustração prevista: o pedido em rota não paga em 20% dos casos e perde 116.
-    expect(l.frustracao_prevista).toBe(Math.round(0.2 * 116 * 100));
-    // Custos do que deve entrar: 80% × (produto 83 + frete 33 + 6% de comissão sobre 735).
-    expect(l.custos_da_receita).toBe(Math.round(0.8 * (116 + 735 * 0.06) * 100));
+    // Frustração prevista: o pedido em rota não paga em 20% dos casos e perde 111.
+    expect(l.frustracao_prevista).toBe(Math.round(0.2 * 111 * 100));
+    // Custos do que deve entrar: 80% × (produto 80 + frete 31 + 6% de comissão sobre 735).
+    expect(l.custos_da_receita).toBe(Math.round(0.8 * (111 + 735 * 0.06) * 100));
   });
 
   it('o gráfico termina no faturamento do mês; o que paga depois do dia 31 conta no total', () => {
@@ -123,19 +123,19 @@ describe('Previsão do Mês', () => {
 
 describe('Meta de lucro do mês', () => {
   // Mesma base: 5 pedidos agendados nos últimos 30 dias, todos de R$ 735,
-  // PETER (5% + 1% de cobrança), pix. Perda média de frustração: 116.
+  // PETER (5% + 1% de cobrança), pix. Perda média de frustração: 111.
   const pedidos = [...historico(), ped('enviados', '2026-10-08'), ped('entregue', '2026-09-20'), ped('negociacao', '2026-09-22')];
   const dailies = Array.from({ length: 7 }, (_, i) => dia(addDias('2026-10-03', i), 100)); // R$ 700 em anúncio
   const pr = preverMes(pedidos, dailies, [], HOJE);
 
   it('quanto rende uma venda nova: 80% pagam, 20% frustram, menos o anúncio', () => {
     const plano = planoDaMeta(pr.lucro.previsto + 100_000, pr, pedidos, dailies, HOJE);
-    // Venda nova paga o frete de agora (R$ 31): 0,8 × (735 − 83 − 31 − 6% de 735) − 0,2 × 116
-    // = 438,32; anúncio 700 ÷ 5 = 140.
-    expect(plano.venda!.lucro_antes_do_anuncio).toBe(43_832);
+    // Venda nova paga o frete de agora (R$ 31): 0,8 × (735 − 80 − 31 − 6% de 735) − 0,2 × 111
+    // = 441,72; anúncio 700 ÷ 5 = 140.
+    expect(plano.venda!.lucro_antes_do_anuncio).toBe(44_172);
     expect(plano.venda!.anuncio).toBe(14_000);
-    expect(plano.venda!.lucro).toBe(29_832);
-    // Faltam R$ 1.000 → 4 vendas (3,35 arredonda para cima), 3 pagas, em 22 dias.
+    expect(plano.venda!.lucro).toBe(30_172);
+    // Faltam R$ 1.000 → 4 vendas (3,31 arredonda para cima), 3 pagas, em 22 dias.
     expect(plano.falta).toBe(100_000);
     expect(plano.vendas).toBe(4);
     expect(plano.pagas).toBe(3);

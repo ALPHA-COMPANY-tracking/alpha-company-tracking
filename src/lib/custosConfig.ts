@@ -10,50 +10,48 @@ import { diaSP, isDentro } from '@/lib/dates';
 import { dataAprovacaoPedido, foraDoAgendado, pedidosAtivos, statusBucket } from '@/lib/pedidos';
 
 /** Custo do produto (COGS) por plano — detectado pelo texto do plano.
- *  Valores conferidos contra o P&L real do BlueSales.
+ *  Valores = coluna "Custo produto" da tela Planos do BlueSales
+ *  (app.bluvesales.com.br/plans). Em 29/11/2026 ela estava com a cápsula a
+ *  R$ 8,00 (antes 8,50) e o BlueSales recalculou TODO o histórico com ela —
+ *  "Custo dos produtos" do P&L dele, ao centavo com esta tabela: ago
+ *  3.017,00 · set 8.266,00 · out 10.492,50 · nov (01–29) 11.597,50. Por isso
+ *  a tabela não tem data: vale para todos os meses, como lá.
  *
  *  Plano que não casar com nenhuma regra entra com custo ZERO e infla o
  *  lucro em silêncio. Por isso `planosSemCusto` existe: a tela avisa em
- *  vez de deixar passar. Ao cadastrar plano novo no BlueSales, some a
- *  linha aqui e em api/lib-custos.ts. */
+ *  vez de deixar passar. Ao cadastrar plano novo no BlueSales (ou mudar o
+ *  custo de um), mude a linha aqui e em api/lib-custos.ts. */
 export const CUSTO_PRODUTO: { match: RegExp; custo: number }[] = [
-  { match: /6\s*pote/i, custo: 83.0 },
-  { match: /4\s*pote/i, custo: 41.0 }, // tratamento de 4 meses, a partir de 04/09/2026
-  { match: /3\s*pote/i, custo: 32.5 },
-  // "(PROMO) - 3 MESES", desde 16/10/2026: o mesmo custo do 3 potes —
-  // 3 cápsulas × R$ 8,50 + gotas R$ 7,00 = R$ 32,50.
+  // 6 cápsulas × 8,00 + gotas 7,00 + sérum e creme 25,00.
+  { match: /6\s*pote/i, custo: 80.0 },
+  { match: /4\s*pote/i, custo: 39.0 }, // 4 × 8,00 + 7,00
+  { match: /3\s*pote/i, custo: 31.0 }, // 3 × 8,00 + 7,00
+  // "(PROMO) - 3 MESES": o BlueSales manteve R$ 32,50 (a conta antiga).
   { match: /(^|\D)3\s*mes/i, custo: 32.5 },
-  // "(PROMO) - 4 MESES", desde 17/10/2026: o mesmo custo do 4 potes —
-  // 4 cápsulas × R$ 8,50 + gotas R$ 7,00 = R$ 41,00.
-  { match: /(^|\D)4\s*mes/i, custo: 41.0 },
-  // "(PROMO) - 6 MESES (Sem Creme e Sérum)", desde 11/2026: só cápsula e
-  // gotas — 6 cápsulas × R$ 8,50 + gotas R$ 7,00 = R$ 58,00 (o 6 potes
-  // completo, com sérum e creme, é R$ 83,00).
-  { match: /(^|\D)6\s*mes/i, custo: 58.0 },
-  // "DERMAX PREMIUM - 1 POTE + 1 GOTA", desde 19/10/2026:
-  // 1 frasco de cápsula R$ 8,50 + 1 de gotas R$ 7,00 = R$ 15,50.
-  { match: /(^|\D)1\s*pote/i, custo: 15.5 },
-  // Tratamento de 2 meses, desde 21/10/2026 ("2 POTE + 1 GOTA" e a promo
-  // "2 MESES"): 2 cápsulas × R$ 8,50 + gotas R$ 7,00 = R$ 24,00.
-  { match: /(^|\D)2\s*pote/i, custo: 24.0 },
-  { match: /(^|\D)2\s*mes/i, custo: 24.0 },
-  // "2 CREMES E 2 SERUNS", desde 11/2026: creme R$ 12,50 e sérum R$ 12,50
-  // (os mesmos R$ 25,00 que separam o 6 potes completo do sem creme e sérum)
-  // → 2 × 12,50 + 2 × 12,50 = R$ 50,00.
+  // "(PROMO) - 4 MESES (Sem Creme e Sérum)": 4 × 8,00 + 7,00.
+  { match: /(^|\D)4\s*mes/i, custo: 39.0 },
+  // "(PROMO) - 6 MESES (Sem Creme e Sérum)": só cápsula e gotas — 6 × 8,00
+  // + 7,00 (o 6 potes completo, com sérum e creme, é R$ 80,00).
+  { match: /(^|\D)6\s*mes/i, custo: 55.0 },
+  // "DERMAX PREMIUM - 1 POTE + 1 GOTA": cápsula 8,00 + gotas 7,00.
+  { match: /(^|\D)1\s*pote/i, custo: 15.0 },
+  // Tratamento de 2 meses ("2 POTE + 1 GOTA" e a promo "2 MESES"): 2 × 8,00 + 7,00.
+  { match: /(^|\D)2\s*pote/i, custo: 23.0 },
+  { match: /(^|\D)2\s*mes/i, custo: 23.0 },
+  // "2 CREMES E 2 SERUNS": creme R$ 12,50 e sérum R$ 12,50, dois de cada.
   { match: /(^|\D)2\s*crem.*\D2\s*s[eé]r/i, custo: 50.0 },
 ];
 
 /**
  * Frete por pacote, com a data em que passou a valer (mais recente
  * primeiro). Vale o dia em que o pacote SAIU (enviado_em); sem ele, o do
- * agendamento. R$ 31,00 desde 14/10/2026 (antes R$ 33,00 — setembro e
- * outubro até o dia 13 fecharam com o BlueSales assim).
+ * agendamento. Foi R$ 33,00 até 13/10/2026 e R$ 31,00 desde 14/10, mas em
+ * 29/11/2026 o BlueSales já recalculava o passado inteiro com R$ 31,00 (P&L:
+ * ago 42 × 31 = 1.302 · set 124 × 31 = 3.844 · out 185 × 31 = 5.735 · nov
+ * 251 × 31 = 7.781) — então vale R$ 31,00 em qualquer data, como lá.
  * Frete novo = linha nova AQUI e em api/lib-custos.ts (há teste comparando).
  */
-export const FRETES: { desde: IsoDate; valor: number }[] = [
-  { desde: '2026-10-14', valor: 31.0 },
-  { desde: '0000-01-01', valor: 33.0 },
-];
+export const FRETES: { desde: IsoDate; valor: number }[] = [{ desde: '0000-01-01', valor: 31.0 }];
 
 /** Frete de agora: vendas que ainda vão acontecer (meta, projeções). */
 export const FRETE_ATUAL = FRETES[0].valor;

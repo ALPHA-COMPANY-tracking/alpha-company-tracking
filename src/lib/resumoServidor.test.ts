@@ -61,8 +61,8 @@ describe('montarResumo', () => {
     expect(r.valor_agendado).toBe(735);
     expect(r.receita).toBe(735);
     expect(r.qtd_pagamentos).toBe(1);
-    // 735 − (2,50 + 83 + 33 + 36,63 + 7,35 + 200) = 372,53
-    expect(r.lucro).toBe(372.53);
+    // 735 − (2,50 + 80 + 31 + 36,62 + 7,35 + 200) = 377,53
+    expect(r.lucro).toBe(377.53);
     expect(r.roas).toBeCloseTo(3.675, 3);
   });
 

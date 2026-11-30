@@ -37,7 +37,7 @@ function pago(id: string, valor: number, dataPgto: string, plano: string): Pedid
 }
 
 describe('taxa de plataforma (lançada por dia)', () => {
-  it('reproduz o P&L do BlueSales de 28/08/2026 ao centavo', () => {
+  it('um pagamento de 3 potes com taxa lançada: a conta linha a linha', () => {
     const periodo: Periodo = { inicio: '2026-08-28', fim: '2026-08-28' };
     const pedidos: Pedido[] = [
       pago('pago-1', 435, '2026-08-28', '3 POTE'),
@@ -56,12 +56,12 @@ describe('taxa de plataforma (lançada por dia)', () => {
 
     expect(pnl.receita_aprovada).toBe(43_500); // R$ 435,00
     expect(pnl.taxas_plataforma).toBe(250); // R$ 2,50 (valor real do dia)
-    expect(pnl.custo_produtos).toBe(3_250); // R$ 32,50
-    expect(pnl.frete).toBe(3_300); // R$ 33,00
+    expect(pnl.custo_produtos).toBe(3_100); // R$ 31,00
+    expect(pnl.frete).toBe(3_100); // R$ 31,00
     expect(pnl.comissoes_vendedor).toBe(2_163); // 5% × (435 − 2,50) = R$ 21,63
     expect(pnl.comissoes_cobranca).toBe(435); // 1% = R$ 4,35
-    expect(pnl.custos_afterpay).toBe(9_398); // R$ 93,98
-    expect(pnl.lucro_real).toBe(34_102); // BlueSales: R$ 341,03 (1 centavo de arredondamento)
+    expect(pnl.custos_afterpay).toBe(9_048); // R$ 90,48
+    expect(pnl.lucro_real).toBe(34_452); // 435 − 90,48 = R$ 344,52
     expect(pnl.valor_agendado).toBe(411_000); // R$ 4.110,00 · 6 pedidos
     expect(pnl.qtd_agendados).toBe(6);
   });
@@ -77,7 +77,7 @@ describe('taxa de plataforma (lançada por dia)', () => {
 
     expect(pnl.taxas_plataforma).toBe(0);
     expect(pnl.comissoes_vendedor).toBe(7_350); // 5% × 1470 = R$ 73,50
-    expect(pnl.lucro_real).toBe(89_880); // BlueSales: R$ 898,80 ✓
+    expect(pnl.lucro_real).toBe(90_880); // BlueSales (P&L de 15/08 em 29/11/2026): R$ 908,80 ✓
   });
 
   it('reproduz o P&L do BlueSales de 28/08 (2 pagamentos, Ads R$ 803)', () => {
@@ -91,7 +91,9 @@ describe('taxa de plataforma (lançada por dia)', () => {
     expect(pnl.receita_aprovada).toBe(117_000); // R$ 1.170,00
     expect(pnl.taxas_plataforma).toBe(250); // R$ 2,50
     expect(pnl.comissoes_vendedor).toBe(5_838); // 5% × (1170 − 2,50) = R$ 58,38
-    expect(pnl.lucro_real).toBe(11_292); // BlueSales: R$ 112,92 ✓
+    // BlueSales (P&L de 28/08 em 29/11/2026): produto 111,00 · frete 62,00 · lucro
+    // R$ 121,42 antes dos R$ 142,00 de frustração dos pedidos do dia (não estão aqui).
+    expect(pnl.lucro_real).toBe(12_142);
   });
 
   it('conta o pagamento mesmo sem nenhum agendamento no dia (caso 30/08)', () => {
@@ -117,11 +119,11 @@ describe('taxa de plataforma (lançada por dia)', () => {
     expect(pnl.receita_aprovada).toBe(73_500); // R$ 735,00
     expect(pnl.qtd_pagamentos).toBe(1);
     expect(pnl.valor_agendado).toBe(0); // nada foi agendado no dia
-    expect(pnl.custo_produtos).toBe(8_300); // R$ 83,00
-    expect(pnl.frete).toBe(3_300); // R$ 33,00
+    expect(pnl.custo_produtos).toBe(8_000); // R$ 80,00
+    expect(pnl.frete).toBe(3_100); // R$ 31,00
     expect(pnl.comissoes_vendedor).toBe(3_675); // 5% de 735
     expect(pnl.comissoes_cobranca).toBe(735); // 1% de 735
-    expect(pnl.lucro_real).toBe(57_490); // BlueSales: R$ 574,90 ✓
+    expect(pnl.lucro_real).toBe(57_990); // BlueSales (P&L de 30/08 em 29/11/2026): R$ 579,90 ✓
   });
 
   it('soma as taxas de vários dias do período', () => {

@@ -39,7 +39,7 @@ describe('frustração no mês do pedido', () => {
 
   it('o lucro do mês do pedido desconta a perda real do roubo (produto + frete)', () => {
     const com = calcularPnl([], [], AGO, {}, [rouboAntigo]);
-    expect(com.perda_real_frustrados).toBe((83 + 33) * 100);
+    expect(com.perda_real_frustrados).toBe((80 + 31) * 100);
     expect(calcularPnl([], [], OUT, {}, [rouboAntigo]).perda_real_frustrados).toBe(0);
   });
 

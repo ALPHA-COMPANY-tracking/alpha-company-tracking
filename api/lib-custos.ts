@@ -11,30 +11,26 @@
  *  Precisa ser IGUAL a src/lib/custosConfig.ts — há teste comparando os
  *  dois, senão a notificação da noite conta diferente da tela. */
 export const CUSTO_PRODUTO: { match: RegExp; custo: number }[] = [
-  { match: /6\s*pote/i, custo: 83.0 },
-  { match: /4\s*pote/i, custo: 41.0 }, // tratamento de 4 meses, a partir de 04/09/2026
-  { match: /3\s*pote/i, custo: 32.5 },
-  // "(PROMO) - 3 MESES", desde 16/10/2026: o mesmo custo do 3 potes.
+  // Tela Planos do BlueSales em 29/11/2026 (cápsula 8,00 + gotas 7,00), que
+  // ele aplica a todos os meses — ver src/lib/custosConfig.ts.
+  { match: /6\s*pote/i, custo: 80.0 },
+  { match: /4\s*pote/i, custo: 39.0 },
+  { match: /3\s*pote/i, custo: 31.0 },
+  // "(PROMO) - 3 MESES": o BlueSales manteve R$ 32,50.
   { match: /(^|\D)3\s*mes/i, custo: 32.5 },
-  // "(PROMO) - 4 MESES", desde 17/10/2026: o mesmo custo do 4 potes.
-  { match: /(^|\D)4\s*mes/i, custo: 41.0 },
-  // "(PROMO) - 6 MESES (Sem Creme e Sérum)", desde 11/2026: 6 cápsulas × 8,50 + gotas 7,00.
-  { match: /(^|\D)6\s*mes/i, custo: 58.0 },
-  // "DERMAX PREMIUM - 1 POTE + 1 GOTA", desde 19/10/2026: cápsula 8,50 + gotas 7,00.
-  { match: /(^|\D)1\s*pote/i, custo: 15.5 },
-  // Tratamento de 2 meses, desde 21/10/2026: 2 cápsulas × 8,50 + gotas 7,00.
-  { match: /(^|\D)2\s*pote/i, custo: 24.0 },
-  { match: /(^|\D)2\s*mes/i, custo: 24.0 },
-  // "2 CREMES E 2 SERUNS", desde 11/2026: creme 12,50 + sérum 12,50, dois de cada.
+  { match: /(^|\D)4\s*mes/i, custo: 39.0 },
+  // "(PROMO) - 6 MESES (Sem Creme e Sérum)": 6 × 8,00 + 7,00.
+  { match: /(^|\D)6\s*mes/i, custo: 55.0 },
+  { match: /(^|\D)1\s*pote/i, custo: 15.0 },
+  { match: /(^|\D)2\s*pote/i, custo: 23.0 },
+  { match: /(^|\D)2\s*mes/i, custo: 23.0 },
+  // "2 CREMES E 2 SERUNS": creme 12,50 + sérum 12,50, dois de cada.
   { match: /(^|\D)2\s*crem.*\D2\s*s[eé]r/i, custo: 50.0 },
 ];
 
 /** Frete por pacote com a data em que passou a valer — IGUAL a FRETES do
- *  app. Vale o dia em que o pacote saiu (enviado_em); sem ele, o do agendamento. */
-export const FRETES: { desde: string; valor: number }[] = [
-  { desde: '2026-10-14', valor: 31.0 },
-  { desde: '0000-01-01', valor: 33.0 },
-];
+ *  app. R$ 31,00 em qualquer data: o BlueSales recalcula o passado com ele. */
+export const FRETES: { desde: string; valor: number }[] = [{ desde: '0000-01-01', valor: 31.0 }];
 
 function diaSP(iso: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;

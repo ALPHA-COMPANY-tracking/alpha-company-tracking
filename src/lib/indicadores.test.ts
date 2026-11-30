@@ -102,8 +102,8 @@ describe('situação do pedido', () => {
     expect(ind.situacao.frustracao.qtd).toBe(16);
     // 7 dos que estão voltando tinham ido para a retirada nos Correios.
     expect(ind.vieram_dos_correios.qtd).toBe(7);
-    // O produto volta: a perda é só o frete (R$ 33) em cada um.
-    expect(ind.projecao.perda_frustracao).toBe(16 * 3_300);
+    // O produto volta: a perda é só o frete (R$ 31) em cada um.
+    expect(ind.projecao.perda_frustracao).toBe(16 * 3_100);
     expect(calcularPnl([], [], ago, {}, todos).qtd_frustrados).toBe(16);
   });
 
@@ -195,9 +195,9 @@ describe('indicadores', () => {
     expect(pr.rota.qtd).toBe(1);
     expect(pr.rota.valor).toBe(73_500);
     expect(pr.a_receber).toBe(Math.round(73_500 * 0.7));
-    expect(pr.envio_rota).toBe(8_300 + 3_300);
+    expect(pr.envio_rota).toBe(8_000 + 3_100);
     // Frustrado antigo (legado) e devolvido: só o frete — regras do BlueSales.
-    expect(pr.perda_frustracao).toBe(3_300 + 3_300);
+    expect(pr.perda_frustracao).toBe(3_100 + 3_100);
     expect(pr.lucro_real).toBe(calcularPnl(dailies, [], P, {}, pedidos).lucro_real);
     // O lucro real já desconta a frustração (padrão desde 30/09): não desconta de novo.
     expect(pr.lucro_real).toBe(calcularPnl(dailies, [], P, { descontarFrustrados: 'nenhum' }, pedidos).lucro_real - pr.perda_frustracao);

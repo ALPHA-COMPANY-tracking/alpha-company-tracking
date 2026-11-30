@@ -327,7 +327,7 @@ describe('lucro por vendedor (coluna "Lucro" do Ranking do BlueSales)', () => {
 
   it('o lucro de cada um é o que entrou menos os custos dos pedidos dele e a parte do anúncio', () => {
     const p = [
-      // PETER: 6 potes pago no boleto em 05/09 (produto 83, frete 33, taxa 2,50).
+      // PETER: 6 potes pago no boleto em 05/09 (produto 80, frete 31, taxa 2,50).
       pedido({
         id: 'a', vendedor: 'PETER', data: '2026-09-02', status: 'pagos', data_aprovacao: '2026-09-05',
         metodo_pagamento: 'boleto', enviado_em: '2026-09-03T10:00:00Z',
@@ -341,14 +341,14 @@ describe('lucro por vendedor (coluna "Lucro" do Ranking do BlueSales)', () => {
     const peter = de('PETER', linhas);
     expect(peter.custos).toEqual({
       taxas: 250,
-      produto: 8_300,
-      frete: 3_300,
+      produto: 8_000,
+      frete: 3_100,
       comissao: Math.round((73_500 - 250) * 0.05),
       cobranca: 735,
       anuncio: 50_000,
     });
     // O roubo NÃO entra no lucro do vendedor (como no BlueSales).
-    expect(peter.lucro).toBe(73_500 - 250 - 8_300 - 3_300 - 3_663 - 735 - 50_000);
+    expect(peter.lucro).toBe(73_500 - 250 - 8_000 - 3_100 - 3_663 - 735 - 50_000);
     expect(peter.margem_lucro).toBeCloseTo(peter.lucro / 73_500);
     expect(de('Matheus', linhas).lucro).toBe(-50_000);
   });

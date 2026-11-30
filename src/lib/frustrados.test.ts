@@ -28,33 +28,33 @@ function perdido(id: string, valor: number, plano: string, perda_real?: number, 
 
 describe('regras de custo do BlueSales', () => {
   it('roubo / perdido / apreendido / perda de cobrança: frete + produto', () => {
-    expect(perdaRealDePedido(perdido('a', 735, '6 POTE'))).toBe(116); // 83 + 33
-    expect(perdaRealDePedido(perdido('a', 435, '3 POTE'))).toBe(65.5); // 32,50 + 33
+    expect(perdaRealDePedido(perdido('a', 735, '6 POTE'))).toBe(111); // 80 + 31
+    expect(perdaRealDePedido(perdido('a', 435, '3 POTE'))).toBe(62); // 31 + 31
     for (const status of ['perdido', 'apreendido', 'perda_cobranca', 'extraviado'])
-      expect(perdaRealDePedido(perdido('a', 735, '6 POTE', undefined, status))).toBe(116);
+      expect(perdaRealDePedido(perdido('a', 735, '6 POTE', undefined, status))).toBe(111);
   });
 
   it('só o frete: devolvido, voltando, aguardando devolução', () => {
     for (const status of ['devolvido', 'devolvido_automatico', 'voltando', 'aguardando_devolucao'])
-      expect(perdaRealDePedido(perdido('a', 735, '6 POTE', undefined, status))).toBe(33);
+      expect(perdaRealDePedido(perdido('a', 735, '6 POTE', undefined, status))).toBe(31);
   });
 
   it('frustrado antigo (legado): já postado perde o frete; não postado não entra (22/10/2026)', () => {
     const postado = { ...perdido('a', 735, '6 POTE', undefined, 'frustrados'), enviado_em: '2026-08-16T12:00:00Z' };
-    expect(perdaRealDePedido(postado)).toBe(33);
+    expect(perdaRealDePedido(postado)).toBe(31);
     const naoPostado = perdido('b', 735, '6 POTE', undefined, 'frustrados');
     expect(perdaSemCusto(naoPostado)).toBe(true);
     expect(perdaRealDePedido(naoPostado)).toBe(0);
   });
 
   it('devolvido reverso: frete de ida + de volta', () => {
-    expect(perdaRealDePedido(perdido('a', 735, '6 POTE', undefined, 'devolvido_reverso'))).toBe(66);
+    expect(perdaRealDePedido(perdido('a', 735, '6 POTE', undefined, 'devolvido_reverso'))).toBe(62);
   });
 
   it('cancelado: com custo (postado) perde o frete; não postado não entra', () => {
     const postado = { ...perdido('a', 735, '6 POTE', undefined, 'cancelados'), rastreamento: 'AP123BR', enviado_em: '2026-09-02T12:00:00Z' };
     expect(perdaSemCusto(postado)).toBe(false);
-    expect(perdaRealDePedido(postado)).toBe(33);
+    expect(perdaRealDePedido(postado)).toBe(31);
     const naoPostado = perdido('b', 735, '6 POTE', undefined, 'cancelados');
     expect(perdaSemCusto(naoPostado)).toBe(true);
     expect(perdaRealDePedido(naoPostado)).toBe(0);
@@ -96,7 +96,7 @@ describe('frustrados no P&L', () => {
     const agg = agregarPedidos(pedidos, periodo);
     expect(agg.qtd_frustrados).toBe(2);
     expect(agg.valor_frustrado).toBe(1470); // 2 x 735 — receita que não entrou
-    expect(agg.perda_real_frustrados).toBe(232); // 2 x (83 + 33) — caixa
+    expect(agg.perda_real_frustrados).toBe(222); // 2 x (80 + 31) — caixa
   });
 
   it('o padrão desconta o custo real — como o BlueSales desde 30/09/2026', () => {
@@ -104,15 +104,15 @@ describe('frustrados no P&L', () => {
     const nenhum = calcularPnl([], [], periodo, { descontarFrustrados: 'nenhum' }, pedidos);
     expect(padrao.modo_frustrados).toBe('real');
     expect(padrao.valor_frustrado).toBe(147_000); // R$ 1.470,00 (informativo)
-    expect(padrao.desconto_frustrados).toBe(23_200); // R$ 232,00
+    expect(padrao.desconto_frustrados).toBe(22_200); // R$ 222,00
     expect(nenhum.desconto_frustrados).toBe(0);
     // O lucro cai exatamente o custo real — nunca o valor dos pedidos.
-    expect(nenhum.lucro_real - padrao.lucro_real).toBe(23_200);
+    expect(nenhum.lucro_real - padrao.lucro_real).toBe(22_200);
   });
 
   it('respeita o ajuste manual no total do período', () => {
     const ajustados = [pedidos[0], perdido('f1', 735, '6 POTE', 33), perdido('f2', 735, '6 POTE')];
     const pnl = calcularPnl([], [], periodo, {}, ajustados);
-    expect(pnl.perda_real_frustrados).toBe(14_900); // 33 + 116 = R$ 149,00
+    expect(pnl.perda_real_frustrados).toBe(14_400); // 33 (à mão) + 111 = R$ 144,00
   });
 });

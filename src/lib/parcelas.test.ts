@@ -52,8 +52,8 @@ describe('pagamento em partes — como a planilha (cada parcela no dia dela)', (
   it('produto e frete uma vez só, no primeiro pagamento', () => {
     const set = calcularPnl([], [], SET, {}, [emPartes]);
     expect(set.receita_aprovada).toBe(30_000);
-    expect(set.custo_produtos).toBe(8_300);
-    expect(set.frete).toBe(3_300);
+    expect(set.custo_produtos).toBe(8_000);
+    expect(set.frete).toBe(3_100);
     const out = calcularPnl([], [], OUT, {}, [emPartes]);
     expect(out.receita_aprovada).toBe(35_000);
     expect(out.custo_produtos).toBe(0);
