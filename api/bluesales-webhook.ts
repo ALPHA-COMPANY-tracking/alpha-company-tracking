@@ -472,6 +472,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   };
 
   const pedido = mapearPedido(body as Record<string, unknown>, userId);
+  // A planilha de pagamentos diz de quem é a venda quando ela discorda do
+  // BlueSales (VENDEDOR_PELA_PLANILHA): o aviso não desfaz a correção.
+  if (pedido && typeof pedido.vendedor === 'string') {
+    try {
+      const { vendedorDoPedido } = await import('./lib-custos.js');
+      pedido.vendedor = vendedorDoPedido(String(pedido.id), pedido.vendedor as string) ?? pedido.vendedor;
+    } catch {
+      // sem a lista, grava o do BlueSales
+    }
+  }
   if (!pedido) {
     await anotar({ push: 'ignorado: evento sem order.id' });
     return res.status(200).json({ ok: true, ignorado: 'sem order.id' });

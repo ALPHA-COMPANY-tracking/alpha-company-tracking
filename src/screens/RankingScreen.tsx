@@ -134,7 +134,7 @@ function BlocoRanking({
 
 /** As linhas da conta do lucro, na ordem da Demonstração de Resultados. */
 const PARTES_DO_LUCRO: { rotulo: string; valor: (l: LinhaRanking) => number }[] = [
-  { rotulo: 'Recebido', valor: (l) => l.aprovado },
+  { rotulo: 'Recebido (valor cheio)', valor: (l) => l.aprovado },
   { rotulo: 'Taxa de plataforma', valor: (l) => -l.custos.taxas },
   { rotulo: 'Produto', valor: (l) => -l.custos.produto },
   { rotulo: 'Frete', valor: (l) => -l.custos.frete },
@@ -194,7 +194,8 @@ function ComoSaiOLucro({ linhas }: { linhas: LinhaRanking[] }) {
         </table>
       </div>
       <p className="m-0 mt-3 text-[11.5px] text-dim2 leading-relaxed">
-        A mesma conta do Ranking do BlueSales: o que entrou dos pagamentos de cada um, menos taxa, produto, frete,
+        A mesma conta do Ranking do BlueSales: o que entrou dos pagamentos de cada um — pelo{' '}
+        <b className="text-dim">valor cheio da venda</b>, nunca o juro do cartão, que é da empresa — menos taxa, produto, frete,
         comissão e cobrança desses pedidos, e menos a parte dele no anúncio — o
         anúncio do período ({formatBRL(anuncio)}) dividido <b className="text-dim">igual</b> entre os {dividem}{' '}
         vendedor{dividem === 1 ? '' : 'es'} que tiveram movimento. A comissão desta conta é sobre o que sobra depois da
@@ -202,7 +203,8 @@ function ComoSaiOLucro({ linhas }: { linhas: LinhaRanking[] }) {
         recebe. Sem custos variáveis e sem a frustração, como lá (a frustração fica na coluna Frustrados e na
         Demonstração de Resultados). O que ainda pode diferir
         do BlueSales são as diferenças que já existem na Demonstração de Resultados: aqui a cobrança é 1% de tudo que entra
-        (lá é menos), e o recebido é o valor da venda, sem os juros e a taxa do cartão que o BlueSales soma e desconta.
+        (lá é menos), e o recebido é o valor da venda, sem os juros e a taxa do cartão que o BlueSales soma e desconta. A
+        venda que a planilha de pagamentos dá a outro vendedor conta para ele (a planilha manda).
       </p>
     </details>
   );

@@ -61,6 +61,16 @@ export const COMISSAO_POR_VENDEDOR: Record<string, number> = {
   'ALYENDERSON LIMA': 0,
 };
 
+/** Venda que a planilha dá a outro vendedor (IGUAL a src/lib/custosConfig.ts). */
+export const VENDEDOR_PELA_PLANILHA: Record<string, string> = {
+  'BLV-IGB9G4ZS6S': 'Matheus',
+  'BLV-Z1ERTV9UB5': 'Matheus',
+};
+
+export function vendedorDoPedido(id: string, vendedor?: string | null): string | null {
+  return VENDEDOR_PELA_PLANILHA[id] ?? vendedor ?? null;
+}
+
 export function custoProdutoDoPlano(plano?: string | null): number {
   const p = plano ?? '';
   for (const regra of CUSTO_PRODUTO) if (regra.match.test(p)) return regra.custo;

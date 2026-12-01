@@ -22,7 +22,7 @@ import {
   dataAprovacaoPedido,
   ehCancelado,
   ehRecusado,
-  pagamentosDoPedido,
+  pagamentosDoVendedor,
   pedidosAtivos,
   statusBucket,
 } from '@/lib/pedidos';
@@ -282,7 +282,11 @@ function todasAsLinhas(pedidos: Pedido[], dailies: AfterpayDaily[], periodo: Per
       }
     }
 
-    for (const pg of pagamentosDoPedido(p)) {
+    // O valor cheio da venda, nunca o juro do cartão (pagamentosDoVendedor):
+    // vale para o aprovado, a comissão E o lucro do vendedor — o juro é da
+    // empresa. Por isso, quando há juro, a soma dos lucros dos vendedores fica
+    // abaixo da Demonstração de Resultados exatamente pelo juro (menos 1%).
+    for (const pg of pagamentosDoVendedor(p)) {
       if (!isDentro(pg.data, periodo.inicio, periodo.fim)) continue;
       a.aprovado += reaisToCents(pg.valor);
       a.qtd_aprovados++;

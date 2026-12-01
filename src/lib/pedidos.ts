@@ -199,6 +199,28 @@ export function pagamentosDoPedido(p: Pedido, comParcelasExtras = PARCELAS_EXTRA
   return [{ data: dataAprovacaoPedido(p), valor: Number(p.valor) || 0 }];
 }
 
+/**
+ * Os pagamentos de um pedido como contam para o VENDEDOR (ranking, comissão,
+ * Painel do Vendedor): nunca mais que o valor da venda (o agendado). O que
+ * passa disso é juro do cartão — é da empresa, o vendedor não recebe (Jonas,
+ * 01/12/2026: "se ele agendou 735, quando pagar tem que aparecer 735. Nada
+ * além disso, pois o além disso é nossos juros"). Pago com desconto conta o
+ * que entrou (665 de 735 = 665). Pagamento em partes: as parcelas, na ordem,
+ * até completar o valor da venda. Sem valor de venda gravado, conta o pago.
+ */
+export function pagamentosDoVendedor(p: Pedido): Pagamento[] {
+  const pagamentos = pagamentosDoPedido(p);
+  const cheio = Number(p.valor_agendado ?? p.valor_bruto) || 0;
+  const total = pagamentos.reduce((s, pg) => s + pg.valor, 0);
+  if (!(cheio > 0) || total <= cheio) return pagamentos;
+  let resta = cheio;
+  return pagamentos.map((pg) => {
+    const valor = Math.max(0, Math.min(pg.valor, resta));
+    resta = Math.round((resta - valor) * 100) / 100;
+    return { ...pg, valor };
+  });
+}
+
 /** Agrega os pedidos de um período (lado da receita).
  *  - Agendado e frustrado contam pela data de CRIAÇÃO (p.data).
  *  - Aprovado/receita conta pela data de PAGAMENTO (p.data_aprovacao ?? p.data),
@@ -264,17 +286,20 @@ export function agregarPedidos(todos: Pedido[], periodo: Periodo): RevenuePedido
     }
 
     // Lado da RECEITA APROVADA — por data de pagamento (cada parcela no
-    // dia dela, quando o pedido foi pago em partes).
-    for (const pg of pagamentosDoPedido(p)) {
-      if (!isDentro(pg.data, periodo.inicio, periodo.fim)) continue;
+    // dia dela, quando o pedido foi pago em partes). A receita da empresa é
+    // o que entrou; a do vendedor (base da comissão) não passa do valor da
+    // venda — juro do cartão não é dele (pagamentosDoVendedor).
+    const doVendedor = pagamentosDoVendedor(p);
+    pagamentosDoPedido(p).forEach((pg, i) => {
+      if (!isDentro(pg.data, periodo.inicio, periodo.fim)) return;
       receita_aprovada += pg.valor;
       qtd_pagamentos += 1;
 
       const a = atendente(nome);
-      a.receita += pg.valor;
+      a.receita += doVendedor[i]?.valor ?? pg.valor;
       a.aprovados += 1;
       atendentes.set(nome, a);
-    }
+    });
   }
 
   return {

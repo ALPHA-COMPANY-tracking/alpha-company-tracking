@@ -13,7 +13,7 @@
 import type { Pedido, Periodo } from '@/types';
 import { type Cents, reaisToCents, safeDiv } from '@/lib/money';
 import { isDentro } from '@/lib/dates';
-import { foraDoAgendado, pagamentosDoPedido, pedidosAtivos } from '@/lib/pedidos';
+import { foraDoAgendado, pagamentosDoVendedor, pedidosAtivos } from '@/lib/pedidos';
 import { comissaoDoVendedor } from '@/lib/custosConfig';
 import { chaveVendedor } from '@/lib/pnl';
 import { type Fatia, type Situacao, situacaoDosAgendados } from '@/lib/indicadores';
@@ -64,7 +64,8 @@ export function resumoDoVendedor(todos: Pedido[], vendedor: string, periodo: Per
       agendado_hoje.qtd += 1;
       agendado_hoje.valor += valorAgendado;
     }
-    for (const pg of pagamentosDoPedido(p)) {
+    // O valor cheio da venda: juro do cartão não é do vendedor.
+    for (const pg of pagamentosDoVendedor(p)) {
       if (!isDentro(pg.data, periodo.inicio, periodo.fim)) continue;
       pagos.qtd += 1;
       pagos.valor += reaisToCents(pg.valor);

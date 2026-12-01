@@ -3,7 +3,7 @@
 // Mesmas regras do P&L da tela (ver src/lib/pnl.ts).
 // ─────────────────────────────────────────────────────────────
 
-import { CANCELADO_NO_AGENDADO, COMISSAO_COBRANCA, PARCELAS_EXTRAS_NA_RECEITA, TAXA_BOLETO, freteDoPedido, comissaoDoVendedor, custoProdutoDoPlano, ehBoleto, ehPago } from './lib-custos.js';
+import { CANCELADO_NO_AGENDADO, COMISSAO_COBRANCA, PARCELAS_EXTRAS_NA_RECEITA, TAXA_BOLETO, freteDoPedido, comissaoDoVendedor, custoProdutoDoPlano, ehBoleto, ehPago, vendedorDoPedido } from './lib-custos.js';
 
 export interface ResumoDia {
   data: string;
@@ -17,6 +17,8 @@ export interface ResumoDia {
 }
 
 interface LinhaPedido {
+  /** Código do pedido (BLV-…): a planilha pode dar a venda a outro vendedor. */
+  id?: string;
   status: string | null;
   data: string;
   data_aprovacao: string | null;
@@ -108,22 +110,27 @@ export function montarResumo(
       qtd_agendados++;
     }
     if (!ehPago(p.status)) continue;
-    const nome = (p.vendedor ?? '').trim() || 'Sem atendente';
+    const nome = (vendedorDoPedido(p.id ?? '', p.vendedor) ?? '').trim() || 'Sem atendente';
     // Receita: cada parcela no dia dela; sem parcelas, o valor na data do pagamento.
     const todas = (p.parcelas ?? [])
       .filter((x) => x && x.data && Number(x.valor) > 0)
       .sort((a, b) => String(a.data).localeCompare(String(b.data)));
     // Como o BlueSales: só o primeiro pagamento, a menos que a chave mande contar todas.
     const parcelas = PARCELAS_EXTRAS_NA_RECEITA ? todas : todas.slice(0, 1);
-    const hoje = parcelas.length
-      ? parcelas.filter((x) => String(x.data).slice(0, 10) === dia).map((x) => Number(x.valor))
-      : (p.data_aprovacao ?? p.data) === dia
-        ? [Number(p.valor ?? 0)]
-        : [];
-    for (const v of hoje) {
-      receita += v;
+    const pagamentos = parcelas.length
+      ? parcelas.map((x) => ({ dia: String(x.data).slice(0, 10), valor: Number(x.valor) }))
+      : [{ dia: p.data_aprovacao ?? p.data, valor: Number(p.valor ?? 0) }];
+    // Para o vendedor, nunca mais que o valor da venda: juro do cartão é da
+    // empresa (igual a pagamentosDoVendedor no app).
+    const cheio = Number(p.valor_agendado) || 0;
+    let resta = cheio > 0 ? cheio : Infinity;
+    for (const pg of pagamentos) {
+      const doVendedor = Math.max(0, Math.min(pg.valor, resta));
+      resta -= doVendedor;
+      if (pg.dia !== dia) continue;
+      receita += pg.valor;
       qtd_pagamentos++;
-      receitaPorVendedor.set(nome, (receitaPorVendedor.get(nome) ?? 0) + v);
+      receitaPorVendedor.set(nome, (receitaPorVendedor.get(nome) ?? 0) + doVendedor);
     }
     // Produto, frete e taxa: uma vez só, no primeiro pagamento.
     if ((p.data_aprovacao ?? p.data) === dia) {

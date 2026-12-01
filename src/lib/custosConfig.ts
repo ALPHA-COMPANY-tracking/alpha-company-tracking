@@ -98,6 +98,24 @@ export const COMISSAO_POR_VENDEDOR: Record<string, number> = {
   'ALYENDERSON LIMA': 0,
 };
 
+/**
+ * Venda que a PLANILHA de pagamentos aprovados (a verdade do que foi
+ * recebido e de quem ganha a comissão) dá a outro vendedor que não o do
+ * BlueSales. Chave: o código do pedido (BLV-…). Novembro/2026: a planilha
+ * paga ao Matheus (6%) duas vendas lançadas no BlueSales em nome de Jonas
+ * Neto (#3594, R$ 335, paga 03/11) e de Alyenderson Lima (#4612, R$ 400,
+ * paga 18/11). IGUAL em api/lib-custos.ts (há teste comparando).
+ */
+export const VENDEDOR_PELA_PLANILHA: Record<string, string> = {
+  'BLV-IGB9G4ZS6S': 'Matheus',
+  'BLV-Z1ERTV9UB5': 'Matheus',
+};
+
+/** O vendedor de um pedido: o da planilha, quando ela diz outro; senão, o do BlueSales. */
+export function vendedorDoPedido(id: string, vendedor: string | null): string | null {
+  return VENDEDOR_PELA_PLANILHA[id] ?? vendedor;
+}
+
 /** Percentual de comissão do vendedor (cai no padrão se não estiver na lista). */
 export function comissaoDoVendedor(nome?: string | null): number {
   const chave = (nome ?? '')

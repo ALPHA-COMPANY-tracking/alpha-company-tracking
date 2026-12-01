@@ -9,6 +9,7 @@ import type { Dataset } from '@/data/db';
 import { SEED_CATEGORIAS } from '@/data/seed';
 import { type Backend, ETAPA_SEM_PAGAMENTO, type RegiaoPedido } from '@/data/backend';
 import type { MetaMensal } from '@/lib/metasLucro';
+import { vendedorDoPedido } from '@/lib/custosConfig';
 
 const N = (v: unknown) => Number(v ?? 0);
 
@@ -50,7 +51,8 @@ export function pedidoDaLinha(r: Record<string, unknown>): Pedido {
     produto_plano: S(r.produto_plano),
     codigo_plano: S(r.codigo_plano),
     metodo_pagamento: S(r.metodo_pagamento),
-    vendedor: S(r.vendedor),
+    // O vendedor da planilha manda quando ela diz outro (ver VENDEDOR_PELA_PLANILHA).
+    vendedor: vendedorDoPedido(String(r.id), S(r.vendedor)),
     rastreamento: S(r.rastreamento),
     passou_correios: r.passou_correios === true,
     entregue_em: S(r.entregue_em),
@@ -130,6 +132,21 @@ export class SupabaseBackend implements Backend {
     // Tolerante: se a tabela de pedidos ainda não foi criada (migration
     // 0002 não rodada), segue com pedidos vazios em vez de quebrar o app.
     if (pedidos.error) console.warn('bluesales_pedidos indisponível:', pedidos.error.message);
+    // A planilha diz de quem é a venda (VENDEDOR_PELA_PLANILHA): grava no banco
+    // também, para o login do próprio vendedor (Painel do Vendedor, que o banco
+    // filtra pelo vendedor gravado) receber a venda. Sem pressa e sem travar a
+    // tela: se não puder gravar (login de sócio sem permissão), segue igual.
+    for (const r of pedidos.data ?? []) {
+      const certo = vendedorDoPedido(String(r.id), r.vendedor == null ? null : String(r.vendedor));
+      if (certo && certo !== r.vendedor) {
+        void this.db
+          .from('bluesales_pedidos')
+          .update({ vendedor: certo })
+          .eq('id', String(r.id))
+          .eq('user_id', this.userId)
+          .then(({ error }) => error && console.warn('vendedor da planilha não gravado:', error.message));
+      }
+    }
 
     let categorias: CategoriaCusto[] = (cats.data ?? []).map((r) => ({
       id: String(r.id),
