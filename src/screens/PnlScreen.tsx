@@ -6,6 +6,7 @@ import { formatDiaMes } from '@/lib/dates';
 import { calcularPnl } from '@/lib/pnl';
 import { agregarPedidos, CANCELADO_NO_AGENDADO } from '@/lib/pedidos';
 import { pagosDaSafra, situacaoDosAgendados } from '@/lib/indicadores';
+import { conversaoDoGap, conversaoDoPeriodo } from '@/lib/metricasAprovados';
 import { FRUSTRACAO_PREVISTA } from '@/lib/previsao';
 import { planosSemCusto } from '@/lib/custosConfig';
 import { useData } from '@/store/DataProvider';
@@ -52,6 +53,8 @@ export function PnlScreen({
   // Onde está cada pedido agendado no período — a mesma conta da Visualização.
   const situacao = useMemo(() => situacaoDosAgendados(pedidos, periodo), [pedidos, periodo]);
   const pagosDeAntes = useMemo(() => pnl.qtd_pagamentos - pagosDaSafra(pedidos, periodo), [pnl.qtd_pagamentos, pedidos, periodo]);
+  // Conversão do Gap = a do P&L do BlueSales (sem as vendas antecipadas).
+  const conversaoPeriodo = useMemo(() => conversaoDoPeriodo(pedidos, periodo), [pedidos, periodo]);
 
   // Desempenho por vendedor no período (fonte: pedidos do BlueSales).
   const agg = useMemo(() => agregarPedidos(pedidos, periodo), [pedidos, periodo]);
@@ -249,7 +252,13 @@ export function PnlScreen({
             onAddCusto={onAddCusto}
           />
 
-          <GapBlock pnl={pnl} situacao={situacao} pagosDeAntes={pagosDeAntes} />
+          <GapBlock
+            pnl={pnl}
+            situacao={situacao}
+            pagosDeAntes={pagosDeAntes}
+            conversao={conversaoDoGap(pnl.conversao_agendado, conversaoPeriodo)}
+            antecipados={conversaoPeriodo.antecipado.qtd}
+          />
         </>
       )}
 

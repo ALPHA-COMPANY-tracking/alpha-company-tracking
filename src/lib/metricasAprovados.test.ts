@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import type { AfterpayDaily, CustoVariavel, Pedido, Periodo } from '@/types';
 import { calcularPnl } from '@/lib/pnl';
 import { agregarPedidos } from '@/lib/pedidos';
+import { formatPercent } from '@/lib/money';
 import {
   conversaoDaSafra,
+  conversaoDoGap,
   conversaoDoPeriodo,
   conversaoPorGrupo,
   equilibrioDoMes,
@@ -112,6 +114,39 @@ describe('conversão do período, como o BlueSales (23/11/2026: 162 ÷ 376 = 43,
 
   it('é maior que a da safra: conta o pagamento de pedido de outro mês', () => {
     expect(conversaoDoPeriodo(pedidos, P).pct_qtd!).toBeGreaterThan(conversaoDaSafra(pedidos, P).pct_qtd!);
+  });
+});
+
+describe('conversão do Gap = a do P&L do BlueSales (nov/2026: 270 ÷ 501 = 53,9%)', () => {
+  // Novembro/2026: 501 agendamentos e 273 pagamentos (R$ 139.770,00), 3 deles
+  // de venda antecipada (R$ 1.405,00). O bloco "Agendado × aprovado" do P&L do
+  // BlueSales mostra "Conversão 53,9%" (270 pedidos); o Gap mostrava 54,5%.
+  const pedidos: Pedido[] = [
+    // 501 agendados; 174 já pagos em novembro
+    ...Array.from({ length: 501 }, (_, i) =>
+      i < 174 ? ped(`n${i}`, 'pagos', 535, { data_aprovacao: '2026-11-20' }) : ped(`n${i}`, 'enviados', 535),
+    ),
+    // 96 pagamentos em novembro de pedidos de outubro
+    ...Array.from({ length: 96 }, (_, i) => ped(`o${i}`, 'pagos', 435, { data: '2026-10-20', data_aprovacao: '2026-11-10' })),
+    // 3 vendas antecipadas (nascem pagas: fora do agendado e da conversão)
+    ped('ant1', 'pagos', 735, { data_aprovacao: '2026-11-07', tipo_venda: 'antecipado' }),
+    ped('ant2', 'pagos', 435, { data_aprovacao: '2026-11-12', tipo_venda: 'antecipado' }),
+    ped('ant3', 'pagos', 235, { data_aprovacao: '2026-11-25', tipo_venda: 'antecipado' }),
+  ];
+
+  it('tira as 3 antecipadas: 53,9%, não 54,5%', () => {
+    const pnl = calcularPnl([], [], P, {}, pedidos);
+    const c = conversaoDoPeriodo(pedidos, P);
+    expect(pnl.qtd_agendados).toBe(501);
+    expect(pnl.qtd_pagamentos).toBe(273);
+    expect(formatPercent(pnl.conversao_agendado)).toBe('54,5%'); // a conta antiga do Gap
+    expect(c.antecipado).toEqual({ qtd: 3, valor: 1405 });
+    expect(c.pagos.qtd).toBe(270);
+    expect(formatPercent(conversaoDoGap(pnl.conversao_agendado, c))).toBe('53,9%');
+  });
+
+  it('sem agendamento no período, fica a conta do P&L', () => {
+    expect(conversaoDoGap(0.5, conversaoDoPeriodo([], P))).toBe(0.5);
   });
 });
 

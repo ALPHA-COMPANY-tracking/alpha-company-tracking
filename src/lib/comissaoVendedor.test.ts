@@ -45,6 +45,43 @@ describe('comissaoDoVendedor', () => {
     expect(comissaoDoVendedor('Fulano')).toBe(0.05);
     expect(comissaoDoVendedor(null)).toBe(0.05);
   });
+
+  it('Jonas Neto e Alyenderson Lima não têm comissão (0%, como no BlueSales)', () => {
+    expect(comissaoDoVendedor('Jonas Neto')).toBe(0);
+    expect(comissaoDoVendedor('Alyenderson Lima')).toBe(0);
+  });
+});
+
+describe('comissão igual ao relatório Comissões do BlueSales (nov/2026)', () => {
+  // Relatório Comissões, 01–30/11/2026: PETER 125 pag. · R$ 65.685,00 · 5% ·
+  // R$ 3.284,25; Matheus 81 · R$ 41.960,00 · 6% · R$ 2.517,60; Lucas
+  // Magalhães 65 · R$ 31.390,00 · 5% · R$ 1.569,50; Jonas Neto 1 · R$ 335,00
+  // · 0%; Alyenderson Lima 1 · R$ 400,00 · 0%. Comissão de vendedores:
+  // R$ 7.371,35. A dashboard dava 5% aos dois últimos: R$ 7.408,10.
+  const pedidos = [
+    pago('p', 65_685, 'PETER'),
+    pago('m', 41_960, 'Matheus'),
+    pago('l', 31_390, 'Lucas Magalhães'),
+    pago('j', 335, 'Jonas Neto'),
+    pago('a', 400, 'Alyenderson Lima'),
+  ];
+
+  it('soma R$ 7.371,35, com R$ 0,00 para Jonas Neto e Alyenderson Lima', () => {
+    const pnl = calcularPnl([], [], periodo, {}, pedidos);
+    const soma = pnl.comissoes_por_vendedor.reduce((s, v) => s + v.comissao, 0);
+    expect(soma).toBe(737_135);
+    expect(pnl.comissoes_vendedor).toBe(737_135); // sem taxa no exemplo
+    expect(pnl.comissoes_por_vendedor.find((v) => v.nome === 'Jonas Neto')).toMatchObject({ pct: 0, comissao: 0 });
+    expect(pnl.comissoes_por_vendedor.find((v) => v.nome === 'Alyenderson Lima')).toMatchObject({ pct: 0, comissao: 0 });
+  });
+
+  it('quem tem 0% não aparece zerado no mês em que não vendeu', () => {
+    const pnl = calcularPnl([], [], periodo, {}, [pago('p1', 1000, 'PETER')]);
+    const nomes = pnl.comissoes_por_vendedor.map((v) => v.nome.toUpperCase());
+    expect(nomes).not.toContain('JONAS NETO');
+    expect(nomes).not.toContain('ALYENDERSON LIMA');
+    expect(nomes).toContain('MATHEUS'); // quem tem % combinado segue aparecendo
+  });
 });
 
 describe('comissão no P&L', () => {

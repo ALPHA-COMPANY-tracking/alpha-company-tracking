@@ -57,6 +57,8 @@ export const COMISSAO_COBRANCA = 0.01;
 /** Percentual por vendedor, quando difere do padrão. */
 export const COMISSAO_POR_VENDEDOR: Record<string, number> = {
   MATHEUS: 0.06,
+  'JONAS NETO': 0, // sem comissão no BlueSales
+  'ALYENDERSON LIMA': 0,
 };
 
 export function custoProdutoDoPlano(plano?: string | null): number {

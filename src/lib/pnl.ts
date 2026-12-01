@@ -213,8 +213,10 @@ export function comissaoVendedores(
     });
   }
   // Quem tem percentual configurado aparece mesmo sem venda no período,
-  // para a taxa combinada ficar sempre visível.
-  for (const nome of Object.keys(COMISSAO_POR_VENDEDOR)) {
+  // para a taxa combinada ficar sempre visível. Quem tem 0% (sem comissão)
+  // só aparece quando vende.
+  for (const [nome, pctCombinado] of Object.entries(COMISSAO_POR_VENDEDOR)) {
+    if (pctCombinado <= 0) continue;
     const k = chave(nome);
     if (!porPessoa.has(k)) porPessoa.set(k, { nome, receita: 0, agendado: 0, qtd_agendados: 0 });
   }

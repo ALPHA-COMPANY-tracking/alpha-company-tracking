@@ -154,6 +154,17 @@ export function conversaoDoPeriodo(pedidos: Pedido[], periodo: Periodo): Convers
   return { agendados, pagos, antecipado, pct_qtd: div(pagos.qtd, agendados.qtd), pct_valor: div(pagos.valor, agendados.valor) };
 }
 
+/**
+ * A "% de conversão" do bloco Gap Agendado vs Aprovado = a "Conversão" do
+ * bloco "Agendado × aprovado" do P&L do BlueSales, que é a mesma Taxa de
+ * conversão (sem as vendas antecipadas). Nov/2026: 270 ÷ 501 = 53,9% lá; o
+ * Gap fazia 273 ÷ 501 = 54,5% (contava os 3 pagamentos antecipados, R$ 1.405).
+ * Sem agendamento no período, fica a conta do P&L.
+ */
+export function conversaoDoGap(conversaoPnl: number, c: ConversaoPeriodo): number {
+  return c.pct_qtd ?? conversaoPnl;
+}
+
 // ── 2. De onde veio o dinheiro do período ─────────────────────
 
 /**

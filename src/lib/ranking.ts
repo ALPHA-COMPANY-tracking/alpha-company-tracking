@@ -301,7 +301,8 @@ function todasAsLinhas(pedidos: Pedido[], dailies: AfterpayDaily[], periodo: Per
 
   // Quem tem comissão combinada aparece mesmo sem venda no período: some
   // da lista seria pior do que aparecer zerado.
-  for (const nome of Object.keys(COMISSAO_POR_VENDEDOR)) pegar(nome);
+  // Quem tem 0% (sem comissão) só aparece quando vende.
+  for (const [nome, pct] of Object.entries(COMISSAO_POR_VENDEDOR)) if (pct > 0) pegar(nome);
 
   // Comissão pelo mesmo caminho do P&L.
   const agg = agregarPedidos(pedidos, periodo);

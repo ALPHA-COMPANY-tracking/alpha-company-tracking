@@ -21,7 +21,7 @@ describe('custos do servidor batem com os do app', () => {
   });
 
   it('comissão por vendedor é a mesma', () => {
-    for (const nome of ['PETER', 'MATHEUS', 'Matheus', 'Fulano', null]) {
+    for (const nome of ['PETER', 'MATHEUS', 'Matheus', 'Jonas Neto', 'Alyenderson Lima', 'Fulano', null]) {
       expect(servidor.comissaoDoVendedor(nome)).toBe(app.comissaoDoVendedor(nome));
     }
   });

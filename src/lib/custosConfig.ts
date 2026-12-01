@@ -92,6 +92,10 @@ export const RESPONSAVEL_COBRANCA = 'WESLAINE';
  */
 export const COMISSAO_POR_VENDEDOR: Record<string, number> = {
   MATHEUS: 0.06, // entrou em 31/08/2026 com 1 ponto a mais
+  // Sem comissão no BlueSales (relatório Comissões, nov/2026: 0,0% e R$ 0,00).
+  // Com 5% a linha do P&L passava R$ 36,75 do BlueSales (7.408,10 × 7.371,35).
+  'JONAS NETO': 0,
+  'ALYENDERSON LIMA': 0,
 };
 
 /** Percentual de comissão do vendedor (cai no padrão se não estiver na lista). */

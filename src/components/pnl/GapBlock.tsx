@@ -12,12 +12,18 @@ export function GapBlock({
   pnl,
   situacao,
   pagosDeAntes,
+  conversao,
+  antecipados = 0,
 }: {
   pnl: PnlResult;
   situacao: Record<Situacao, Fatia>;
   pagosDeAntes: number;
+  /** Pagamentos sem os antecipados ÷ agendamentos — como o P&L do BlueSales (conversaoDoGap). */
+  conversao: number;
+  /** Pagamentos de venda antecipada no período (fora da conversão). */
+  antecipados?: number;
 }) {
-  const pct = Math.min(100, Math.max(0, pnl.conversao_agendado * 100));
+  const pct = Math.min(100, Math.max(0, conversao * 100));
   const { rota, preparo, aguardando, negociacao, frustracao } = situacao;
   // Sem pagar e fora da rua: ainda não saiu, já foi entregue e não pagou,
   // ou travou na negociação/jurídico.
@@ -30,7 +36,10 @@ export function GapBlock({
     <div className="bg-card border border-line rounded-card p-[18px]">
       <div className="flex items-center justify-between mb-3">
         <h2 className="m-0 text-[14.5px] font-bold">Gap Agendado vs Aprovado</h2>
-        <span className="text-[11.5px] text-dim2">{formatPercent(pnl.conversao_agendado)} de conversão</span>
+        <span className="text-[11.5px] text-dim2">
+          {formatPercent(conversao)} de conversão
+          {antecipados > 0 && ` · sem ${antecipados} antecipada${antecipados === 1 ? '' : 's'}, como no BlueSales`}
+        </span>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
