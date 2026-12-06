@@ -48,3 +48,21 @@ export function periodoDoPreset(preset: PresetPeriodo, hoje: IsoDate = hojeIso()
       return { inicio: addDias(hoje, -29), fim: hoje };
   }
 }
+
+/** Período a mostrar para um preset salvo no navegador. Hoje, Ontem, 7D, 30D,
+ *  Este mês e Mês passado são refeitos com o dia de HOJE; só o Custom guarda
+ *  as datas. Antes as datas de qualquer preset ficavam salvas: aberta em
+ *  06/12, a dashboard mostrava "Hoje" com os números de 04/12 (o dia em que
+ *  "Hoje" foi clicado) e não virava o dia à meia-noite.
+ *  Preset desconhecido ou Custom sem datas → null (volta ao padrão). */
+export function periodoAtualDoPreset(
+  preset: string,
+  salvo: Partial<Periodo> | undefined,
+  hoje: IsoDate = hojeIso(),
+): Periodo | null {
+  if (preset === 'personalizado') {
+    return salvo?.inicio && salvo?.fim ? { inicio: salvo.inicio, fim: salvo.fim } : null;
+  }
+  if (!PRESETS.some((p) => p.id === preset)) return null;
+  return periodoDoPreset(preset as PresetPeriodo, hoje);
+}

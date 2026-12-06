@@ -1,8 +1,9 @@
 // Estado do seletor de período, persistido em localStorage.
+// Guarda o preset; só o Custom guarda as datas — "Hoje" é sempre o dia de hoje.
 import { useCallback, useEffect, useState } from 'react';
 import type { Periodo } from '@/types';
 import { hojeIso } from '@/lib/dates';
-import { type PresetPeriodo, periodoDoPreset } from '@/lib/periodo';
+import { type PresetPeriodo, periodoAtualDoPreset, periodoDoPreset } from '@/lib/periodo';
 
 const KEY = 'afterpay-pnl:periodo';
 
@@ -15,8 +16,9 @@ function inicial(): Estado {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const p = JSON.parse(raw) as Estado;
-      if (p.preset && p.periodo?.inicio && p.periodo?.fim) return p;
+      const p = JSON.parse(raw) as Partial<Estado>;
+      const periodo = p.preset ? periodoAtualDoPreset(p.preset, p.periodo) : null;
+      if (p.preset && periodo) return { preset: p.preset, periodo };
     }
   } catch {
     /* ignora */
@@ -34,6 +36,24 @@ export function usePeriodo() {
       /* ignora */
     }
   }, [estado]);
+
+  // Virada do dia com a dashboard aberta (ou ao voltar para a aba): "Hoje",
+  // "Ontem", "Este mês"… passam a contar do dia novo. O Custom não muda.
+  useEffect(() => {
+    const conferir = () => {
+      setEstado((e) => {
+        const atual = periodoAtualDoPreset(e.preset, e.periodo);
+        if (!atual || (atual.inicio === e.periodo.inicio && atual.fim === e.periodo.fim)) return e;
+        return { preset: e.preset, periodo: atual };
+      });
+    };
+    const id = window.setInterval(conferir, 60_000);
+    document.addEventListener('visibilitychange', conferir);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', conferir);
+    };
+  }, []);
 
   const selecionarPreset = useCallback((preset: PresetPeriodo) => {
     if (preset === 'personalizado') {
