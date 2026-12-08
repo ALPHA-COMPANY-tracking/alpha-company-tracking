@@ -51,12 +51,12 @@ function rotuloEtapa(status: string | null): string {
 }
 
 const COR_SITUACAO: Record<Situacao, string> = {
-  pago: 'text-grn border-grn/35 bg-grn/10',
-  rota: 'text-gold2 border-gold/35 bg-gold/10',
+  pago: 'text-grn border-grn/40 bg-grn/10',
+  rota: 'text-gold2 border-gold/40 bg-gold/10',
   preparo: 'text-tx2 border-line2 bg-chip',
   aguardando: 'text-tx border-line2 bg-card2',
-  negociacao: 'text-yel border-yel/35 bg-yel/10',
-  frustracao: 'text-red border-red/35 bg-red/10',
+  negociacao: 'text-yel border-yel/40 bg-yel/10',
+  frustracao: 'text-red border-red/40 bg-red/10',
 };
 
 export function PainelVendedor({
@@ -211,7 +211,7 @@ export function PainelVendedor({
 
   return (
     <div className="min-h-screen w-full">
-      <header className="sticky top-0 z-20 bg-bg/95 backdrop-blur border-b border-line/70">
+      <header className="sticky top-0 z-20 bg-bg border-b border-line">
         <div className="max-w-[1100px] mx-auto px-3 lg:px-6 py-3 flex items-center gap-3">
           <LogoMark size={36} />
           <div className="hidden sm:block">
@@ -221,14 +221,14 @@ export function PainelVendedor({
           <button
             onClick={carregar}
             title="Atualizar"
-            className="inline-grid place-items-center w-9 h-9 rounded-[10px] border border-line2 text-dim hover:text-tx"
+            className="inline-grid place-items-center w-9 h-9 rounded-lg border border-line2 text-dim hover:text-tx"
           >
             <RefreshCw size={15} className={carregando ? 'animate-spin' : ''} />
           </button>
           <BotaoTemaCompacto />
           <button
             onClick={onLogout}
-            className="inline-flex items-center gap-1.5 px-3 h-9 rounded-[10px] border border-line2 text-[12.5px] text-dim hover:text-tx"
+            className="inline-flex items-center gap-2 px-3 h-9 rounded-lg border border-line2 text-[12.5px] text-dim hover:text-tx"
           >
             <LogOut size={14} /> Sair
           </button>
@@ -245,8 +245,8 @@ export function PainelVendedor({
         </div>
 
         {erro && (
-          <div className="flex items-start gap-2.5 rounded-[12px] border border-yel/40 bg-yel/[0.07] px-4 py-3 text-[12.5px] text-dim">
-            <TriangleAlert size={15} className="text-yel shrink-0 mt-[2px]" />
+          <div className="flex items-start gap-3 rounded-xl border border-yel/40 bg-yel/10 px-4 py-3 text-[12.5px] text-dim">
+            <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
             Não consegui carregar seus pedidos: {erro}
           </div>
         )}
@@ -263,8 +263,8 @@ export function PainelVendedor({
 
             {/* Sem a migração 0026: o resumo pelos pedidos em aberto. */}
             {registrados === null && emAlerta.length > 0 && (
-              <div className="flex items-start gap-2.5 rounded-[12px] border border-red/40 bg-red/[0.07] px-4 py-3 text-[12.5px] text-dim leading-relaxed">
-                <ShieldAlert size={16} className="text-red shrink-0 mt-[1px]" />
+              <div className="flex items-start gap-3 rounded-xl border border-red/40 bg-red/10 px-4 py-3 text-[12.5px] text-dim leading-relaxed">
+                <ShieldAlert size={16} className="text-red shrink-0 mt-0.5" />
                 <span>
                   <b className="text-tx">
                     {emAlerta.length} pedido{emAlerta.length === 1 ? '' : 's'} seu{emAlerta.length === 1 ? '' : 's'} em aberto com alerta
@@ -276,11 +276,11 @@ export function PainelVendedor({
             )}
 
             {/* Meta do dia */}
-            <div className="rounded-card border border-gold/25 bg-gradient-to-br from-gold/[0.08] via-card to-card px-4 lg:px-6 py-4">
+            <div className="rounded-xl border border-gold/40 bg-gradient-to-br from-gold/[0.08] via-card to-card px-4 lg:px-6 py-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="text-[11px] font-bold tracking-[0.13em] uppercase text-tx2">Hoje você agendou</div>
-                  <div className="mono text-[28px] lg:text-[32px] font-extrabold text-gold2 leading-none mt-1.5">
+                  <div className="text-[11px] font-bold tracking-wide uppercase text-tx2">Hoje você agendou</div>
+                  <div className="mono text-[28px] lg:text-[32px] font-extrabold text-gold2 leading-none mt-2">
                     {formatBRL(r.agendado_hoje.valor)}
                   </div>
                   <div className="text-[12px] text-dim mt-1">
@@ -293,7 +293,7 @@ export function PainelVendedor({
                     <div className="w-[150px]">
                       <MoneyInput cents={metaRascunho} onChange={setMetaRascunho} />
                     </div>
-                    <button onClick={salvarMeta} className="inline-flex items-center gap-1.5 px-3.5 py-[10px] rounded-[10px] text-[12.5px] font-semibold bg-white text-bg">
+                    <button onClick={salvarMeta} className="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-[12.5px] font-semibold bg-white text-bg">
                       <Check size={14} /> Salvar
                     </button>
                   </div>
@@ -303,7 +303,7 @@ export function PainelVendedor({
                       setMetaRascunho(meta);
                       setEditandoMeta(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-[9px] rounded-[10px] text-[12.5px] font-semibold border border-line2 text-tx hover:bg-white/[0.04]"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[12.5px] font-semibold border border-line2 text-tx hover:bg-hover"
                   >
                     {meta > 0 ? <Pencil size={13} /> : <Target size={14} />}
                     {meta > 0 ? 'Mudar meta' : 'Definir meta do dia'}
@@ -311,14 +311,14 @@ export function PainelVendedor({
                 )}
               </div>
               {meta > 0 && (
-                <div className="mt-3.5">
+                <div className="mt-4">
                   <div className="h-[10px] bg-trilha rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${pctMeta >= 1 ? 'bg-grn' : 'bg-gold-metal'}`}
+                      className={`h-full rounded-full ${pctMeta >= 1 ? 'bg-grn' : 'bg-gold'}`}
                       style={{ width: `${Math.max(2, pctMeta * 100)}%` }}
                     />
                   </div>
-                  <div className={`text-[11.5px] mt-1.5 ${pctMeta >= 1 ? 'text-grn font-semibold' : 'text-dim2'}`}>
+                  <div className={`text-[11.5px] mt-2 ${pctMeta >= 1 ? 'text-grn font-semibold' : 'text-dim2'}`}>
                     {pctMeta >= 1
                       ? 'Meta batida!'
                       : `${formatPercent(pctMeta, 0)} da meta · faltam ${formatBRL(meta - r.agendado_hoje.valor)}`}
@@ -328,12 +328,12 @@ export function PainelVendedor({
             </div>
 
             <Panel title="Verificar cliente antes de agendar" hint="pelo CPF ou WhatsApp">
-              <div className="p-3.5 lg:p-5">
+              <div className="p-4 lg:p-5">
                 <VerificarCliente />
               </div>
             </Panel>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-[14px]">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4">
               <KpiCard
                 Icon={CalendarCheck}
                 color={COR.ouro}
@@ -368,7 +368,7 @@ export function PainelVendedor({
 
             {/* Onde estão os pedidos */}
             <Panel title="Onde estão seus pedidos" hint={`agendados de ${formatDiaMes(periodo.inicio)} a ${formatDiaMes(periodo.fim)}`}>
-              <div className="p-3.5 lg:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
+              <div className="p-4 lg:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
                 {(
                   [
                     ['pago', 'Pagos', 'já pagaram'],
@@ -379,7 +379,7 @@ export function PainelVendedor({
                     ['frustracao', 'Frustração', 'roubo, devolução…'],
                   ] as [Situacao, string, string][]
                 ).map(([id, rotulo, nota]) => (
-                  <div key={id} className="rounded-[12px] border border-line bg-card2/60 px-3 py-2.5 min-w-0">
+                  <div key={id} className="rounded-xl border border-line bg-card2 px-3 py-3 min-w-0">
                     <div className="text-[11px] text-dim truncate">{rotulo}</div>
                     <div className="mono text-[20px] font-extrabold text-tx leading-tight mt-0.5">{r.situacao[id].qtd}</div>
                     <div className="mono text-[11.5px] font-semibold text-tx2">{formatBRL(r.situacao[id].valor)}</div>
@@ -388,7 +388,7 @@ export function PainelVendedor({
                 ))}
               </div>
               {r.comissao_em_rota > 0 && (
-                <div className="px-3.5 lg:px-5 pb-4 text-[12px] text-dim">
+                <div className="px-4 lg:px-5 pb-4 text-[12px] text-dim">
                   Se os <b className="text-tx">{r.situacao.rota.qtd}</b> pedidos em rota forem pagos, você ganha mais{' '}
                   <b className="text-gold2 mono">{formatBRL(r.comissao_em_rota)}</b> de comissão.
                 </div>
@@ -397,8 +397,8 @@ export function PainelVendedor({
 
             {/* Lista */}
             <Panel title="Seus pedidos" hint={`${r.pedidos.length} no período`}>
-              <div className="px-3.5 lg:px-5 pt-3.5">
-                <label className="flex items-center gap-2 bg-card2 border border-line2 rounded-[10px] px-3 py-[9px]">
+              <div className="px-4 lg:px-5 pt-4">
+                <label className="flex items-center gap-2 bg-card2 border border-line2 rounded-lg px-3 py-2">
                   <Search size={15} className="text-dim2 shrink-0" />
                   <input
                     value={busca}
@@ -418,7 +418,7 @@ export function PainelVendedor({
                   {lista.slice(0, limite).map((p) => {
                     const s = situacaoDoPedido(p.status);
                     return (
-                      <div key={p.id} className="flex items-center gap-3 px-3.5 lg:px-5 py-2.5 border-t border-line/70">
+                      <div key={p.id} className="flex items-center gap-3 px-4 lg:px-5 py-3 border-t border-line">
                         <div className="min-w-0 flex-1">
                           <div className="text-[13px] font-semibold text-tx truncate">{p.cliente || 'Cliente sem nome'}</div>
                           {alertaAberto(p) && (
@@ -430,7 +430,7 @@ export function PainelVendedor({
                             #{p.internal_id ?? '—'} · {formatDiaMes(p.data)}
                           </div>
                         </div>
-                        <span className={`shrink-0 text-[10.5px] font-semibold rounded-full border px-2 py-[2px] ${COR_SITUACAO[s]}`}>
+                        <span className={`shrink-0 text-[10.5px] font-semibold rounded-full border px-2 py-0.5 ${COR_SITUACAO[s]}`}>
                           {rotuloEtapa(p.status)}
                         </span>
                         <span className="shrink-0 mono text-[12.5px] font-bold text-tx w-[86px] text-right">

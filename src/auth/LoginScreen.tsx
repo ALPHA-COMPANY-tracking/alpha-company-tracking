@@ -49,10 +49,10 @@ export function LoginScreen() {
           <Logo width={230} className="drop-shadow-[0_10px_40px_rgba(212,175,55,0.18)]" />
         </div>
 
-        <div className="bg-card/90 backdrop-blur border border-gold/20 rounded-card p-6 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)]">
+        <div className="bg-card border border-gold/40 rounded-xl p-6 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)]">
           <div className="flex items-center gap-2 mb-1">
             <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/40" />
-            <h1 className="m-0 text-[13px] font-bold text-gold2 tracking-[0.18em] uppercase">
+            <h1 className="m-0 text-[13px] font-bold text-gold2 tracking-wide uppercase">
               {modo === 'entrar' ? 'Entrar' : 'Criar conta'}
             </h1>
             <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/40" />
@@ -63,24 +63,24 @@ export function LoginScreen() {
 
           <form onSubmit={enviar} className="flex flex-col gap-3">
             <label className="block">
-              <span className="block text-[11px] text-dim2 font-medium mb-[6px] uppercase tracking-wide">E-mail</span>
+              <span className="block text-[11px] text-dim2 font-medium mb-2 uppercase tracking-wide">E-mail</span>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[11px] text-tx text-[13px] outline-none focus:border-gold/60 transition-colors"
+                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-[13px] outline-none focus:border-gold/40 transition-colors"
               />
             </label>
             <label className="block">
-              <span className="block text-[11px] text-dim2 font-medium mb-[6px] uppercase tracking-wide">Senha</span>
+              <span className="block text-[11px] text-dim2 font-medium mb-2 uppercase tracking-wide">Senha</span>
               <input
                 type="password"
                 required
                 minLength={6}
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
-                className="w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[11px] text-tx text-[13px] outline-none focus:border-gold/60 transition-colors"
+                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-[13px] outline-none focus:border-gold/40 transition-colors"
               />
             </label>
 
@@ -90,7 +90,7 @@ export function LoginScreen() {
             <button
               type="submit"
               disabled={carregando}
-              className="mt-1 inline-flex items-center justify-center gap-2 bg-gold-metal text-[#2a1e08] px-4 py-[12px] rounded-[10px] text-[13.5px] font-extrabold tracking-wide disabled:opacity-60 hover:brightness-105 shadow-[0_8px_24px_-8px_rgba(212,175,55,0.5)] transition"
+              className="mt-1 inline-flex items-center justify-center gap-2 bg-gold text-[#2a1e08] px-4 py-3 rounded-lg text-[13.5px] font-extrabold tracking-wide disabled:opacity-60 hover:brightness-105 shadow-[0_8px_24px_-8px_rgba(212,175,55,0.5)] transition"
             >
               {carregando && <Loader2 size={16} className="animate-spin" />}
               {modo === 'entrar' ? 'ENTRAR' : 'CRIAR CONTA'}
@@ -109,7 +109,7 @@ export function LoginScreen() {
           </button>
         </div>
 
-        <p className="text-center text-[10.5px] text-dim2 tracking-[0.25em] mt-5 uppercase">
+        <p className="text-center text-[10.5px] text-dim2 tracking-wide mt-5 uppercase">
           AJ Alpha Company · After Pay
         </p>
       </div>

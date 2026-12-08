@@ -57,9 +57,9 @@ function BlocoRanking({
   const ehLucro = metrica === 'lucro';
 
   return (
-    <div className="bg-card border border-line rounded-card overflow-hidden">
-      <div className="flex items-center gap-2.5 px-4 pt-3.5 pb-3 border-b border-line">
-        <span className="w-[26px] h-[26px] rounded-[8px] grid place-items-center shrink-0" style={{ background: alfa(cor, 12), color: cor }}>
+    <div className="bg-card border border-line rounded-xl overflow-hidden">
+      <div className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-line">
+        <span className="w-[26px] h-[26px] rounded-lg grid place-items-center shrink-0" style={{ background: alfa(cor, 12), color: cor }}>
           <Icon size={14} strokeWidth={2} />
         </span>
         <div className="min-w-0">
@@ -81,8 +81,8 @@ function BlocoRanking({
             const pct = ehLucro ? l.margem_lucro : safeDiv(v, total);
             return (
               <div key={l.nome}>
-                <div className="flex items-center justify-between gap-2 mb-[5px]">
-                  <span className="flex items-center gap-[7px] min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="flex items-center gap-2 min-w-0">
                     <span className="text-[13px] leading-none shrink-0 w-[17px] text-center">
                       {zerado ? (
                         <span className="text-dim2 text-[11px]">—</span>
@@ -100,7 +100,7 @@ function BlocoRanking({
                       {l.nome}
                     </span>
                   </span>
-                  <span className="flex items-baseline gap-1.5 shrink-0">
+                  <span className="flex items-baseline gap-2 shrink-0">
                     <span
                       className={`mono text-[13px] font-bold ${
                         zerado ? 'text-dim2' : negativo ? 'text-red' : i === 0 ? 'text-gold' : 'text-tx'
@@ -152,7 +152,7 @@ function ComoSaiOLucro({ linhas }: { linhas: LinhaRanking[] }) {
   const dividem = com.length;
 
   return (
-    <details className="border-t border-line/70 px-2 sm:px-3 lg:px-5 py-3">
+    <details className="border-t border-line px-2 sm:px-3 lg:px-5 py-3">
       <summary className="cursor-pointer text-[12px] text-dim hover:text-tx select-none">
         Como sai o lucro de cada um
       </summary>
@@ -160,9 +160,9 @@ function ComoSaiOLucro({ linhas }: { linhas: LinhaRanking[] }) {
         <table className="w-full text-[12px] min-w-[420px]">
           <thead>
             <tr className="text-dim2 text-[10.5px] uppercase tracking-wide">
-              <th className="text-left font-semibold py-1.5 pr-3" />
+              <th className="text-left font-semibold py-2 pr-3" />
               {com.map((l) => (
-                <th key={l.nome} className="text-right font-semibold py-1.5 px-2 whitespace-nowrap">
+                <th key={l.nome} className="text-right font-semibold py-2 px-2 whitespace-nowrap">
                   {l.nome}
                 </th>
               ))}
@@ -170,12 +170,12 @@ function ComoSaiOLucro({ linhas }: { linhas: LinhaRanking[] }) {
           </thead>
           <tbody>
             {PARTES_DO_LUCRO.map((parte) => (
-              <tr key={parte.rotulo} className="border-t border-line/50">
-                <td className="py-1.5 pr-3 text-dim whitespace-nowrap">{parte.rotulo}</td>
+              <tr key={parte.rotulo} className="border-t border-line">
+                <td className="py-2 pr-3 text-dim whitespace-nowrap">{parte.rotulo}</td>
                 {com.map((l) => {
                   const v = parte.valor(l);
                   return (
-                    <td key={l.nome} className={`py-1.5 px-2 text-right mono ${v < 0 ? 'text-dim' : 'text-tx2'}`}>
+                    <td key={l.nome} className={`py-2 px-2 text-right mono ${v < 0 ? 'text-dim' : 'text-tx2'}`}>
                       {v === 0 ? '—' : formatBRL(v)}
                     </td>
                   );
@@ -264,7 +264,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
       ) : (
         <>
           {/* Os três rankings, juntos */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 lg:gap-[14px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 lg:gap-4">
             <BlocoRanking
               titulo="Agendamentos"
               hint="quantidade de pedidos · como no BlueSales"
@@ -322,32 +322,32 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                     return (
                       <tr
                         key={l.nome}
-                        className={`border-t border-line/70 hover:bg-white/[0.015] ${ativo ? '' : 'opacity-50'}`}
+                        className={`border-t border-line hover:bg-hover ${ativo ? '' : 'opacity-50'}`}
                       >
-                        <td className="px-2 sm:px-3 lg:px-5 py-3.5 lg:py-4 mono text-dim2">
+                        <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4 mono text-dim2">
                           {ativo ? (i < 3 ? MEDALHA[i] : `${i + 1}º`) : '—'}
                         </td>
-                        <td className="px-2 sm:px-3 lg:px-5 py-3.5 lg:py-4">
+                        <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4">
                           <div className="text-tx font-medium truncate max-w-[80px] sm:max-w-none">{l.nome}</div>
-                          <div className="text-[10px] mono text-dim2 mt-[2px]">{formatPercent(l.pct)} de comissão</div>
+                          <div className="text-[10px] mono text-dim2 mt-0.5">{formatPercent(l.pct)} de comissão</div>
                         </td>
-                        <td className="px-2 sm:px-3 lg:px-5 py-3.5 lg:py-4 text-right">
+                        <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4 text-right">
                           <div className="mono font-bold text-gold2">{l.qtd_agendados}</div>
-                          <div className="text-[10px] mono text-dim2 mt-[2px]">{formatBRL(l.agendado)}</div>
+                          <div className="text-[10px] mono text-dim2 mt-0.5">{formatBRL(l.agendado)}</div>
                         </td>
-                        <td className="hidden lg:table-cell px-3 lg:px-5 py-3.5 lg:py-4 text-right">
+                        <td className="hidden lg:table-cell px-3 lg:px-5 py-4 lg:py-4 text-right">
                           <div className="mono font-bold text-grn">{formatBRL(l.aprovado)}</div>
-                          <div className="text-[10px] text-dim2 mt-[2px]">
+                          <div className="text-[10px] text-dim2 mt-0.5">
                             {l.qtd_aprovados} pago{l.qtd_aprovados === 1 ? '' : 's'}
                           </div>
                         </td>
-                        <td className="px-2 sm:px-3 lg:px-5 py-3.5 lg:py-4 text-right">
+                        <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4 text-right">
                           {ativo ? (
                             <>
                               <div className={`mono font-bold whitespace-nowrap ${l.lucro < 0 ? 'text-red' : 'text-grn'}`}>
                                 {formatBRL(l.lucro)}
                               </div>
-                              <div className="text-[10px] mono text-dim2 mt-[2px]">
+                              <div className="text-[10px] mono text-dim2 mt-0.5">
                                 {l.margem_lucro != null ? formatPercent(l.margem_lucro) : 'sem aprovado'}
                               </div>
                             </>
@@ -355,24 +355,24 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                             <span className="text-dim2">—</span>
                           )}
                         </td>
-                        <td className="hidden lg:table-cell px-3 lg:px-5 py-3.5 lg:py-4 text-right">
+                        <td className="hidden lg:table-cell px-3 lg:px-5 py-4 lg:py-4 text-right">
                           <span
                             className={`mono ${l.conversao >= 0.5 ? 'text-grn' : l.conversao > 0 ? 'text-yel' : 'text-dim2'}`}
                           >
                             {l.qtd_agendados > 0 ? formatPercent(l.conversao) : '—'}
                           </span>
-                          <div className="text-[10px] text-dim2 mt-[2px]">
+                          <div className="text-[10px] text-dim2 mt-0.5">
                             {l.qtd_agendados > 0 ? `${l.qtd_agendados_pagos} de ${l.qtd_agendados}` : ''}
                           </div>
                         </td>
-                        <td className="hidden lg:table-cell px-3 lg:px-5 py-3.5 lg:py-4 text-right mono text-dim">
+                        <td className="hidden lg:table-cell px-3 lg:px-5 py-4 lg:py-4 text-right mono text-dim">
                           {l.qtd_agendados > 0 ? formatBRL(l.ticket_medio) : '—'}
                         </td>
-                        <td className="hidden lg:table-cell px-3 lg:px-5 py-3.5 lg:py-4 text-right">
+                        <td className="hidden lg:table-cell px-3 lg:px-5 py-4 lg:py-4 text-right">
                           {l.qtd_frustrados > 0 ? (
                             <>
                               <div className="mono text-red">{formatBRL(l.frustrado)}</div>
-                              <div className="text-[10px] text-dim2 mt-[2px]">
+                              <div className="text-[10px] text-dim2 mt-0.5">
                                 {l.qtd_frustrados} pedido{l.qtd_frustrados === 1 ? '' : 's'}
                               </div>
                             </>
@@ -380,7 +380,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                             <span className="text-dim2">—</span>
                           )}
                         </td>
-                        <td className="hidden sm:table-cell px-3 lg:px-5 py-3.5 lg:py-4 text-right mono text-dim">
+                        <td className="hidden sm:table-cell px-3 lg:px-5 py-4 lg:py-4 text-right mono text-dim">
                           {formatBRL(l.comissao)}
                         </td>
                       </tr>
@@ -410,15 +410,15 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                   {ordenar(linhas, 'qtd_agendados').map((l) => {
                     const k = chaveVendedor(l.nome);
                     return (
-                      <tr key={l.nome} className="border-t border-line/70 hover:bg-white/[0.015]">
-                        <td className="px-2 sm:px-3 lg:px-5 py-3.5 text-tx font-medium truncate max-w-[110px] sm:max-w-none">
+                      <tr key={l.nome} className="border-t border-line hover:bg-hover">
+                        <td className="px-2 sm:px-3 lg:px-5 py-4 text-tx font-medium truncate max-w-[110px] sm:max-w-none">
                           {l.nome}
                         </td>
                         {colunas.map((c) => {
                           const pos = c.posicao.get(k);
                           const dele = c.linha.get(k);
                           return (
-                            <td key={c.label} className="px-2 sm:px-3 lg:px-5 py-3.5 text-right whitespace-nowrap">
+                            <td key={c.label} className="px-2 sm:px-3 lg:px-5 py-4 text-right whitespace-nowrap">
                               {pos ? (
                                 <>
                                   <div
@@ -428,7 +428,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                                   >
                                     {pos <= 3 ? MEDALHA[pos - 1] : `${pos}º`}
                                   </div>
-                                  <div className="text-[10.5px] text-tx2 mt-[2px]">
+                                  <div className="text-[10.5px] text-tx2 mt-0.5">
                                     {dele?.qtd_agendados ?? 0} agend.
                                   </div>
                                   <div className="text-[10px] mono text-dim2">{formatBRL(dele?.agendado ?? 0)}</div>
@@ -461,8 +461,8 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
           </div>
 
           {lider && lider.qtd_agendados > 0 && (
-            <div className="flex items-start gap-3 rounded-[12px] border border-gold/25 bg-card2 px-4 py-[13px]">
-              <Trophy size={16} className="text-gold shrink-0 mt-[2px]" />
+            <div className="flex items-start gap-3 rounded-xl border border-gold/40 bg-card2 px-4 py-3">
+              <Trophy size={16} className="text-gold shrink-0 mt-0.5" />
               <p className="m-0 text-[12.5px] text-dim leading-relaxed">
                 <b className="text-gold">{lider.nome}</b> lidera em agendamentos com{' '}
                 <b className="text-tx">{lider.qtd_agendados}</b> —{' '}
@@ -480,8 +480,8 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
       )}
 
       {foraDaDisputa.length > 0 && (
-        <div className="flex items-start gap-3 rounded-[12px] border border-line2 bg-card2 px-4 py-[13px]">
-          <Info size={16} className="text-dim2 shrink-0 mt-[2px]" />
+        <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
+          <Info size={16} className="text-dim2 shrink-0 mt-0.5" />
           <p className="m-0 text-[12.5px] text-dim leading-relaxed">
             <b className="text-dim">Fora do ranking</b>, como no BlueSales (lá não aparecem como vendedores):{' '}
             {foraDaDisputa.map((l, i) => (
@@ -502,8 +502,8 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
         </div>
       )}
 
-      <div className="flex items-start gap-3 rounded-[12px] border border-line2 bg-card2 px-4 py-[13px]">
-        <Info size={16} className="text-gold shrink-0 mt-[2px]" />
+      <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
+        <Info size={16} className="text-gold shrink-0 mt-0.5" />
         <p className="m-0 text-[12.5px] text-dim leading-relaxed">
           <b className="text-dim">Agendamentos</b> e <b className="text-dim">Valor bruto</b> contam como o Ranking do
           BlueSales: todo pedido que o vendedor fez no período, inclusive o que depois voltou ou foi roubado e o

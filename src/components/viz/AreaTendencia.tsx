@@ -57,7 +57,7 @@ export function AreaTendencia({
             if (!active || !payload?.length) return null;
             const p = payload[0].payload as PontoArea;
             return (
-              <div className="rounded-[9px] border border-line2 bg-card2 px-2.5 py-1.5 shadow-lg">
+              <div className="rounded-lg border border-line2 bg-card2 px-3 py-2 shadow-lg">
                 <div className="text-[10px] text-dim2">{p.rotulo}</div>
                 <div className="mono text-[12px] font-bold text-tx">{p.exibir}</div>
               </div>

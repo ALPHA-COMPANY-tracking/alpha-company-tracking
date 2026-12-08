@@ -259,8 +259,8 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
     <div className="min-h-screen w-full lg:flex">
       {/* ───────── Menu lateral esquerdo ───────── */}
       <aside
-        className={`hidden lg:block lg:shrink-0 lg:min-h-screen lg:border-r border-line/70 lg:bg-card/40 pt-5 lg:sticky lg:top-0 lg:self-start ${
-          recolhido ? 'lg:w-[72px] px-2.5' : 'lg:w-[250px] px-4'
+        className={`hidden lg:block lg:shrink-0 lg:min-h-screen lg:border-r border-line lg:bg-card pt-5 lg:sticky lg:top-0 lg:self-start ${
+          recolhido ? 'lg:w-[72px] px-3' : 'lg:w-[250px] px-4'
         }`}
       >
         {recolhido ? (
@@ -286,7 +286,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
             {MENU.map((m, i) => (
               <div
                 key={'aba' in m ? m.aba : m.grupo}
-                className={`flex flex-col items-center gap-1 w-full ${i > 0 ? 'pt-1 mt-1 border-t border-line/70' : ''}`}
+                className={`flex flex-col items-center gap-1 w-full ${i > 0 ? 'pt-1 mt-1 border-t border-line' : ''}`}
               >
                 {('aba' in m ? [m.aba] : m.abas).map((a) => (
                   <BotaoAbaIcone key={a} aba={a} ativo={tab === a} onClick={() => setTab(a)} />
@@ -295,7 +295,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
             ))}
           </nav>
         ) : (
-          <nav className="flex flex-col gap-1.5">
+          <nav className="flex flex-col gap-2">
             {MENU.map((m) => {
               if ('aba' in m) return <BotaoAba key={m.aba} aba={m.aba} ativo={tab === m.aba} onClick={() => setTab(m.aba)} />;
               // O grupo da tela aberta fica aberto — senão ela sumiria do menu.
@@ -306,7 +306,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
                   <button
                     onClick={() => alternarGrupo(m.grupo, aberto)}
                     aria-expanded={aberto}
-                    className={`w-full inline-flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] text-[13px] font-semibold text-left transition-colors border border-transparent hover:bg-white/[0.025] ${
+                    className={`w-full inline-flex items-center gap-3 px-3 py-3 rounded-lg text-[13px] font-semibold text-left transition-colors border border-transparent hover:bg-hover ${
                       temAtiva ? 'text-tx' : 'text-dim hover:text-tx'
                     }`}
                   >
@@ -318,7 +318,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
                     />
                   </button>
                   {aberto && (
-                    <div className="ml-[21px] mt-1 pl-2.5 border-l border-line2 flex flex-col gap-1">
+                    <div className="ml-5 mt-1 pl-3 border-l border-line2 flex flex-col gap-1">
                       {m.abas.map((a) => (
                         <BotaoAba key={a} aba={a} ativo={tab === a} onClick={() => setTab(a)} pequeno />
                       ))}
@@ -337,22 +337,22 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
       {/* ───────── Cabeçalho fixo do celular ───────── */}
       {/* pt-safe: instalado na tela inicial, o app ocupa a tela toda e o
           relógio/bateria ficariam por cima dos botões. */}
-      <header className="lg:hidden sticky top-0 z-40 bg-bg/95 backdrop-blur-md border-b border-line pt-[env(safe-area-inset-top)]">
-        <div className="flex items-center justify-between gap-1.5 px-3 h-[52px]">
-          <div className="flex items-center gap-2.5 min-w-0">
+      <header className="lg:hidden sticky top-0 z-40 bg-bg border-b border-line pt-[env(safe-area-inset-top)]">
+        <div className="flex items-center justify-between gap-2 px-3 h-[52px]">
+          <div className="flex items-center gap-3 min-w-0">
             <LogoMark size={30} />
-            <span className="text-gold-metal font-extrabold text-[13px] tracking-[0.04em] leading-none truncate">
+            <span className="text-gold font-extrabold text-[13px] tracking-wide leading-none truncate">
               AJ ALPHA COMPANY
             </span>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <BotaoTemaCompacto />
             <BotaoNotificacoes compacto />
             <button
               onClick={atualizar}
               disabled={atualizando}
               aria-label="Atualizar"
-              className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-tx active:bg-white/5 disabled:opacity-60"
+              className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-tx active:bg-hover disabled:opacity-60"
             >
               <RefreshCw size={16} className={atualizando ? 'animate-spin' : ''} />
             </button>
@@ -360,7 +360,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
               <button
                 onClick={onLogout}
                 aria-label="Sair"
-                className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-dim2 active:bg-white/5"
+                className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-dim2 active:bg-hover"
               >
                 <LogOut size={15} />
               </button>
@@ -368,13 +368,13 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
           </div>
         </div>
         {/* Períodos deslizam colados na borda, como numa aba de app */}
-        <div className="px-4 pb-2.5">
+        <div className="px-4 pb-3">
           <PeriodSelector preset={preset} periodo={periodo} onPreset={selecionarPreset} onCustom={definirPersonalizado} />
         </div>
       </header>
 
       {/* ───────── Área principal ───────── */}
-      <main className="flex-1 min-w-0 px-3 lg:px-6 py-3 lg:py-5 pb-[92px] lg:pb-16">
+      <main className="flex-1 min-w-0 px-3 lg:px-6 py-3 lg:py-5 pb-23 lg:pb-16">
         {/* Barra do topo no computador: saudação à esquerda (no P&L),
             períodos no centro, atualizar à direita. */}
         <div className="hidden lg:flex items-center gap-4 flex-nowrap mb-5 pb-5 border-b border-line">
@@ -391,7 +391,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
             <button
               onClick={atualizar}
               disabled={atualizando}
-              className="inline-flex items-center gap-2.5 bg-card border border-line2 text-tx hover:border-gold/50 px-[14px] py-[7px] rounded-[11px] transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-3 bg-card border border-line2 text-tx hover:border-gold/40 px-4 py-2 rounded-xl transition-colors disabled:opacity-60"
               title="Recarregar os dados"
             >
               <RefreshCw size={15} className={`text-gold ${atualizando ? 'animate-spin' : ''}`} />
@@ -431,7 +431,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
       </main>
 
       {/* ───────── Barra de navegação inferior (celular) ───────── */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card3/97 backdrop-blur-md border-t border-line2 pb-[env(safe-area-inset-bottom)]">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card3 border-t border-line2 pb-[env(safe-area-inset-bottom)]">
         <div ref={barraRef} className="flex overflow-x-auto no-scrollbar">
           {ORDEM_ABAS.map(abaPorId).map(({ id, curto, Icon }) => {
             const ativo = tab === id;
@@ -440,7 +440,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
                 key={id}
                 onClick={() => setTab(id)}
                 aria-current={ativo ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-[3px] py-2 min-h-[54px] flex-1 min-w-[62px] shrink-0 transition-colors ${
+                className={`flex flex-col items-center justify-center gap-1 py-2 min-h-[54px] flex-1 min-w-[62px] shrink-0 transition-colors ${
                   ativo ? 'text-gold' : 'text-dim2 active:text-dim'
                 }`}
               >
@@ -466,12 +466,12 @@ function BotaoAba({ aba, ativo, onClick, pequeno = false }: { aba: Tab; ativo: b
     <button
       onClick={onClick}
       aria-current={ativo ? 'page' : undefined}
-      className={`w-full inline-flex items-center gap-2.5 rounded-[10px] font-semibold text-left transition-colors ${
-        pequeno ? 'px-2.5 py-2 text-[12.5px]' : 'px-3 py-2.5 text-[13px]'
+      className={`w-full inline-flex items-center gap-3 rounded-lg font-semibold text-left transition-colors ${
+        pequeno ? 'px-3 py-2 text-[12.5px]' : 'px-3 py-3 text-[13px]'
       } ${
         ativo
-          ? 'bg-white/[0.05] text-tx border border-line2'
-          : 'text-dim hover:text-tx hover:bg-white/[0.025] border border-transparent'
+          ? 'bg-hover text-tx border border-line2'
+          : 'text-dim hover:text-tx hover:bg-hover border border-transparent'
       }`}
     >
       <Icon size={pequeno ? 15 : 16} className={`shrink-0 ${ativo ? 'text-gold' : 'text-dim2'}`} />
@@ -488,7 +488,7 @@ function BotaoSeta({ Icon, rotulo, onClick }: { Icon: LucideIcon; rotulo: string
       onClick={onClick}
       title={rotulo}
       aria-label={rotulo}
-      className="grid place-items-center w-8 h-8 rounded-[9px] border border-line2 text-dim2 hover:text-gold hover:border-gold/50 transition-colors"
+      className="grid place-items-center w-8 h-8 rounded-lg border border-line2 text-dim2 hover:text-gold hover:border-gold/40 transition-colors"
     >
       <Icon size={16} />
     </button>
@@ -503,12 +503,12 @@ function BotaoAbaIcone({ aba, ativo, onClick }: { aba: Tab; ativo: boolean; onCl
       onClick={onClick}
       aria-label={label}
       aria-current={ativo ? 'page' : undefined}
-      className={`group relative grid place-items-center w-11 h-10 rounded-[10px] border transition-colors ${
-        ativo ? 'bg-white/[0.05] border-line2 text-gold' : 'border-transparent text-dim2 hover:text-tx hover:bg-white/[0.025]'
+      className={`group relative grid place-items-center w-11 h-10 rounded-lg border transition-colors ${
+        ativo ? 'bg-hover border-line2 text-gold' : 'border-transparent text-dim2 hover:text-tx hover:bg-hover'
       }`}
     >
       <Icon size={17} />
-      <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 whitespace-nowrap rounded-[8px] border border-line2 bg-card3 px-2.5 py-1.5 text-[12px] font-semibold text-tx shadow-xl opacity-0 group-hover:opacity-100 transition-opacity">
+      <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 whitespace-nowrap rounded-lg border border-line2 bg-card3 px-3 py-2 text-[12px] font-semibold text-tx shadow-xl opacity-0 group-hover:opacity-100 transition-opacity">
         {label}
       </span>
     </button>

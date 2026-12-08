@@ -174,7 +174,7 @@ export function PainelMetas({
           </span>
           <button
             onClick={() => setEditando((v) => !v)}
-            className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-[5px] rounded-lg text-[11.5px] font-semibold text-gold2 border border-gold/40 hover:bg-gold/10"
+            className="shrink-0 inline-flex items-center gap-2 px-3 py-1 rounded-lg text-[11.5px] font-semibold text-gold2 border border-gold/40 hover:bg-gold/10"
           >
             <Pencil size={12} /> Editar metas
           </button>
@@ -198,36 +198,36 @@ export function PainelMetas({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[660px] text-[12.5px]">
           <thead>
-            <tr className="text-dim2 text-[10px] uppercase tracking-[0.1em]">
-              <th className="text-left font-bold px-[18px] py-2.5">Indicador</th>
-              <th className="text-right font-bold px-3 py-2.5">{rotuloPeriodo(atual.periodo)}</th>
-              <th className="text-right font-bold px-3 py-2.5">{rotuloPeriodo(anterior.periodo)}</th>
-              <th className="text-right font-bold px-3 py-2.5">Meta</th>
-              <th className="text-right font-bold px-[18px] py-2.5" title="Com a conversão e os custos deste período, o ponto em que o lucro real zera">
+            <tr className="text-dim2 text-[10px] uppercase tracking-wide">
+              <th className="text-left font-bold px-5 py-3">Indicador</th>
+              <th className="text-right font-bold px-3 py-3">{rotuloPeriodo(atual.periodo)}</th>
+              <th className="text-right font-bold px-3 py-3">{rotuloPeriodo(anterior.periodo)}</th>
+              <th className="text-right font-bold px-3 py-3">Meta</th>
+              <th className="text-right font-bold px-5 py-3" title="Com a conversão e os custos deste período, o ponto em que o lucro real zera">
                 Empate
               </th>
             </tr>
           </thead>
           <tbody>
             {linhas.map((l) => (
-              <tr key={l.rotulo} className="border-t border-line/70">
-                <td className="px-[18px] py-2.5">
+              <tr key={l.rotulo} className="border-t border-line">
+                <td className="px-5 py-3">
                   <div className="text-tx">{l.rotulo}</div>
                   <div className="text-[10.5px] text-dim2">{l.nota}</div>
                 </td>
-                <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                <td className="px-3 py-3 text-right whitespace-nowrap">
                   <div className={`mono font-bold ${l.cor ? COR_TEXTO[l.cor] : 'text-tx'}`}>{l.atual}</div>
                   <Delta valor={l.delta} sobeEhBom={l.sobeEhBom} />
                 </td>
-                <td className="px-3 py-2.5 text-right mono text-dim whitespace-nowrap">{l.anterior}</td>
-                <td className="px-3 py-2.5 text-right mono text-dim2 whitespace-nowrap">{l.meta ?? '—'}</td>
-                <td className="px-[18px] py-2.5 text-right mono text-dim2 whitespace-nowrap">{l.empate ?? '—'}</td>
+                <td className="px-3 py-3 text-right mono text-dim whitespace-nowrap">{l.anterior}</td>
+                <td className="px-3 py-3 text-right mono text-dim2 whitespace-nowrap">{l.meta ?? '—'}</td>
+                <td className="px-5 py-3 text-right mono text-dim2 whitespace-nowrap">{l.empate ?? '—'}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <div className="px-[18px] py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
+      <div className="px-5 py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
         <b className="text-dim">Empate</b>: com o que a operação converteu, custou e frustrou neste período, até onde o anúncio
         pode ir sem dar prejuízo (lucro real zero, já com os custos variáveis). Verde = na meta · âmbar = fora da meta, mas
         ainda no lucro · vermelho = dando prejuízo. Mês em andamento: parte dos pedidos ainda está na rua, então pagamentos e
@@ -257,9 +257,9 @@ function EditorMetas({
   const [cpa, setCpa] = useState(metas.cpa_agendamento);
   const [roasAprovado, setRoasAprovado] = useState(decimal(metas.roas_aprovado));
   const [frustracao, setFrustracao] = useState(decimal(metas.frustracao * 100));
-  const campo = 'w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-tx mono text-[15px] outline-none focus:border-gold';
+  const campo = 'w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx mono text-[15px] outline-none focus:border-gold';
   return (
-    <div className="px-[18px] py-4 border-b border-line bg-gold/[0.04]">
+    <div className="px-5 py-4 border-b border-line bg-gold/10">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <label className="flex flex-col gap-1 min-w-0">
           <span className="text-[11px] text-dim">ROAS agendado mínimo</span>
@@ -292,14 +292,14 @@ function EditorMetas({
               frustracao: numero(frustracao) / 100,
             })
           }
-          className="px-3 py-[6px] rounded-lg text-[12px] font-bold bg-gold text-black hover:brightness-110"
+          className="px-3 py-2 rounded-lg text-[12px] font-bold bg-gold text-black hover:brightness-110"
         >
           Salvar metas
         </button>
-        <button onClick={onCancelar} className="px-3 py-[6px] rounded-lg text-[12px] text-dim2 hover:text-tx">
+        <button onClick={onCancelar} className="px-3 py-2 rounded-lg text-[12px] text-dim2 hover:text-tx">
           Cancelar
         </button>
-        <button onClick={onRestaurar} className="ml-auto px-3 py-[6px] rounded-lg text-[12px] text-dim2 hover:text-tx">
+        <button onClick={onRestaurar} className="ml-auto px-3 py-2 rounded-lg text-[12px] text-dim2 hover:text-tx">
           Voltar ao padrão
         </button>
       </div>
@@ -325,19 +325,19 @@ export function PainelGargalo({ diagnosticos, foto, metas }: { diagnosticos: Dia
   const gargalo = diagnosticos.find((d) => d.nivel !== 'ok');
   const Icone = !gargalo ? CircleCheck : gargalo.nivel === 'ruim' ? TriangleAlert : CircleAlert;
   const cor = !gargalo ? 'text-grn' : gargalo.nivel === 'ruim' ? 'text-red' : 'text-yel';
-  const fundo = !gargalo ? 'bg-grn/[0.06]' : gargalo.nivel === 'ruim' ? 'bg-red/[0.06]' : 'bg-yel/[0.06]';
+  const fundo = !gargalo ? 'bg-grn/10' : gargalo.nivel === 'ruim' ? 'bg-red/10' : 'bg-yel/10';
   return (
     <Panel title="Onde está o gargalo">
-      <div className={`px-[18px] py-5 flex items-start gap-3 border-b border-line ${fundo}`}>
-        <Icone size={20} className={`${cor} shrink-0 mt-[2px]`} />
+      <div className={`px-5 py-5 flex items-start gap-3 border-b border-line ${fundo}`}>
+        <Icone size={20} className={`${cor} shrink-0 mt-0.5`} />
         <div className="min-w-0">
-          <div className={`text-[11px] font-bold tracking-[0.13em] uppercase ${cor}`}>
+          <div className={`text-[11px] font-bold tracking-wide uppercase ${cor}`}>
             {gargalo ? 'O gargalo agora' : 'Tudo dentro das metas'}
           </div>
           <div className="text-[15px] text-tx font-semibold mt-1">
             {gargalo ? gargalo.titulo : 'Nenhuma meta fora do lugar neste período.'}
           </div>
-          {gargalo && <div className="text-[12.5px] text-dim mt-1.5 leading-relaxed">{gargalo.texto}</div>}
+          {gargalo && <div className="text-[12.5px] text-dim mt-2 leading-relaxed">{gargalo.texto}</div>}
         </div>
       </div>
       <ResolverProblema foto={foto} metas={metas} />
@@ -352,8 +352,8 @@ function ResolverProblema({ foto, metas }: { foto: Fotografia; metas: Metas }) {
   const sim = useMemo(() => simularCpa(foto, cpa), [foto, cpa]);
   const semDados = foto.qtd_agendados === 0;
   const chip = (sel: boolean) =>
-    `px-2.5 py-[4px] rounded-lg text-[11px] font-semibold border transition-colors ${
-      sel ? 'bg-chip text-tx border-gold/50' : 'text-dim border-line2 hover:text-tx'
+    `px-3 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+      sel ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
     }`;
   const atalhos = [
     { rotulo: `Meta ${formatBRL(metas.cpa_agendamento)}`, valor: metas.cpa_agendamento },
@@ -361,8 +361,8 @@ function ResolverProblema({ foto, metas }: { foto: Fotografia; metas: Metas }) {
   ];
   const corMeta = (bate: boolean) => (bate ? 'text-grn' : 'text-red');
   return (
-    <div className="px-[18px] py-4">
-      <div className="text-[11px] font-bold tracking-[0.13em] uppercase text-gold2">Resolver o problema</div>
+    <div className="px-5 py-4">
+      <div className="text-[11px] font-bold tracking-wide uppercase text-gold2">Resolver o problema</div>
       <div className="text-[12px] text-dim mt-1">E se cada agendamento custasse:</div>
       <div className="flex flex-wrap items-center gap-2 mt-2">
         <div className="w-[150px]">
@@ -430,7 +430,7 @@ function ResolverProblema({ foto, metas }: { foto: Fotografia; metas: Metas }) {
 
 function Resultado({ rotulo, valor, cor, nota }: { rotulo: string; valor: string; cor: string; nota: string }) {
   return (
-    <div className="rounded-[12px] border border-line bg-card2 px-3 py-2.5 min-w-0">
+    <div className="rounded-xl border border-line bg-card2 px-3 py-3 min-w-0">
       <div className="text-[10.5px] text-dim">{rotulo}</div>
       <div className={`mono text-[17px] lg:text-[19px] font-extrabold tracking-tight leading-tight mt-0.5 ${cor}`}>{valor}</div>
       <div className="text-[10px] text-dim2 leading-snug mt-0.5">{nota}</div>
@@ -465,12 +465,12 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
   const maisVendido = atual.reduce<LinhaTratamento | null>((m, l) => (!m || l.qtd > m.qtd ? l : m), null);
   const pctAntes = (meses: number | null) => anterior.find((l) => l.meses === meses)?.pct ?? 0;
   const botao = (sel: boolean) =>
-    `px-2.5 py-[5px] rounded-lg text-[11.5px] font-semibold border transition-colors ${
-      sel ? 'bg-chip text-tx border-gold/50' : 'text-dim border-line2 hover:text-tx'
+    `px-3 py-1 rounded-lg text-[11.5px] font-semibold border transition-colors ${
+      sel ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
     }`;
   return (
     <Panel title="Tratamentos mais vendidos" hint={rotuloPeriodo(periodo)}>
-      <div className="px-[18px] py-2.5 border-b border-line flex flex-wrap items-center gap-1.5">
+      <div className="px-5 py-3 border-b border-line flex flex-wrap items-center gap-2">
         <button onClick={() => setEscolha('atual')} className={botao(escolha === 'atual')}>
           Mês atual
         </button>
@@ -482,7 +482,7 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
         </button>
         {escolha === 'faixa' && (
           // Do dia X ao dia Y — o mesmo jeito do "Custom" do topo.
-          <div className="inline-flex items-center gap-2 bg-card2 border border-line2 rounded-lg px-2.5 py-[4px]">
+          <div className="inline-flex items-center gap-2 bg-card2 border border-line2 rounded-lg px-3 py-1">
             <input
               type="date"
               value={faixa.inicio}
@@ -506,35 +506,35 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
         <span className="text-[11px] text-dim2 ml-auto">contra {rotuloAnterior}</span>
       </div>
       {atual.length === 0 ? (
-        <div className="px-[18px] py-10 text-center text-[12.5px] text-dim2">Nenhum agendamento em {rotuloPeriodo(periodo)}.</div>
+        <div className="px-5 py-10 text-center text-[12.5px] text-dim2">Nenhum agendamento em {rotuloPeriodo(periodo)}.</div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-[12.5px]">
             <thead>
-              <tr className="text-dim2 text-[10px] uppercase tracking-[0.1em]">
-                <th className="text-left font-bold px-[18px] py-2.5">Tratamento</th>
-                <th className="text-right font-bold px-3 py-2.5">Pedidos</th>
-                <th className="text-right font-bold px-3 py-2.5">Ticket</th>
-                <th className="text-right font-bold px-3 py-2.5">Já pagos</th>
-                <th className="text-right font-bold px-[18px] py-2.5">vs {rotuloAnterior}</th>
+              <tr className="text-dim2 text-[10px] uppercase tracking-wide">
+                <th className="text-left font-bold px-5 py-3">Tratamento</th>
+                <th className="text-right font-bold px-3 py-3">Pedidos</th>
+                <th className="text-right font-bold px-3 py-3">Ticket</th>
+                <th className="text-right font-bold px-3 py-3">Já pagos</th>
+                <th className="text-right font-bold px-5 py-3">vs {rotuloAnterior}</th>
               </tr>
             </thead>
             <tbody>
               {atual.map((l) => {
                 const diff = l.pct - pctAntes(l.meses);
                 return (
-                  <tr key={String(l.meses)} className="border-t border-line/70">
-                    <td className="px-[18px] py-2.5">
+                  <tr key={String(l.meses)} className="border-t border-line">
+                    <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
                         <span className="text-tx font-medium">{l.rotulo}</span>
                         {l === maisVendido && (
-                          <span className="text-[9px] uppercase tracking-wide font-bold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-[7px] py-[1px]">
+                          <span className="text-[9px] uppercase tracking-wide font-bold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-2 py-0.5">
                             mais vendido
                           </span>
                         )}
                       </div>
                       {/* Barra: a fatia do tratamento nos agendamentos. */}
-                      <div className="h-[5px] rounded-full bg-trilha mt-1.5 w-full max-w-[180px] overflow-hidden">
+                      <div className="h-[5px] rounded-full bg-trilha mt-2 w-full max-w-[180px] overflow-hidden">
                         <div className="h-full rounded-full bg-gold" style={{ width: `${Math.round(l.pct * 100)}%` }} />
                       </div>
                       <div className="text-[10px] text-dim2 mt-1 mono">
@@ -543,16 +543,16 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
                         {l.frustrados > 0 && ` · ${l.frustrados} frustrado${l.frustrados === 1 ? '' : 's'}`}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                    <td className="px-3 py-3 text-right whitespace-nowrap">
                       <div className="mono font-bold text-tx">{l.qtd}</div>
                       <div className="text-[10px] text-dim2 mono">{formatPercent(l.pct)}</div>
                     </td>
-                    <td className="px-3 py-2.5 text-right mono text-tx whitespace-nowrap">{formatBRL(l.ticket as Cents)}</td>
-                    <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                    <td className="px-3 py-3 text-right mono text-tx whitespace-nowrap">{formatBRL(l.ticket as Cents)}</td>
+                    <td className="px-3 py-3 text-right whitespace-nowrap">
                       <div className="mono text-tx">{formatPercent(l.pct_pagos)}</div>
                       <div className="text-[10px] text-dim2 mono">{l.pagos} pagos</div>
                     </td>
-                    <td className="px-[18px] py-2.5 text-right mono whitespace-nowrap">
+                    <td className="px-5 py-3 text-right mono whitespace-nowrap">
                       {Math.abs(diff) < 0.005 ? (
                         <span className="text-dim2">igual</span>
                       ) : (
@@ -569,7 +569,7 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
           </table>
         </div>
       )}
-      <div className="px-[18px] py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
+      <div className="px-5 py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
         Pelos pedidos agendados no mês escolhido (os mesmos do Faturamento Agendado). "Já pagos" é dos agendados deste período —
         em mês em andamento ainda sobe. "vs" mostra se o tratamento ganhou ou perdeu espaço no mix (pontos percentuais).
       </div>

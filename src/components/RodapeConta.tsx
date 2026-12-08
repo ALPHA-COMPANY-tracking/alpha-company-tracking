@@ -31,7 +31,7 @@ export function RodapeConta({
 
   if (compacto) {
     return (
-      <div className="mt-4 pt-4 border-t border-line/70 flex flex-col items-center gap-2 pb-4">
+      <div className="mt-4 pt-4 border-t border-line flex flex-col items-center gap-2 pb-4">
         <span
           title={`${nome}${email ? ` · ${email}` : ''}`}
           className="relative grid place-items-center w-10 h-10 rounded-full bg-chip border border-line2 text-[12px] font-bold text-dim"
@@ -56,15 +56,15 @@ export function RodapeConta({
   }
 
   return (
-    <div className="mt-6 pt-4 border-t border-line/70">
+    <div className="mt-6 pt-4 border-t border-line">
       {/* Quem está logado */}
-      <div className="flex items-center gap-2.5 px-1 mb-3" title={email}>
+      <div className="flex items-center gap-3 px-1 mb-3" title={email}>
         <span className="grid place-items-center w-10 h-10 rounded-full bg-chip border border-line2 text-[12px] font-bold text-dim shrink-0">
           {iniciais(nome)}
         </span>
         <span className="min-w-0">
           <span className="block text-[13px] font-bold text-tx truncate">{nome}</span>
-          <span className="block text-[11px] text-dim2 flex items-center gap-1.5">
+          <span className="block text-[11px] text-dim2 flex items-center gap-2">
             <span className={`w-1.5 h-1.5 rounded-full ${nuvem ? 'bg-grn' : 'bg-dim2'}`} />
             {nuvem ? 'Administrador' : 'Modo local'}
           </span>
@@ -93,7 +93,7 @@ export function BotaoTemaCompacto() {
       onClick={alternar}
       aria-label={claro ? 'Modo escuro' : 'Modo claro'}
       title={claro ? 'Modo escuro' : 'Modo claro'}
-      className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-dim2 active:bg-tx/5"
+      className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-dim2 active:bg-hover"
     >
       <Icone size={16} />
     </button>
@@ -122,7 +122,7 @@ export function ItemMenu({
     <button
       onClick={onClick}
       disabled={desabilitado}
-      className={`flex items-center gap-2.5 px-1 py-2 rounded-lg text-[12.5px] text-left transition-colors disabled:opacity-50 ${
+      className={`flex items-center gap-3 px-1 py-2 rounded-lg text-[12.5px] text-left transition-colors disabled:opacity-50 ${
         perigo
           ? 'text-dim2 hover:text-red'
           : ativo

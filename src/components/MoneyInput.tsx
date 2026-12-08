@@ -28,8 +28,8 @@ export function MoneyInput({
         onChange(digits ? Number(digits) : 0);
       }}
       aria-label={ariaLabel}
-      className={`w-full bg-card2 border border-line2 rounded-[10px] text-tx mono outline-none focus:border-gold ${
-        compacto ? 'px-2.5 py-[8px] text-[13px]' : 'px-3 py-[10px] text-[15px]'
+      className={`w-full bg-card2 border border-line2 rounded-lg text-tx mono outline-none focus:border-gold ${
+        compacto ? 'px-3 py-2 text-[13px]' : 'px-3 py-3 text-[15px]'
       }`}
     />
   );

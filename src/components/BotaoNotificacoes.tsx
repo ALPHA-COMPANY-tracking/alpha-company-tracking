@@ -123,26 +123,26 @@ export function BotaoNotificacoes({
           disabled={ocupado || bloqueado}
           title={titulo}
           aria-label={titulo}
-          className={`grid place-items-center w-10 h-10 rounded-full border active:bg-tx/5 disabled:opacity-60 ${
-            ligado ? 'border-gold/50 text-gold' : 'border-line2 text-dim2'
+          className={`grid place-items-center w-10 h-10 rounded-full border active:bg-hover disabled:opacity-60 ${
+            ligado ? 'border-gold/40 text-gold' : 'border-line2 text-dim2'
           }`}
         >
           <Icone size={16} className={ocupado ? 'animate-spin' : ''} />
         </button>
 
         {menu && (
-          <div className={`absolute ${flutua} z-50 w-[210px] rounded-[12px] border border-line2 bg-card shadow-xl overflow-hidden`}>
+          <div className={`absolute ${flutua} z-50 w-[210px] rounded-xl border border-line2 bg-card shadow-xl overflow-hidden`}>
             <button
               onClick={testar}
               disabled={ocupado}
-              className="w-full flex items-center gap-2.5 px-3.5 py-3 text-[13px] text-tx active:bg-tx/5 disabled:opacity-60"
+              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-tx active:bg-hover disabled:opacity-60"
             >
               <Send size={15} className="text-gold" /> Notificação teste
             </button>
             <button
               onClick={alternar}
               disabled={ocupado}
-              className="w-full flex items-center gap-2.5 px-3.5 py-3 text-[13px] text-dim border-t border-line active:bg-tx/5 disabled:opacity-60"
+              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-dim border-t border-line active:bg-hover disabled:opacity-60"
             >
               <X size={15} /> Desativar notificações
             </button>
@@ -152,7 +152,7 @@ export function BotaoNotificacoes({
         {/* Resultado do teste, flutuando abaixo do botão */}
         {(recado || erro) && (
           <div
-            className={`absolute ${flutua} z-50 w-[220px] rounded-[10px] border px-3 py-2 text-[11.5px] shadow-xl ${
+            className={`absolute ${flutua} z-50 w-[220px] rounded-lg border px-3 py-2 text-[11.5px] shadow-xl ${
               erro ? 'border-red/40 bg-card text-red' : 'border-grn/40 bg-card text-grn'
             }`}
           >
@@ -170,8 +170,8 @@ export function BotaoNotificacoes({
         onClick={alternar}
         disabled={ocupado || bloqueado}
         title={titulo}
-        className={`inline-flex items-center gap-2 px-[13px] py-[9px] rounded-[10px] text-[12.5px] font-semibold border transition-colors disabled:opacity-60 ${
-          ligado ? 'border-gold/50 text-gold bg-gold/[0.07]' : 'border-line2 text-dim hover:text-tx'
+        className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12.5px] font-semibold border transition-colors disabled:opacity-60 ${
+          ligado ? 'border-gold/40 text-gold bg-gold/10' : 'border-line2 text-dim hover:text-tx'
         }`}
       >
         <Icone size={15} className={ocupado ? 'animate-spin' : ''} />
@@ -181,7 +181,7 @@ export function BotaoNotificacoes({
         <button
           onClick={testar}
           disabled={ocupado}
-          className="inline-flex items-center gap-2 px-[13px] py-[8px] rounded-[10px] text-[12px] text-dim border border-line2 hover:text-tx disabled:opacity-60"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] text-dim border border-line2 hover:text-tx disabled:opacity-60"
         >
           <Send size={14} /> Notificação teste
         </button>

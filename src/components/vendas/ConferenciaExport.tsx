@@ -102,8 +102,8 @@ export function ConferenciaExport() {
             if (f) ler(f);
           }}
           disabled={estado.fase === 'lendo'}
-          className={`w-full rounded-[12px] border border-dashed px-4 py-4 text-left transition-colors ${
-            arrastando ? 'border-gold bg-gold/10' : 'border-gold/40 bg-gold/[0.04] hover:bg-gold/[0.08]'
+          className={`w-full rounded-xl border border-dashed px-4 py-4 text-left transition-colors ${
+            arrastando ? 'border-gold bg-gold/10' : 'border-gold/40 bg-gold/10 hover:bg-gold/10'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -130,7 +130,7 @@ export function ConferenciaExport() {
   const bate = conf.depois.qtd === conf.blueSales.qtd && reaisToCents(conf.depois.valor) === reaisToCents(conf.blueSales.valor);
 
   return (
-    <div className="rounded-[12px] border border-line2 bg-card2 overflow-hidden">
+    <div className="rounded-xl border border-line2 bg-card2 overflow-hidden">
       {escolher}
       <div className="px-4 py-3 border-b border-line flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
@@ -142,7 +142,7 @@ export function ConferenciaExport() {
         <button
           type="button"
           onClick={() => setEstado({ fase: 'vazio' })}
-          className="inline-flex items-center gap-1.5 px-2.5 py-[6px] rounded-lg text-[11.5px] font-semibold text-dim border border-line2 hover:text-tx"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[11.5px] font-semibold text-dim border border-line2 hover:text-tx"
         >
           <RotateCcw size={12} /> Outro arquivo
         </button>
@@ -158,7 +158,7 @@ export function ConferenciaExport() {
       <div className="p-4 flex flex-col gap-3">
         {estado.fase === 'feito' ? (
           <div className="flex items-start gap-2 text-[12.5px] text-grn">
-            <CheckCircle2 size={16} className="shrink-0 mt-[1px]" />
+            <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
             <span>
               Pronto: {n} correç{n === 1 ? 'ão gravada' : 'ões gravadas'}.{' '}
               {bate ? 'O agendado do período bate com o export.' : 'Veja os avisos abaixo: o que sobra não dá para acertar sozinho.'}
@@ -166,7 +166,7 @@ export function ConferenciaExport() {
           </div>
         ) : n === 0 ? (
           <div className="flex items-start gap-2 text-[12.5px] text-grn">
-            <CheckCircle2 size={16} className="shrink-0 mt-[1px]" />
+            <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
             <span>Nada para corrigir: os pedidos do período estão iguais ao export.</span>
           </div>
         ) : (
@@ -176,7 +176,7 @@ export function ConferenciaExport() {
               type="button"
               onClick={aplicar}
               disabled={estado.fase === 'aplicando'}
-              className="self-start inline-flex items-center gap-2 px-4 py-[9px] rounded-[10px] text-[13px] font-bold text-[#15120a] bg-gold-metal disabled:opacity-60"
+              className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-bold text-[#15120a] bg-gold disabled:opacity-60"
             >
               {estado.fase === 'aplicando' && <Loader2 size={14} className="animate-spin" />}
               Corrigir {n} pedido{n === 1 ? '' : 's'}
@@ -192,7 +192,7 @@ export function ConferenciaExport() {
 
 function Total({ rotulo, t, destaque }: { rotulo: string; t: { qtd: number; valor: number }; destaque?: boolean }) {
   return (
-    <div className="px-3 py-2.5 min-w-0">
+    <div className="px-3 py-3 min-w-0">
       <div className="text-[10px] text-dim font-medium leading-tight">{rotulo}</div>
       <div className={`mono text-[13px] lg:text-[15px] font-extrabold truncate ${destaque ? 'text-gold2' : 'text-tx'}`}>{brl(t.valor)}</div>
       <div className="text-[10px] text-dim2">
@@ -210,9 +210,9 @@ function Grupo({ titulo, nota, itens }: { titulo: string; nota: string; itens: {
         {titulo} <span className="text-dim2 font-normal">· {itens.length}</span>
       </div>
       <div className="text-[10.5px] text-dim2 mb-1">{nota}</div>
-      <div className="flex flex-col divide-y divide-line/70 rounded-[10px] border border-line bg-card">
+      <div className="flex flex-col divide-y divide-line/70 rounded-lg border border-line bg-card">
         {itens.map((i) => (
-          <div key={i.chave} className="flex items-center justify-between gap-3 px-3 py-[7px] text-[12px]">
+          <div key={i.chave} className="flex items-center justify-between gap-3 px-3 py-2 text-[12px]">
             <span className="mono text-tx2 min-w-0 truncate">{i.esquerda}</span>
             <span className="mono text-dim shrink-0">{i.direita}</span>
           </div>
@@ -256,7 +256,7 @@ function ListaAvisos({ avisos }: { avisos: Aviso[] }) {
   const doExport = (l: PedidoDoExport, direita: string) => ({ chave: l.codigo, esquerda: `#${l.numero} · ${diaMes(l.data)}`, direita });
   const daqui = (p: Pedido, direita: string) => ({ chave: p.id, esquerda: `${numero(p)} · ${diaMes(p.data)}`, direita });
   return (
-    <div className="flex flex-col gap-3 rounded-[10px] border border-yel/25 bg-yel/[0.04] p-3">
+    <div className="flex flex-col gap-3 rounded-lg border border-yel/40 bg-yel/10 p-3">
       <div className="flex items-center gap-2 text-[12px] font-bold text-yel">
         <TriangleAlert size={14} /> Não mexi — confira se precisar
       </div>

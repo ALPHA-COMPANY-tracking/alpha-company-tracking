@@ -9,7 +9,7 @@ import { situacaoDoPedido } from '@/lib/indicadores';
 import { COR_ALERTA } from '@/components/alertas/SeloAlerta';
 
 const campo =
-  'w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-[13px] text-tx outline-none focus:border-gold/50 placeholder:text-dim2/70';
+  'w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-[13px] text-tx outline-none focus:border-gold/40 placeholder:text-dim2/70';
 
 const FRASE: Record<NivelAlerta, string> = {
   roubo: 'Esta cliente já teve pedido ROUBADO. Não agende sem confirmar.',
@@ -46,19 +46,19 @@ export function VerificarCliente() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
         <label className="block">
-          <span className="block text-[10.5px] uppercase tracking-[0.1em] font-bold text-dim2 mb-[6px]">CPF</span>
+          <span className="block text-[10.5px] uppercase tracking-wide font-bold text-dim2 mb-2">CPF</span>
           <input value={cpf} onChange={(e) => setCpf(e.target.value)} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" className={`${campo} mono`} />
         </label>
         <label className="block">
-          <span className="block text-[10.5px] uppercase tracking-[0.1em] font-bold text-dim2 mb-[6px]">WhatsApp</span>
+          <span className="block text-[10.5px] uppercase tracking-wide font-bold text-dim2 mb-2">WhatsApp</span>
           <input value={tel} onChange={(e) => setTel(e.target.value)} inputMode="tel" autoComplete="off" placeholder="(11) 99999-9999" className={`${campo} mono`} />
         </label>
         <button
           onClick={verificar}
           disabled={ocupado || (!cpf.trim() && !tel.trim())}
-          className="inline-flex items-center justify-center gap-2 px-4 py-[10px] rounded-[10px] text-[13px] font-semibold text-[#15120a] bg-gold-metal disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-[13px] font-semibold text-[#15120a] bg-gold disabled:opacity-50"
         >
           {ocupado ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
           Verificar
@@ -69,14 +69,14 @@ export function VerificarCliente() {
       </p>
 
       {erro && (
-        <div className="flex items-start gap-2.5 rounded-[10px] border border-yel/40 bg-yel/[0.07] px-3.5 py-2.5 text-[12.5px] text-dim">
-          <TriangleAlert size={15} className="text-yel shrink-0 mt-[2px]" />
+        <div className="flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-[12.5px] text-dim">
+          <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
           {erro}
         </div>
       )}
 
       {res && (
-        <div className="rounded-[12px] border border-line overflow-hidden">
+        <div className="rounded-xl border border-line overflow-hidden">
           {nivel ? (
             <div className={`px-4 py-3 border-b border-line text-[13px] font-semibold ${COR_ALERTA[nivel]} border-x-0 border-t-0`}>
               {nivel === 'roubo' ? '🚨 ' : nivel === 'recompra' ? '' : '⚠️ '}
@@ -90,7 +90,7 @@ export function VerificarCliente() {
           {res.map((p, i) => {
             const s = situacaoDoPedido(p.status);
             return (
-              <div key={i} className="flex items-center gap-3 px-4 py-2.5 border-t border-line/70 first:border-t-0 text-[12.5px]">
+              <div key={i} className="flex items-center gap-3 px-4 py-3 border-t border-line first:border-t-0 text-[12.5px]">
                 <span className="mono text-tx font-semibold w-[58px]">#{p.numero ?? '—'}</span>
                 <span className="text-dim w-[48px]">{formatDiaMes(p.data)}</span>
                 <span className={`flex-1 min-w-0 truncate ${s === 'frustracao' ? 'text-red' : s === 'pago' ? 'text-grn' : 'text-tx2'}`}>

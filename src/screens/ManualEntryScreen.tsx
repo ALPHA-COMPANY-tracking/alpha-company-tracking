@@ -89,13 +89,13 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
           {/* Período */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Campo label="Início do período">
-              <div className="flex items-center gap-2 bg-card2 border border-line2 rounded-[10px] px-3 py-[9px]">
+              <div className="flex items-center gap-2 bg-card2 border border-line2 rounded-lg px-3 py-2">
                 <CalendarDays size={15} className="text-dim2" />
                 <input type="date" value={inicio} max={fim} onChange={(e) => setInicio(e.target.value)} className="bg-transparent text-[13px] text-tx outline-none [color-scheme:dark] w-full" />
               </div>
             </Campo>
             <Campo label="Fim do período">
-              <div className="flex items-center gap-2 bg-card2 border border-line2 rounded-[10px] px-3 py-[9px]">
+              <div className="flex items-center gap-2 bg-card2 border border-line2 rounded-lg px-3 py-2">
                 <CalendarDays size={15} className="text-dim2" />
                 <input type="date" value={fim} min={inicio} onChange={(e) => setFim(e.target.value)} className="bg-transparent text-[13px] text-tx outline-none [color-scheme:dark] w-full" />
               </div>
@@ -134,7 +134,7 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
           </Secao>
 
           {/* Prévia */}
-          <div className="rounded-[12px] border border-line2 bg-card2 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-xl border border-line2 bg-card2 p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex gap-5">
               <Previa label="Custos Afterpay" valor={formatBRL(custosAfterpay)} cor="#fb7185" />
               <Previa label="Lucro (Afterpay)" valor={formatBRL(lucro)} cor={lucro >= 0 ? '#34d399' : '#fb7185'} />
@@ -146,18 +146,18 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
           </div>
 
           {conflita && !salvo && (
-            <div className="text-[12px] text-yel bg-yel/10 border border-yel/25 rounded-[10px] px-3 py-2">
+            <div className="text-[12px] text-yel bg-yel/10 border border-yel/40 rounded-lg px-3 py-2">
               Já existem números lançados nesse período — lançar de novo vai <b>substituí-los</b>.
             </div>
           )}
 
           {salvo ? (
-            <div className="flex items-center justify-between gap-3 rounded-[10px] border border-grn/30 bg-grn/[0.08] px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-grn/40 bg-grn/10 px-4 py-3">
               <span className="flex items-center gap-2 text-grn text-[13px] font-semibold">
                 <CheckCircle2 size={17} /> Período lançado e salvo na nuvem!
               </span>
               {onConcluir && (
-                <button onClick={onConcluir} className="text-[13px] font-semibold text-[#15120a] bg-gold-metal px-4 py-2 rounded-[10px]">
+                <button onClick={onConcluir} className="text-[13px] font-semibold text-[#15120a] bg-gold px-4 py-2 rounded-lg">
                   Ver no P&amp;L
                 </button>
               )}
@@ -166,7 +166,7 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
             <button
               onClick={lancar}
               disabled={dias.length === 0}
-              className="self-start inline-flex items-center gap-2 text-[#15120a] px-5 py-[11px] rounded-[10px] text-[13.5px] font-semibold bg-gold-metal disabled:opacity-40"
+              className="self-start inline-flex items-center gap-2 text-[#15120a] px-5 py-3 rounded-lg text-[13.5px] font-semibold bg-gold disabled:opacity-40"
             >
               Lançar período
             </button>
@@ -180,7 +180,7 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[9.5px] tracking-[0.16em] uppercase font-bold text-dim2 mb-2">{titulo}</div>
+      <div className="text-[9.5px] tracking-wide uppercase font-bold text-dim2 mb-2">{titulo}</div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{children}</div>
     </div>
   );
@@ -189,7 +189,7 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[11px] text-dim2 font-medium mb-[6px]">{label}</span>
+      <span className="block text-[11px] text-dim2 font-medium mb-2">{label}</span>
       {children}
     </label>
   );
@@ -211,7 +211,7 @@ function Numero({ label, value, onChange }: { label: string; value: number; onCh
         value={value ? String(value) : ''}
         onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '')) || 0)}
         placeholder="0"
-        className="w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-tx mono text-[15px] outline-none focus:border-gold placeholder:text-dim2"
+        className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx mono text-[15px] outline-none focus:border-gold placeholder:text-dim2"
       />
     </Campo>
   );

@@ -53,7 +53,7 @@ function SeloMoeda({ moeda }: { moeda: string }) {
   const dolar = moeda === 'USD';
   return (
     <span
-      className={`text-[10px] font-bold rounded-full border px-[8px] py-[2px] ${
+      className={`text-[10px] font-bold rounded-full border px-2 py-0.5 ${
         dolar ? 'text-gold2 border-gold/40 bg-gold/10' : 'text-tx2 border-line2 bg-chip'
       }`}
     >
@@ -236,8 +236,8 @@ export function FacebookScreen() {
       </div>
 
       {(!migracao || (!carregando && !erro && cadastro === null)) && (
-        <div className="flex items-start gap-2.5 rounded-[12px] border border-yel/40 bg-yel/[0.07] px-4 py-3 text-[12.5px] text-dim">
-          <TriangleAlert size={15} className="text-yel shrink-0 mt-[2px]" />
+        <div className="flex items-start gap-3 rounded-xl border border-yel/40 bg-yel/10 px-4 py-3 text-[12.5px] text-dim">
+          <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
           {!migracao
             ? 'Falta rodar as migrações 0019 e 0020 no Supabase para salvar as escolhas desta tela.'
             : 'Falta rodar a migração 0020 no Supabase para o Cadastro de contas (Importar BM).'}
@@ -249,7 +249,7 @@ export function FacebookScreen() {
         title="Sincronização"
         hint={ultimaSync ? `última sincronização ${haQuanto(ultimaSync)}` : 'ainda não sincronizou'}
       >
-        <div className="p-3.5 lg:p-5 flex flex-col gap-4">
+        <div className="p-4 lg:p-5 flex flex-col gap-4">
           <p className="m-0 text-[12.5px] text-dim leading-relaxed">
             O gasto dos <b className="text-tx">últimos 3 dias</b> das contas marcadas é buscado no Meta sempre que a dashboard
             abre, a cada 10 minutos enquanto ela está aberta, no <b className="text-tx">Atualizar</b> e, com ela fechada, algumas
@@ -260,7 +260,7 @@ export function FacebookScreen() {
             <button
               onClick={sincronizar}
               disabled={ocupado !== null}
-              className="inline-flex items-center gap-2 px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-[#15120a] bg-gold-metal disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold text-[#15120a] bg-gold disabled:opacity-60"
             >
               <RefreshCw size={15} className={ocupado === 'sincronizar' ? 'animate-spin' : ''} />
               Sincronizar agora
@@ -268,7 +268,7 @@ export function FacebookScreen() {
             <button
               onClick={comparar}
               disabled={ocupado !== null}
-              className="inline-flex items-center gap-2 px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-tx border border-line2 hover:bg-white/[0.04] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold text-tx border border-line2 hover:bg-hover disabled:opacity-60"
             >
               <Scale size={15} className={ocupado === 'comparar' ? 'animate-pulse' : ''} />
               Comparar com a dashboard (7 dias)
@@ -285,7 +285,7 @@ export function FacebookScreen() {
           <button
             onClick={() => salvar('contas')}
             disabled={!selecaoMudou || salvando !== null || !migracao}
-            className={`inline-flex items-center gap-2 px-3.5 py-[7px] rounded-[10px] text-[12.5px] font-semibold transition-colors ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[12.5px] font-semibold transition-colors ${
               selecaoMudou ? 'bg-white text-bg' : 'bg-chip text-dim2'
             } disabled:cursor-default`}
           >
@@ -294,14 +294,14 @@ export function FacebookScreen() {
           </button>
         }
       >
-        <div className="px-3.5 lg:px-5 pt-3 text-[12px] text-dim2">Marque as contas cujo gasto deve entrar no P&amp;L.</div>
+        <div className="px-4 lg:px-5 pt-3 text-[12px] text-dim2">Marque as contas cujo gasto deve entrar no P&amp;L.</div>
         {carregando ? (
           <div className="p-8 flex items-center justify-center gap-2 text-[13px] text-dim2">
             <Loader2 size={15} className="animate-spin" /> Buscando as contas no Meta…
           </div>
         ) : erro ? (
-          <div className="m-3.5 lg:m-5 flex items-start gap-2.5 rounded-[10px] border border-yel/40 bg-yel/[0.07] px-3.5 py-3 text-[12.5px] text-dim">
-            <TriangleAlert size={15} className="text-yel shrink-0 mt-[2px]" />
+          <div className="m-4 lg:m-5 flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-[12.5px] text-dim">
+            <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
             {erro}
           </div>
         ) : (
@@ -310,10 +310,10 @@ export function FacebookScreen() {
               <thead>
                 <tr className="text-dim2 text-[10.5px] uppercase tracking-wide">
                   <th className="w-10" />
-                  <th className="text-left font-semibold px-3 py-2.5">Conta</th>
-                  <th className="text-left font-semibold px-3 py-2.5">Moeda</th>
-                  <th className="hidden sm:table-cell text-left font-semibold px-3 py-2.5">Status</th>
-                  <th className="hidden md:table-cell text-right font-semibold px-3 lg:px-5 py-2.5">Última sync</th>
+                  <th className="text-left font-semibold px-3 py-3">Conta</th>
+                  <th className="text-left font-semibold px-3 py-3">Moeda</th>
+                  <th className="hidden sm:table-cell text-left font-semibold px-3 py-3">Status</th>
+                  <th className="hidden md:table-cell text-right font-semibold px-3 lg:px-5 py-3">Última sync</th>
                 </tr>
               </thead>
               <tbody>
@@ -338,9 +338,9 @@ export function FacebookScreen() {
                             return nova;
                           })
                         }
-                        className={`border-t border-line/70 cursor-pointer hover:bg-white/[0.02] ${marcada ? 'bg-gold/[0.03]' : ''}`}
+                        className={`border-t border-line cursor-pointer hover:bg-hover ${marcada ? 'bg-gold/10' : ''}`}
                       >
-                        <td className="pl-3.5 lg:pl-5 py-3">
+                        <td className="pl-4 lg:pl-5 py-3">
                           <span
                             className={`grid place-items-center w-[18px] h-[18px] rounded-full border ${
                               marcada ? 'bg-gold border-gold text-[#15120a]' : 'border-line2'
@@ -375,7 +375,7 @@ export function FacebookScreen() {
             </table>
           </div>
         )}
-        <div className="px-3.5 lg:px-5 py-3 border-t border-line text-[11.5px] text-dim2 leading-relaxed">
+        <div className="px-4 lg:px-5 py-3 border-t border-line text-[11.5px] text-dim2 leading-relaxed">
           {cadastro ? (
             <>
               Aparecem as contas do <b className="text-dim">Cadastro de contas</b>, abaixo. Para uma conta nova: Importar BM
@@ -397,8 +397,8 @@ export function FacebookScreen() {
       {/* Conversão e imposto */}
       <Panel title="Conversão de moeda e imposto">
         {!temCotacoes && migracao && (
-          <div className="mx-3.5 lg:mx-5 mt-4 flex items-start gap-2.5 rounded-[10px] border border-yel/40 bg-yel/[0.07] px-3.5 py-2.5 text-[12px] text-dim">
-            <TriangleAlert size={14} className="text-yel shrink-0 mt-[2px]" />
+          <div className="mx-4 lg:mx-5 mt-4 flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-[12px] text-dim">
+            <TriangleAlert size={14} className="text-yel shrink-0 mt-0.5" />
             Falta rodar a migração 0033 no Supabase para a taxa do dólar valer a partir de uma data (sem ela, trocar a
             taxa mudaria também os dias de antes).
           </div>
@@ -424,7 +424,7 @@ export function FacebookScreen() {
             )
           }
         />
-        <div className="px-3.5 lg:px-5 pb-4 grid gap-4 lg:grid-cols-2">
+        <div className="px-4 lg:px-5 pb-4 grid gap-4 lg:grid-cols-2">
           <CampoNumero
             rotulo="Imposto do Meta nas contas em real (%)"
             ajuda="Contas em BRL: gasto + este imposto. Contas em dólar não pagam."
@@ -450,12 +450,12 @@ export function FacebookScreen() {
             )
           }
         />
-        <div className="px-3.5 lg:px-5 pb-4 text-[11.5px] text-dim2 leading-relaxed">
+        <div className="px-4 lg:px-5 pb-4 text-[11.5px] text-dim2 leading-relaxed">
           Mudar spread ou IOF refaz sozinho só os dias que ele muda. O imposto vale a partir da próxima sincronização: a
           automática refaz os últimos 3 dias, e o botão Sincronizar agora, os últimos 30.
         </div>
         {aviso && (
-          <div className="mx-3.5 lg:mx-5 mb-4 rounded-[10px] border border-line2 bg-card2 px-3.5 py-2.5 text-[12px] text-dim">
+          <div className="mx-4 lg:mx-5 mb-4 rounded-lg border border-line2 bg-card2 px-4 py-3 text-[12px] text-dim">
             {aviso}
           </div>
         )}
@@ -470,15 +470,15 @@ export function FacebookScreen() {
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="text-dim2 text-[10.5px] uppercase tracking-wide">
-                  <th className="text-left font-semibold px-3.5 lg:px-5 py-2.5">Conta</th>
-                  <th className="text-right font-semibold px-3 py-2.5">Original</th>
-                  <th className="text-right font-semibold px-3.5 lg:px-5 py-2.5">Em reais</th>
+                  <th className="text-left font-semibold px-4 lg:px-5 py-3">Conta</th>
+                  <th className="text-right font-semibold px-3 py-3">Original</th>
+                  <th className="text-right font-semibold px-4 lg:px-5 py-3">Em reais</th>
                 </tr>
               </thead>
               <tbody>
                 {porConta.map((p) => (
-                  <tr key={p.conta} className="border-t border-line/70">
-                    <td className="px-3.5 lg:px-5 py-3 font-semibold text-tx">
+                  <tr key={p.conta} className="border-t border-line">
+                    <td className="px-4 lg:px-5 py-3 font-semibold text-tx">
                       <span className="inline-flex items-center gap-2">
                         <Plug size={13} className="text-gold" />
                         {nomeDa(p.conta)}
@@ -487,7 +487,7 @@ export function FacebookScreen() {
                     <td className="px-3 py-3 text-right mono text-dim">
                       {p.moeda} {numBR(p.valor)}
                     </td>
-                    <td className="px-3.5 lg:px-5 py-3 text-right mono font-bold text-tx">{formatBRL(reaisToCents(p.reais))}</td>
+                    <td className="px-4 lg:px-5 py-3 text-right mono font-bold text-tx">{formatBRL(reaisToCents(p.reais))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -499,9 +499,9 @@ export function FacebookScreen() {
   );
 }
 
-const rotuloCampo = 'block text-[10.5px] uppercase tracking-[0.1em] font-bold text-dim2 mb-[6px]';
+const rotuloCampo = 'block text-[10.5px] uppercase tracking-wide font-bold text-dim2 mb-2';
 const campo =
-  'w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-[13px] text-tx outline-none focus:border-gold/50 placeholder:text-dim2/70';
+  'w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-[13px] text-tx outline-none focus:border-gold/40 placeholder:text-dim2/70';
 
 const rotuloToken = (t: ContaCadastro['token']) => (t === 'bm' ? 'token salvo' : t === 'vercel' ? 'token da Vercel' : 'sem token');
 
@@ -511,7 +511,7 @@ function SeloStatus({ c }: { c: ContaCadastro }) {
   return (
     <span
       title={c.status}
-      className={`text-[10px] font-bold tracking-[0.06em] rounded-[6px] border px-[8px] py-[3px] ${
+      className={`text-[10px] font-bold tracking-wide rounded-lg border px-2 py-1 ${
         ativa ? 'text-grn border-grn/40 bg-grn/10' : 'text-dim2 border-line2 bg-chip'
       }`}
     >
@@ -643,7 +643,7 @@ function CadastroContas({
         setAba(qual);
         setMsg(null);
       }}
-      className={`px-3.5 py-[7px] rounded-[8px] text-[12.5px] font-semibold border transition-colors ${
+      className={`px-4 py-2 rounded-lg text-[12.5px] font-semibold border transition-colors ${
         aba === qual ? 'bg-chip text-tx border-line2' : 'text-dim border-transparent hover:text-tx'
       }`}
     >
@@ -653,13 +653,13 @@ function CadastroContas({
 
   return (
     <Panel title="Cadastro de contas" hint="contas de anúncio por BM">
-      <div className="px-3.5 lg:px-5 pt-3.5 flex gap-1.5">
+      <div className="px-4 lg:px-5 pt-4 flex gap-2">
         {abaBtn('bm', 'Importar BM')}
         {abaBtn('manual', 'Manual')}
       </div>
 
       {aba === 'bm' ? (
-        <div className="p-3.5 lg:p-5 flex flex-col gap-3.5">
+        <div className="p-4 lg:p-5 flex flex-col gap-4">
           <p className="m-0 text-[12.5px] text-dim leading-relaxed">
             Cole o <b className="text-tx">BM ID</b>, o <b className="text-tx">Access Token</b> e a lista de{' '}
             <b className="text-tx">Account IDs</b>. A dashboard busca no Meta o nome e a moeda de cada conta e você confirma
@@ -702,7 +702,7 @@ function CadastroContas({
               placeholder="1234567890123456, 9876543210987654, …"
               className={`${campo} mono resize-y`}
             />
-            <span className="block text-[11px] text-dim2 mt-1.5 leading-snug">
+            <span className="block text-[11px] text-dim2 mt-2 leading-snug">
               Sem o prefixo act_. Separe por vírgula, quebra de linha ou espaço. Em branco, lista todas as contas que o token
               enxerga para você escolher.
             </span>
@@ -711,7 +711,7 @@ function CadastroContas({
             <button
               onClick={buscarNomes}
               disabled={ocupado !== null || !bmLimpo}
-              className="inline-flex items-center gap-2 px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-[#15120a] bg-gold-metal disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold text-[#15120a] bg-gold disabled:opacity-50"
             >
               {ocupado === 'buscar' ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
               Buscar nomes
@@ -723,8 +723,8 @@ function CadastroContas({
           </p>
 
           {resultados && (
-            <div className="rounded-[12px] border border-line overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-card2 border-b border-line flex items-center justify-between gap-3">
+            <div className="rounded-xl border border-line overflow-hidden">
+              <div className="px-4 py-3 bg-card2 border-b border-line flex items-center justify-between gap-3">
                 <span className="text-[11.5px] text-dim">
                   {resultados.length === 0 ? 'O token não enxerga nenhuma conta.' : 'Marque as contas a cadastrar.'}
                 </span>
@@ -749,8 +749,8 @@ function CadastroContas({
                     <button
                       key={x.id}
                       onClick={() => alternar(x.id)}
-                      className={`w-full text-left flex items-center gap-3 px-3.5 py-2.5 border-t border-line/70 first:border-t-0 hover:bg-white/[0.02] ${
-                        escolhidas.has(x.id) ? 'bg-gold/[0.03]' : ''
+                      className={`w-full text-left flex items-center gap-3 px-4 py-3 border-t border-line first:border-t-0 hover:bg-hover ${
+                        escolhidas.has(x.id) ? 'bg-gold/10' : ''
                       }`}
                     >
                       <span
@@ -772,8 +772,8 @@ function CadastroContas({
                       <span className={`hidden sm:inline w-[92px] text-[12px] ${x.ativa ? 'text-tx2' : 'text-dim2'}`}>{x.status}</span>
                     </button>
                   ) : (
-                    <div key={x.id} className="flex items-start gap-3 px-3.5 py-2.5 border-t border-line/70 first:border-t-0">
-                      <TriangleAlert size={15} className="text-yel shrink-0 mt-[2px]" />
+                    <div key={x.id} className="flex items-start gap-3 px-4 py-3 border-t border-line first:border-t-0">
+                      <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
                       <span className="min-w-0 text-[12px]">
                         <span className="mono text-tx">act_{x.id}</span>
                         <span className="text-dim"> — {x.erro}</span>
@@ -783,11 +783,11 @@ function CadastroContas({
                 )}
               </div>
               {resultados.some((x) => x.ok) && (
-                <div className="px-3.5 py-3 border-t border-line flex flex-wrap items-center gap-2">
+                <div className="px-4 py-3 border-t border-line flex flex-wrap items-center gap-2">
                   <button
                     onClick={cadastrar}
                     disabled={ocupado !== null || escolhidas.size === 0}
-                    className="inline-flex items-center gap-2 px-4 py-[8px] rounded-[10px] text-[12.5px] font-semibold bg-white text-bg disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[12.5px] font-semibold bg-white text-bg disabled:opacity-50"
                   >
                     {ocupado === 'cadastrar' ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                     {escolhidas.size === 0
@@ -796,7 +796,7 @@ function CadastroContas({
                   </button>
                   <button
                     onClick={() => setResultados(null)}
-                    className="px-3.5 py-[8px] rounded-[10px] text-[12.5px] font-semibold text-dim hover:text-tx"
+                    className="px-4 py-2 rounded-lg text-[12.5px] font-semibold text-dim hover:text-tx"
                   >
                     Cancelar
                   </button>
@@ -806,7 +806,7 @@ function CadastroContas({
           )}
         </div>
       ) : (
-        <div className="p-3.5 lg:p-5 flex flex-col gap-3.5">
+        <div className="p-4 lg:p-5 flex flex-col gap-4">
           <p className="m-0 text-[12.5px] text-dim leading-relaxed">
             Cadastra a conta sem consultar o Meta. O gasto é buscado com o token da BM informada (ou o da Vercel) — use{' '}
             <b className="text-tx">Re-detectar moedas</b> depois para conferir.
@@ -826,13 +826,13 @@ function CadastroContas({
             </label>
             <div>
               <span className={rotuloCampo}>Moeda</span>
-              <div className="flex gap-1.5">
+              <div className="flex gap-2">
                 {(['USD', 'BRL'] as const).map((m) => (
                   <button
                     key={m}
                     onClick={() => setMMoeda(m)}
-                    className={`px-3.5 py-[9px] rounded-[10px] text-[12.5px] font-bold border ${
-                      mMoeda === m ? 'border-gold/50 text-gold2 bg-gold/10' : 'border-line2 text-dim bg-card2'
+                    className={`px-4 py-2 rounded-lg text-[12.5px] font-bold border ${
+                      mMoeda === m ? 'border-gold/40 text-gold2 bg-gold/10' : 'border-line2 text-dim bg-card2'
                     }`}
                   >
                     {m}
@@ -845,7 +845,7 @@ function CadastroContas({
             <button
               onClick={salvarManual}
               disabled={ocupado !== null || !mId.replace(/\D/g, '')}
-              className="inline-flex items-center gap-2 px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-[#15120a] bg-gold-metal disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold text-[#15120a] bg-gold disabled:opacity-50"
             >
               {ocupado === 'manual' ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
               Cadastrar conta
@@ -856,21 +856,21 @@ function CadastroContas({
 
       {msg && (
         <div
-          className={`mx-3.5 lg:mx-5 mb-4 flex items-start gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-[12px] leading-relaxed ${
-            msg.ok ? 'border-grn/35 bg-grn/[0.06] text-dim' : 'border-yel/40 bg-yel/[0.07] text-dim'
+          className={`mx-4 lg:mx-5 mb-4 flex items-start gap-3 rounded-lg border px-4 py-3 text-[12px] leading-relaxed ${
+            msg.ok ? 'border-grn/40 bg-grn/10 text-dim' : 'border-yel/40 bg-yel/10 text-dim'
           }`}
         >
           {msg.ok ? (
-            <Check size={14} className="text-grn shrink-0 mt-[2px]" />
+            <Check size={14} className="text-grn shrink-0 mt-0.5" />
           ) : (
-            <TriangleAlert size={14} className="text-yel shrink-0 mt-[2px]" />
+            <TriangleAlert size={14} className="text-yel shrink-0 mt-0.5" />
           )}
           {msg.texto}
         </div>
       )}
 
       {/* Contas cadastradas */}
-      <div className="border-t border-line px-3.5 lg:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="border-t border-line px-4 lg:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11.5px] text-dim2 leading-snug max-w-[640px]">
           Moeda detectada automaticamente do Meta. Contas em USD têm o gasto convertido para BRL pela taxa abaixo e não
           somam o imposto de {numBR(imposto, 1)}%.
@@ -878,7 +878,7 @@ function CadastroContas({
         <button
           onClick={redetectar}
           disabled={ocupado !== null || cadastro.length === 0}
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-tx hover:text-gold2 disabled:opacity-50"
+          className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-tx hover:text-gold2 disabled:opacity-50"
         >
           <RefreshCw size={13} className={ocupado === 'redetectar' ? 'animate-spin' : ''} />
           Re-detectar moedas
@@ -887,12 +887,12 @@ function CadastroContas({
       <div className="overflow-x-auto">
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="text-dim2 text-[10.5px] uppercase tracking-wide bg-card2/60">
-              <th className="text-left font-semibold px-3.5 lg:px-5 py-2.5">Nome</th>
-              <th className="hidden md:table-cell text-left font-semibold px-3 py-2.5">BM ID</th>
-              <th className="hidden md:table-cell text-left font-semibold px-3 py-2.5">Account ID</th>
-              <th className="text-left font-semibold px-2 md:px-3 py-2.5">Moeda</th>
-              <th className="text-left font-semibold px-2 md:px-3 py-2.5">Status</th>
+            <tr className="text-dim2 text-[10.5px] uppercase tracking-wide bg-card2">
+              <th className="text-left font-semibold px-4 lg:px-5 py-3">Nome</th>
+              <th className="hidden md:table-cell text-left font-semibold px-3 py-3">BM ID</th>
+              <th className="hidden md:table-cell text-left font-semibold px-3 py-3">Account ID</th>
+              <th className="text-left font-semibold px-2 md:px-3 py-3">Moeda</th>
+              <th className="text-left font-semibold px-2 md:px-3 py-3">Status</th>
               <th />
             </tr>
           </thead>
@@ -905,8 +905,8 @@ function CadastroContas({
               </tr>
             ) : (
               cadastro.map((c) => (
-                <tr key={c.id} className="border-t border-line/70">
-                  <td className="px-3.5 lg:px-5 py-3">
+                <tr key={c.id} className="border-t border-line">
+                  <td className="px-4 lg:px-5 py-3">
                     <div className="font-semibold text-tx">{c.nome}</div>
                     {c.business && <div className="text-[10.5px] text-dim2">{c.business}</div>}
                     {/* No celular, BM e Account ID vêm aqui embaixo do nome. */}
@@ -929,7 +929,7 @@ function CadastroContas({
                   <td className="px-2 md:px-3 py-3">
                     <SeloStatus c={c} />
                   </td>
-                  <td className="pl-1 pr-3 md:px-3.5 lg:px-5 py-3 text-right whitespace-nowrap">
+                  <td className="pl-1 pr-3 md:px-4 lg:px-5 py-3 text-right whitespace-nowrap">
                     {removendo === c.id ? (
                       <Loader2 size={15} className="inline animate-spin text-dim2" />
                     ) : confirmar === c.id ? (
@@ -973,19 +973,19 @@ function CampoNumero(p: {
   botao: string;
 }) {
   return (
-    <div className="rounded-[12px] border border-line bg-card2 px-4 py-3.5">
-      <div className="text-[10.5px] uppercase tracking-[0.1em] font-bold text-dim2">{p.rotulo}</div>
+    <div className="rounded-xl border border-line bg-card2 px-4 py-4">
+      <div className="text-[10.5px] uppercase tracking-wide font-bold text-dim2">{p.rotulo}</div>
       <div className="flex items-center gap-2 mt-2">
         <input
           value={p.valor}
           onChange={(e) => p.onChange(e.target.value)}
           inputMode="decimal"
-          className="w-[130px] bg-card border border-line2 rounded-[10px] px-3 py-[9px] text-[14px] text-tx mono outline-none focus:border-gold/50"
+          className="w-[130px] bg-card border border-line2 rounded-lg px-3 py-2 text-[14px] text-tx mono outline-none focus:border-gold/40"
         />
         <button
           onClick={p.onSalvar}
           disabled={p.salvo || p.desabilitado || p.carregando}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-[9px] rounded-[10px] text-[12.5px] font-semibold ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[12.5px] font-semibold ${
             p.salvo ? 'bg-chip text-dim2' : 'bg-white text-bg'
           } disabled:cursor-default`}
         >
@@ -999,14 +999,14 @@ function CampoNumero(p: {
 }
 
 const CAMPO_TAXA =
-  'bg-card border border-line2 rounded-[10px] px-3 py-[9px] text-[14px] text-tx mono outline-none focus:border-gold/50 disabled:opacity-50';
+  'bg-card border border-line2 rounded-lg px-3 py-2 text-[14px] text-tx mono outline-none focus:border-gold/40 disabled:opacity-50';
 
 function BotaoSalvar({ onClick, desabilitado, ocupado, texto }: { onClick: () => void; desabilitado: boolean; ocupado: boolean; texto: string }) {
   return (
     <button
       onClick={onClick}
       disabled={desabilitado || ocupado}
-      className="inline-flex items-center gap-1.5 px-3.5 py-[9px] rounded-[10px] text-[12.5px] font-semibold bg-white text-bg disabled:bg-chip disabled:text-dim2 disabled:cursor-default"
+      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[12.5px] font-semibold bg-white text-bg disabled:bg-chip disabled:text-dim2 disabled:cursor-default"
     >
       {ocupado && <Loader2 size={14} className="animate-spin" />}
       {texto}
@@ -1048,10 +1048,10 @@ function LinhaCambio(p: {
   const v = lerNum(valor);
   const max = p.qual === 'iof' ? 10 : 30;
   return (
-    <div className="py-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+    <div className="py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <span className="text-[13px] text-dim">{p.rotulo}</span>
-        <span className="flex items-center gap-2.5">
+        <span className="flex items-center gap-3">
           <span className="mono text-[13.5px] font-bold text-tx">{p.valor}</span>
           {p.desde && <span className="text-[11px] text-dim2">desde {formatData(p.desde)}</span>}
           {p.qual && p.onSalvar && (
@@ -1062,7 +1062,7 @@ function LinhaCambio(p: {
                 setEditando((e) => !e);
               }}
               disabled={p.desabilitado || p.ocupado}
-              className="px-3 py-[6px] rounded-[9px] border border-line2 text-[12px] font-semibold text-tx hover:border-gold/50 disabled:opacity-40"
+              className="px-3 py-2 rounded-lg border border-line2 text-[12px] font-semibold text-tx hover:border-gold/40 disabled:opacity-40"
             >
               {editando ? 'Cancelar' : 'Alterar'}
             </button>
@@ -1070,7 +1070,7 @@ function LinhaCambio(p: {
         </span>
       </div>
       {editando && p.qual && p.onSalvar && (
-        <div className="flex flex-wrap items-center gap-2 mt-2.5 justify-end">
+        <div className="flex flex-wrap items-center gap-2 mt-3 justify-end">
           <input
             value={valor}
             onChange={(e) => setValor(e.target.value)}
@@ -1156,14 +1156,14 @@ function CambioDolar(p: {
   };
 
   return (
-    <div className="mx-3.5 lg:mx-5 mt-4 mb-4">
+    <div className="mx-4 lg:mx-5 mt-4 mb-4">
       <div className="text-[14px] font-bold text-tx">Câmbio das contas em dólar</div>
       <div className="text-[11.5px] text-dim2 mt-0.5">
         Cada dia guarda o câmbio usado. Mudar spread ou IOF vale da data escolhida em diante; os dias anteriores não
         mudam.
       </div>
-      <div className="mt-3 rounded-[12px] border border-line bg-card2 px-4 py-1.5 divide-y divide-line/70">
-        <div className="py-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div className="mt-3 rounded-xl border border-line bg-card2 px-4 py-2 divide-y divide-line/70">
+        <div className="py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span className="text-[13px] text-dim">Cotação do dia (PTAX · Banco Central)</span>
           {vigente ? (
             <span className="flex items-baseline gap-2">
@@ -1198,26 +1198,26 @@ function CambioDolar(p: {
             onSalvar={p.onSalvar}
           />
         </div>
-        <div className="py-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span className="text-[13px] text-dim">Câmbio efetivo hoje</span>
           <span className="mono text-[14px] font-extrabold text-tx">
             {p.cambio?.hoje != null ? `R$ ${numBR(p.cambio.hoje, 4)}` : '—'}
           </span>
         </div>
         {regraHoje && !ehPtax(regraHoje) && (
-          <div className="py-2.5 text-[11.5px] text-dim2 leading-relaxed">
+          <div className="py-3 text-[11.5px] text-dim2 leading-relaxed">
             Hoje vale a taxa fixa de <b className="text-dim">R$ {numBR(regraHoje.valor)}</b>
             {regraHoje.desde !== SEMPRE && <> (desde {formatData(regraHoje.desde)})</>}. Ao salvar spread ou IOF, o dólar
             passa a ser a PTAX do Banco Central + spread + IOF a partir da data escolhida.
           </div>
         )}
         {ptaxHoje && vigente && vigente.data < p.hoje && (
-          <div className="py-2.5 text-[11.5px] text-dim2 leading-relaxed">
+          <div className="py-3 text-[11.5px] text-dim2 leading-relaxed">
             A PTAX de hoje sai por volta das 13h; até lá o gasto de hoje usa a de {quandoPtax(vigente)} e troca sozinho na
             próxima sincronização.
           </div>
         )}
-        <details className="py-2.5 group">
+        <details className="py-3 group">
           <summary className="cursor-pointer list-none text-[12px] text-dim hover:text-tx select-none inline-flex items-center gap-1">
             <ChevronRight size={13} className="transition-transform group-open:rotate-90" />
             Histórico de alterações
@@ -1225,7 +1225,7 @@ function CambioDolar(p: {
           {historico.length === 0 ? (
             <div className="text-[12px] text-dim2 mt-2">Nenhuma alteração ainda.</div>
           ) : (
-            <div className="mt-2 flex flex-col gap-1.5">
+            <div className="mt-2 flex flex-col gap-2">
               {historico.map((r, i) => (
                 <div key={`${r.desde}-${ehPtax(r) ? r.em ?? i : i}`} className="flex items-start justify-between gap-3 text-[12px]">
                   <span className="text-dim leading-snug">
@@ -1242,7 +1242,7 @@ function CambioDolar(p: {
                       onClick={() => p.onRemover(r.desde, r.em)}
                       disabled={p.ocupado || p.desabilitado}
                       title="Desfazer esta alteração (os dias voltam para o câmbio de antes)"
-                      className="grid place-items-center w-6 h-6 shrink-0 rounded-md text-dim2 hover:text-red hover:bg-red/10 disabled:opacity-40"
+                      className="grid place-items-center w-6 h-6 shrink-0 rounded-lg text-dim2 hover:text-red hover:bg-red/10 disabled:opacity-40"
                     >
                       <X size={13} />
                     </button>
@@ -1272,8 +1272,8 @@ function DolarDoDia(p: {
   const v = lerNum(valor);
   const lista = Object.entries(p.dias).sort((a, b) => b[0].localeCompare(a[0]));
   return (
-    <div className="mx-3.5 lg:mx-5 mb-4 rounded-[12px] border border-line bg-card2 px-4 py-3.5">
-      <div className="text-[10.5px] uppercase tracking-[0.1em] font-bold text-dim2">Dólar de um dia (valor exato do cartão)</div>
+    <div className="mx-4 lg:mx-5 mb-4 rounded-xl border border-line bg-card2 px-4 py-4">
+      <div className="text-[10.5px] uppercase tracking-wide font-bold text-dim2">Dólar de um dia (valor exato do cartão)</div>
       <div className="flex flex-wrap items-center gap-2 mt-2">
         <input
           type="date"
@@ -1308,9 +1308,9 @@ function DolarDoDia(p: {
         Vale só para esse dia e passa na frente do câmbio acima — use para o dólar que o cartão cobrou de verdade.
       </div>
       {lista.length > 0 && (
-        <div className="mt-3 rounded-[10px] border border-line bg-card divide-y divide-line/70">
+        <div className="mt-3 rounded-lg border border-line bg-card divide-y divide-line/70">
           {lista.map(([d, valorDia]) => (
-            <div key={d} className="flex items-center justify-between gap-3 px-3 py-[7px] text-[12.5px]">
+            <div key={d} className="flex items-center justify-between gap-3 px-3 py-2 text-[12.5px]">
               <span className="text-dim">{formatData(d)}</span>
               <span className="flex items-center gap-2">
                 <span className="mono font-semibold text-tx">R$ {numBR(valorDia)}</span>
@@ -1318,7 +1318,7 @@ function DolarDoDia(p: {
                   onClick={() => p.onSalvar(d, null)}
                   disabled={p.ocupado || p.desabilitado}
                   title="Tirar (o dia volta para a taxa de cima)"
-                  className="grid place-items-center w-6 h-6 rounded-md text-dim2 hover:text-red hover:bg-red/10 disabled:opacity-40"
+                  className="grid place-items-center w-6 h-6 rounded-lg text-dim2 hover:text-red hover:bg-red/10 disabled:opacity-40"
                 >
                   <X size={13} />
                 </button>
@@ -1335,8 +1335,8 @@ function DolarDoDia(p: {
 function ResultadoMeta({ r }: { r: RespostaMeta }) {
   if (!r.ok) {
     return (
-      <div className="flex items-start gap-2.5 rounded-[10px] border border-yel/40 bg-yel/[0.07] px-3.5 py-3 text-[12.5px] text-dim leading-relaxed">
-        <TriangleAlert size={15} className="text-yel shrink-0 mt-[2px]" />
+      <div className="flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-[12.5px] text-dim leading-relaxed">
+        <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
         <span>
           {r.configurado === false ? (
             <>
@@ -1352,8 +1352,8 @@ function ResultadoMeta({ r }: { r: RespostaMeta }) {
   }
   const brl = (v: number) => formatBRL(reaisToCents(v));
   return (
-    <div className="rounded-[12px] border border-line overflow-hidden">
-      <div className="px-3.5 py-2.5 text-[11.5px] text-dim bg-card2 border-b border-line">
+    <div className="rounded-xl border border-line overflow-hidden">
+      <div className="px-4 py-3 text-[11.5px] text-dim bg-card2 border-b border-line">
         {r.simulado
           ? 'Comparação — nada foi gravado. "Na dashboard" é o valor lançado hoje em cada dia.'
           : 'Sincronizado: estes valores já estão na dashboard.'}
@@ -1362,20 +1362,20 @@ function ResultadoMeta({ r }: { r: RespostaMeta }) {
         <table className="w-full text-[12.5px] min-w-[520px]">
           <thead>
             <tr className="text-dim2 text-[10.5px] uppercase tracking-wide">
-              <th className="text-left font-semibold px-3.5 py-2">Data</th>
-              <th className="text-right font-semibold px-3.5 py-2">No Meta</th>
-              <th className="text-right font-semibold px-3.5 py-2">Em R$</th>
-              <th className="text-right font-semibold px-3.5 py-2">{r.simulado ? 'Na dashboard' : 'Antes'}</th>
-              <th className="text-right font-semibold px-3.5 py-2">Diferença</th>
+              <th className="text-left font-semibold px-4 py-2">Data</th>
+              <th className="text-right font-semibold px-4 py-2">No Meta</th>
+              <th className="text-right font-semibold px-4 py-2">Em R$</th>
+              <th className="text-right font-semibold px-4 py-2">{r.simulado ? 'Na dashboard' : 'Antes'}</th>
+              <th className="text-right font-semibold px-4 py-2">Diferença</th>
             </tr>
           </thead>
           <tbody>
             {r.dias.map((d) => {
               const dif = Math.round((d.reais - d.na_dashboard) * 100) / 100;
               return (
-                <tr key={d.data} className="border-t border-line/70">
-                  <td className="px-3.5 py-2 text-tx">{formatData(d.data)}</td>
-                  <td className="px-3.5 py-2 text-right mono text-dim">
+                <tr key={d.data} className="border-t border-line">
+                  <td className="px-4 py-2 text-tx">{formatData(d.data)}</td>
+                  <td className="px-4 py-2 text-right mono text-dim">
                     {d.partes.length === 0
                       ? '—'
                       : d.partes
@@ -1386,9 +1386,9 @@ function ResultadoMeta({ r }: { r: RespostaMeta }) {
                           )
                           .join(' + ')}
                   </td>
-                  <td className="px-3.5 py-2 text-right mono text-tx font-semibold">{brl(d.reais)}</td>
-                  <td className="px-3.5 py-2 text-right mono text-dim">{brl(d.na_dashboard)}</td>
-                  <td className={`px-3.5 py-2 text-right mono ${dif === 0 ? 'text-grn' : 'text-yel'}`}>
+                  <td className="px-4 py-2 text-right mono text-tx font-semibold">{brl(d.reais)}</td>
+                  <td className="px-4 py-2 text-right mono text-dim">{brl(d.na_dashboard)}</td>
+                  <td className={`px-4 py-2 text-right mono ${dif === 0 ? 'text-grn' : 'text-yel'}`}>
                     {dif === 0 ? 'igual' : `${dif > 0 ? '+' : ''}${brl(dif)}`}
                   </td>
                 </tr>

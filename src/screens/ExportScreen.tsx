@@ -40,9 +40,9 @@ export function ExportScreen({ periodo }: { periodo: Periodo }) {
             <button
               onClick={baixarExcel}
               disabled={gerando}
-              className="flex items-start gap-3 text-left p-4 rounded-[12px] border border-line2 hover:border-grn/60 bg-card2 disabled:opacity-60 transition-colors"
+              className="flex items-start gap-3 text-left p-4 rounded-xl border border-line2 hover:border-grn/40 bg-card2 disabled:opacity-60 transition-colors"
             >
-              <span className="w-10 h-10 rounded-[10px] bg-grn/15 grid place-items-center text-grn shrink-0">
+              <span className="w-10 h-10 rounded-lg bg-grn/10 grid place-items-center text-grn shrink-0">
                 {gerando ? <Loader2 size={20} className="animate-spin" /> : <FileSpreadsheet size={20} />}
               </span>
               <span>
@@ -53,9 +53,9 @@ export function ExportScreen({ periodo }: { periodo: Periodo }) {
 
             <button
               onClick={() => exportarCsvCustos(custos, categorias, periodo)}
-              className="flex items-start gap-3 text-left p-4 rounded-[12px] border border-line2 hover:border-gold/60 bg-card2 transition-colors"
+              className="flex items-start gap-3 text-left p-4 rounded-xl border border-line2 hover:border-gold/40 bg-card2 transition-colors"
             >
-              <span className="w-10 h-10 rounded-[10px] bg-gold/15 grid place-items-center text-gold2 shrink-0">
+              <span className="w-10 h-10 rounded-lg bg-gold/10 grid place-items-center text-gold2 shrink-0">
                 <FileText size={20} />
               </span>
               <span>
@@ -78,7 +78,7 @@ export function ExportScreen({ periodo }: { periodo: Periodo }) {
 
 function Mini({ label, valor, cor }: { label: string; valor: string; cor: string }) {
   return (
-    <div className="bg-card2 border border-line rounded-[12px] px-3 py-[11px]">
+    <div className="bg-card2 border border-line rounded-xl px-3 py-3">
       <div className="text-[10.5px] text-dim2 font-medium">{label}</div>
       <div className="mono text-[15px] font-bold mt-1" style={{ color: cor }}>
         {valor}

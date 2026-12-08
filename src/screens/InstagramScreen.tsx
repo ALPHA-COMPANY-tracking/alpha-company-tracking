@@ -41,7 +41,7 @@ function Cartao({
 }) {
   return (
     <div
-      className="bg-card border rounded-card flex items-center gap-3 lg:gap-4"
+      className="bg-card border rounded-xl flex items-center gap-3 lg:gap-4"
       style={{
         borderColor: `${cor}55`,
         boxShadow: `inset 0 0 0 1px ${cor}14`,
@@ -49,7 +49,7 @@ function Cartao({
       }}
     >
       <span
-        className="grid place-items-center shrink-0 rounded-[13px]"
+        className="grid place-items-center shrink-0 rounded-xl"
         style={{
           background: `${cor}1f`,
           color: cor,
@@ -99,19 +99,19 @@ export function InstagramScreen({ periodo }: { periodo: Periodo }) {
   const semDados = pnl.qtd_agendados === 0;
 
   return (
-    <div className="flex flex-col gap-3.5 lg:gap-4 w-full">
+    <div className="flex flex-col gap-4 lg:gap-4 w-full">
       {/* Cabeçalho da postagem: marca + período, e nada mais */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <LogoMark size={36} />
           <div>
-            <div className="text-gold-metal font-extrabold text-[14px] tracking-[0.05em] leading-none">
+            <div className="text-gold font-extrabold text-[14px] tracking-wide leading-none">
               AJ ALPHA COMPANY
             </div>
-            <div className="text-[11px] text-dim2 mt-[3px]">Resultado · {quando}</div>
+            <div className="text-[11px] text-dim2 mt-1">Resultado · {quando}</div>
           </div>
         </div>
-        <span className="text-[10.5px] uppercase tracking-wide font-bold text-grn border border-grn/35 bg-grn/10 rounded-full px-[9px] py-[3px]">
+        <span className="text-[10.5px] uppercase tracking-wide font-bold text-grn border border-grn/40 bg-grn/10 rounded-full px-2 py-1">
           ● Ao vivo
         </span>
       </div>
@@ -135,7 +135,7 @@ export function InstagramScreen({ periodo }: { periodo: Periodo }) {
           />
 
           {/* Os quatro de apoio */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4">
             <Cartao
               Icon={Wallet}
               cor="#4ade80"

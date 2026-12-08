@@ -2,6 +2,15 @@
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
+    // Só cinco tamanhos de letra no app inteiro. Fora do extend de propósito:
+    // text-sm, text-lg e cia. deixam de existir. Não use text-[13px].
+    fontSize: {
+      legenda: ['12px', '16px'], // rótulo, legenda, cabeçalho de tabela
+      corpo: ['13px', '20px'], // texto e linha de tabela
+      titulo: ['15px', '22px'], // título de bloco
+      numero: ['20px', '28px'], // número de KPI e título da tela
+      destaque: ['28px', '34px'], // o número principal da tela
+    },
     extend: {
       // Celulares bem estreitos: abaixo disso alguns elementos encolhem
       // (ex.: o ícone do KPI some para o número caber inteiro).
@@ -46,11 +55,8 @@ export default {
         tight: '-0.01em',
         tighter: '-0.015em',
       },
-      borderRadius: {
-        kpi: '14px',
-        card: '16px',
-        icon: '11px',
-      },
+      // Três cantos só: rounded-lg (8 px) em botão, campo e filtro;
+      // rounded-xl (12 px) em bloco e janela; rounded-full em pontinho.
     },
   },
   plugins: [],

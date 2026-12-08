@@ -77,7 +77,7 @@ export function CustoModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div
-        className="w-full max-w-[440px] bg-card border border-line2 rounded-card overflow-hidden"
+        className="w-full max-w-[440px] bg-card border border-line2 rounded-xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
@@ -94,7 +94,7 @@ export function CustoModal({
                 type="date"
                 value={form.data}
                 onChange={(e) => setForm({ ...form, data: e.target.value })}
-                className="w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-tx text-[13px] outline-none focus:border-gold "
+                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-[13px] outline-none focus:border-gold "
               />
             </Campo>
             <Campo label="Valor">
@@ -106,7 +106,7 @@ export function CustoModal({
             <select
               value={form.categoria_id}
               onChange={(e) => setForm({ ...form, categoria_id: e.target.value })}
-              className="w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-tx text-[13px] outline-none focus:border-gold"
+              className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-[13px] outline-none focus:border-gold"
             >
               {categorias
                 .filter((c) => c.ativo)
@@ -123,11 +123,11 @@ export function CustoModal({
               value={form.descricao}
               onChange={(e) => setForm({ ...form, descricao: e.target.value })}
               placeholder="Ex.: Chip novo, UGC criador A…"
-              className="w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-tx text-[13px] outline-none focus:border-gold placeholder:text-dim2"
+              className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-[13px] outline-none focus:border-gold placeholder:text-dim2"
             />
           </Campo>
 
-          <label className="flex items-center gap-[9px] text-[12.5px] text-dim cursor-pointer select-none">
+          <label className="flex items-center gap-2 text-[12.5px] text-dim cursor-pointer select-none">
             <input
               type="checkbox"
               className="peer sr-only"
@@ -142,7 +142,7 @@ export function CustoModal({
             <input
               value={form.observacao}
               onChange={(e) => setForm({ ...form, observacao: e.target.value })}
-              className="w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-tx text-[13px] outline-none focus:border-gold"
+              className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-[13px] outline-none focus:border-gold"
             />
           </Campo>
 
@@ -153,14 +153,14 @@ export function CustoModal({
           {!editar && (
             <button
               onClick={() => salvar(false)}
-              className="px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-gold2 border border-line2 hover:bg-gold/10"
+              className="px-4 py-2 rounded-lg text-[13px] font-semibold text-gold2 border border-line2 hover:bg-gold/10"
             >
               Salvar e adicionar outro
             </button>
           )}
           <button
             onClick={() => salvar(true)}
-            className="px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-[#15120a] bg-gold-metal"
+            className="px-4 py-2 rounded-lg text-[13px] font-semibold text-[#15120a] bg-gold"
           >
             Salvar
           </button>
@@ -173,7 +173,7 @@ export function CustoModal({
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[11px] text-dim2 font-medium mb-[6px] uppercase tracking-wide">{label}</span>
+      <span className="block text-[11px] text-dim2 font-medium mb-2 uppercase tracking-wide">{label}</span>
       {children}
     </label>
   );

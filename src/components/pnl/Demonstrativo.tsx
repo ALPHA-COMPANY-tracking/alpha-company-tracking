@@ -30,7 +30,7 @@ function saida(cents: Cents): string {
 /** Selo de percentual (comissão do vendedor, cobrança). */
 function SeloPct({ pct }: { pct: number }) {
   return (
-    <span className="mono text-[10px] font-bold text-gold border border-gold/30 bg-gold/10 rounded-full px-[7px] py-[1px] shrink-0">
+    <span className="mono text-[10px] font-bold text-gold border border-gold/40 bg-gold/10 rounded-full px-2 py-0.5 shrink-0">
       {formatPercent(pct)}
     </span>
   );
@@ -61,7 +61,7 @@ function Cascata({ degraus, receita }: { degraus: DegrauCascata[]; receita: Cent
               <div className="relative h-[170px]">
                 <div className="absolute inset-x-0 bottom-0 border-b border-line2" />
                 <div
-                  className="absolute left-[16%] right-[16%] rounded-[7px]"
+                  className="absolute left-[16%] right-[16%] rounded-lg"
                   style={{
                     bottom: `${d.base * 100}%`,
                     height: `${Math.max(d.altura * 100, d.valor !== 0 ? 1.4 : 0)}%`,
@@ -80,7 +80,7 @@ function Cascata({ degraus, receita }: { degraus: DegrauCascata[]; receita: Cent
                 )}
               </div>
               <div className="mt-3 text-center">
-                <div className="text-[9.5px] uppercase tracking-[0.12em] font-bold text-dim truncate">{d.nome}</div>
+                <div className="text-[9.5px] uppercase tracking-wide font-bold text-dim truncate">{d.nome}</div>
                 <div className={`mono text-[12.5px] 2xl:text-[13.5px] font-bold mt-1 truncate ${corValor(d)}`}>{valor(d)}</div>
                 <div className="mono text-[10px] text-dim2 mt-0.5">{pct(d)}</div>
               </div>
@@ -90,7 +90,7 @@ function Cascata({ degraus, receita }: { degraus: DegrauCascata[]; receita: Cent
       </div>
 
       {/* Celular: cascata deitada */}
-      <div className="md:hidden flex flex-col gap-2.5">
+      <div className="md:hidden flex flex-col gap-3">
         {degraus.map((d) => (
           <div key={d.id}>
             <div className="flex items-baseline justify-between gap-3">
@@ -140,18 +140,18 @@ function Bloco({
   rodape?: React.ReactNode;
 }) {
   return (
-    <div className="bg-card2 border border-line rounded-[14px] overflow-hidden">
-      <div className="relative px-4 pt-4 pb-3.5">
+    <div className="bg-card2 border border-line rounded-xl overflow-hidden">
+      <div className="relative px-4 pt-4 pb-4">
         <span className="absolute left-0 top-4 bottom-4 w-[3px] rounded-r-full" style={{ background: grupo.cor }} />
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {/* Ícone no dourado do tema (legível no claro); a cor do grupo fica na faixa lateral. */}
-            <span className="w-[36px] h-[36px] rounded-[11px] grid place-items-center shrink-0 border text-gold bg-gold/10 border-gold/25">
+            <span className="w-[36px] h-[36px] rounded-xl grid place-items-center shrink-0 border text-gold bg-gold/10 border-gold/40">
               <Icon size={16} strokeWidth={2} />
             </span>
             <div className="min-w-0">
               {/* Quebra linha em vez de cortar: no celular o total divide a largura. */}
-              <div className="text-[11px] font-bold tracking-[0.08em] sm:tracking-[0.13em] uppercase text-tx2 leading-snug">{grupo.nome}</div>
+              <div className="text-[11px] font-bold tracking-wide sm:tracking-wide uppercase text-tx2 leading-snug">{grupo.nome}</div>
               <div className="text-[11.5px] text-dim2 leading-snug mt-0.5">{descricao}</div>
             </div>
           </div>
@@ -199,7 +199,7 @@ function Linha({
         </div>
         <div className={`mono text-[13.5px] font-semibold shrink-0 ${cents > 0 ? 'text-tx' : 'text-dim2'}`}>{saida(cents)}</div>
       </div>
-      <div className="flex items-center gap-2.5 mt-2">
+      <div className="flex items-center gap-3 mt-2">
         <div className="flex-1 h-[4px] rounded-full bg-trilha overflow-hidden">
           <div
             className="h-full rounded-full"
@@ -215,7 +215,7 @@ function Linha({
 
 /** Quadro interno com a quebra por pessoa. */
 function Quebra({ children }: { children: React.ReactNode }) {
-  return <div className="mt-3 rounded-[10px] bg-card3 border border-line divide-y divide-line">{children}</div>;
+  return <div className="mt-3 rounded-lg bg-card3 border border-line divide-y divide-line">{children}</div>;
 }
 
 // ─────────────────────────────── Principal ───────────────────────────────
@@ -267,14 +267,14 @@ export function Demonstrativo({
   const somaDestinos = destinos.reduce((s, d) => s + d.total, 0) || 1;
 
   return (
-    <section className="bg-card border border-line rounded-card overflow-hidden">
+    <section className="bg-card border border-line rounded-xl overflow-hidden">
       {/* Cabeçalho */}
       <header className="flex items-start justify-between gap-3 px-4 lg:px-6 py-4 lg:py-5 border-b border-line">
         <div className="min-w-0">
           <h2 className="m-0 text-[16px] lg:text-[17px] font-extrabold text-tx tracking-tight">Demonstrativo de Resultados</h2>
           <p className="m-0 text-[12px] text-dim mt-0.5">Da receita ao lucro, etapa por etapa</p>
         </div>
-        <span className="text-[10.5px] font-bold text-tx2 border border-line2 bg-card2 rounded-full px-[10px] py-[4px] whitespace-nowrap">
+        <span className="text-[10.5px] font-bold text-tx2 border border-line2 bg-card2 rounded-full px-3 py-1 whitespace-nowrap">
           {seloPeriodo(periodo, hojeIso())}
         </span>
       </header>
@@ -290,16 +290,16 @@ export function Demonstrativo({
             return (
               <div
                 key={s.nome}
-                className={`rounded-[12px] border px-3.5 py-3 ${
-                  final ? (s.valor >= 0 ? 'border-grn/30 bg-grn/[0.06]' : 'border-red/30 bg-red/[0.06]') : 'border-line bg-card2'
+                className={`rounded-xl border px-4 py-3 ${
+                  final ? (s.valor >= 0 ? 'border-grn/40 bg-grn/10' : 'border-red/40 bg-red/10') : 'border-line bg-card2'
                 }`}
               >
-                <div className="text-[9.5px] uppercase tracking-[0.06em] sm:tracking-[0.12em] font-bold text-dim leading-[13px] min-h-[26px] sm:min-h-0">
+                <div className="text-[9.5px] uppercase tracking-wide sm:tracking-wide font-bold text-dim leading-[13px] min-h-[26px] sm:min-h-0">
                   <span className="text-dim2 mr-1">=</span>
                   {s.nome}
                 </div>
                 <div className={`mono text-[16px] lg:text-[18px] font-extrabold mt-1 truncate ${cor}`}>{formatBRL(s.valor)}</div>
-                <div className="flex items-center gap-2 mt-1.5">
+                <div className="flex items-center gap-2 mt-2">
                   <div className="flex-1 h-[3px] rounded-full bg-trilha overflow-hidden">
                     <div
                       className={`h-full rounded-full ${final ? (s.valor >= 0 ? 'bg-grn' : 'bg-red') : 'bg-gold'}`}
@@ -316,13 +316,13 @@ export function Demonstrativo({
 
       {/* Receita */}
       <div className="px-4 lg:px-6 pt-5">
-        <div className="rounded-[14px] border border-gold/25 bg-gradient-to-r from-gold/[0.09] via-gold/[0.03] to-transparent px-4 lg:px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl border border-gold/40 bg-gradient-to-r from-gold/[0.09] via-gold/[0.03] to-transparent px-4 lg:px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-[40px] h-[40px] rounded-[12px] grid place-items-center shrink-0 text-gold bg-gold/10 border border-gold/30">
+            <span className="w-[40px] h-[40px] rounded-xl grid place-items-center shrink-0 text-gold bg-gold/10 border border-gold/40">
               <Coins size={18} strokeWidth={2} />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold tracking-[0.13em] uppercase text-tx2">Receita aprovada</div>
+              <div className="text-[11px] font-bold tracking-wide uppercase text-tx2">Receita aprovada</div>
               <div className="text-[11.5px] text-dim2">
                 {pnl.qtd_pagamentos} pagamento{pnl.qtd_pagamentos === 1 ? '' : 's'} confirmado{pnl.qtd_pagamentos === 1 ? '' : 's'}
               </div>
@@ -358,7 +358,7 @@ export function Demonstrativo({
               {pnl.comissoes_por_vendedor.length > 0 && (
                 <Quebra>
                   {pnl.comissoes_por_vendedor.map((v) => (
-                    <div key={v.nome} className="px-3 py-2.5 flex items-center justify-between gap-3">
+                    <div key={v.nome} className="px-3 py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="text-[12.5px] font-semibold text-tx2 truncate">{v.nome}</span>
@@ -377,7 +377,7 @@ export function Demonstrativo({
                   {/* O vendedor recebe o valor cheio (como no BlueSales); a linha
                       do P&L tira a parte da taxa. Esta linha fecha a conta. */}
                   {taxaNasComissoes > 0 && (
-                    <div className="px-3 py-2.5 flex items-center justify-between gap-3 bg-card3">
+                    <div className="px-3 py-3 flex items-center justify-between gap-3 bg-card3">
                       <div className="min-w-0">
                         <div className="text-[12px] text-dim">Parte da taxa de plataforma</div>
                         <div className="text-[10.5px] text-dim2 mt-0.5">descontada só no P&L · o vendedor recebe o valor cheio</div>
@@ -390,7 +390,7 @@ export function Demonstrativo({
             </Linha>
             <Linha rotulo="Comissões Cobrança" cents={pnl.comissoes_cobranca} receita={receita} cor={grupos.comissoes.cor}>
               <Quebra>
-                <div className="px-3 py-2.5 flex items-center justify-between gap-3">
+                <div className="px-3 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-[12.5px] font-semibold text-tx2 truncate">{RESPONSAVEL_COBRANCA}</span>
                     <SeloPct pct={COMISSAO_COBRANCA} />
@@ -420,7 +420,7 @@ export function Demonstrativo({
             rodape={
               <button
                 onClick={onAddCusto}
-                className="w-full flex items-center justify-center gap-[7px] py-3 text-[12.5px] text-gold2 font-semibold border-t border-dashed border-gold/25 hover:bg-gold/[0.06] transition-colors"
+                className="w-full flex items-center justify-center gap-2 py-3 text-[12.5px] text-gold2 font-semibold border-t border-dashed border-gold/40 hover:bg-gold/10 transition-colors"
               >
                 <Plus size={14} strokeWidth={2} /> Adicionar custo
               </button>
@@ -432,7 +432,7 @@ export function Demonstrativo({
               <>
                 {/* Peso de cada categoria no total dos variáveis */}
                 <div className="px-4 py-3">
-                  <div className="flex h-[8px] rounded-full overflow-hidden gap-[2px] bg-trilha">
+                  <div className="flex h-[8px] rounded-full overflow-hidden gap-0.5 bg-trilha">
                     {pnl.custos_variaveis_por_categoria.map((agg) => (
                       <div
                         key={String(agg.categoria_id)}
@@ -457,7 +457,7 @@ export function Demonstrativo({
                         className="w-full text-left px-4 py-3 hover:bg-hover transition-colors"
                       >
                         <div className="flex items-center justify-between gap-3">
-                          <span className="flex items-center gap-2.5 min-w-0">
+                          <span className="flex items-center gap-3 min-w-0">
                             {isOpen ? (
                               <ChevronDown size={14} className="text-dim2 shrink-0" />
                             ) : (
@@ -465,7 +465,7 @@ export function Demonstrativo({
                             )}
                             <span className="w-[9px] h-[9px] rounded-full shrink-0" style={{ background: cor }} />
                             <span className="text-[13px] text-tx leading-snug">{cat?.nome ?? 'Sem categoria'}</span>
-                            <span className="text-[10px] text-dim2 border border-line2 rounded-full px-[7px] py-[1px] shrink-0">
+                            <span className="text-[10px] text-dim2 border border-line2 rounded-full px-2 py-0.5 shrink-0">
                               {agg.qtd} lanç.
                             </span>
                           </span>
@@ -477,12 +477,12 @@ export function Demonstrativo({
                       </button>
                       {isOpen &&
                         lancs.map(({ c, valor }) => (
-                          <div key={c.id} className="flex items-center justify-between gap-3 pl-[46px] pr-4 py-2 bg-card3 border-t border-line">
+                          <div key={c.id} className="flex items-center justify-between gap-3 pl-12 pr-4 py-2 bg-card3 border-t border-line">
                             <span className="text-[12px] text-dim truncate">
                               {c.descricao}
                               <span className="text-dim2 ml-2 mono text-[10.5px]">{c.data.split('-').reverse().slice(0, 2).join('/')}</span>
                               {c.recorrencia === 'mensal' && (
-                                <span className="ml-2 text-[9px] text-gold2 border border-gold/30 rounded px-1 py-[1px] uppercase tracking-wide">
+                                <span className="ml-2 text-[9px] text-gold2 border border-gold/40 rounded px-1 py-0.5 uppercase tracking-wide">
                                   mensal
                                 </span>
                               )}
@@ -523,12 +523,12 @@ export function Demonstrativo({
               </div>
               <div className="mono text-[13.5px] font-semibold text-dim shrink-0">{formatBRL(pnl.valor_frustrado)}</div>
             </div>
-            <div className={`px-4 py-3 flex items-start justify-between gap-3 ${descontando ? 'bg-red/[0.06]' : ''}`}>
+            <div className={`px-4 py-3 flex items-start justify-between gap-3 ${descontando ? 'bg-red/10' : ''}`}>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className={`text-[13px] ${descontando ? 'font-semibold text-tx' : 'text-tx'}`}>Custo real de frustração</span>
                   {descontando && (
-                    <span className="text-[9px] uppercase tracking-wide font-bold text-red border border-red/40 bg-red/10 rounded-full px-[7px] py-[1px]">
+                    <span className="text-[9px] uppercase tracking-wide font-bold text-red border border-red/40 bg-red/10 rounded-full px-2 py-0.5">
                       descontando
                     </span>
                   )}
@@ -555,9 +555,9 @@ export function Demonstrativo({
         {/* Para onde foi o dinheiro: o valor do período de cada grupo (o Jonas
             não quer os centavos por real — 16/11/2026) e o % do recebido. */}
         <div className="px-4 lg:px-6 py-5">
-          <div className="text-[11px] font-bold tracking-[0.13em] uppercase text-tx2">Para onde foi o dinheiro</div>
+          <div className="text-[11px] font-bold tracking-wide uppercase text-tx2">Para onde foi o dinheiro</div>
           <div className="text-[11.5px] text-dim2 mt-0.5">Quanto do recebido no período foi para cada grupo</div>
-          <div className="flex h-[12px] rounded-full overflow-hidden gap-[2px] mt-4 bg-trilha">
+          <div className="flex h-[12px] rounded-full overflow-hidden gap-0.5 mt-4 bg-trilha">
             {destinos.map((d) => (
               <div
                 key={d.id}
@@ -570,10 +570,10 @@ export function Demonstrativo({
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 mt-4">
             {destinos.map((d) => (
               <div key={d.id} className="flex items-start gap-2 min-w-0">
-                <span className="w-[9px] h-[9px] rounded-[3px] mt-[5px] shrink-0" style={{ background: d.cor }} />
+                <span className="w-[9px] h-[9px] rounded mt-1 shrink-0" style={{ background: d.cor }} />
                 <div className="min-w-0">
                   <div className="text-[11.5px] text-dim truncate">{d.nome}</div>
-                  <div className="flex items-baseline gap-1.5">
+                  <div className="flex items-baseline gap-2">
                     <span className={`mono text-[13px] font-bold ${d.id === 'lucro' ? 'text-grn' : 'text-tx'}`}>
                       {formatBRL(d.total)}
                     </span>
@@ -588,10 +588,10 @@ export function Demonstrativo({
         {/* Lucro real — o painel inteiro fica verde no lucro e vermelho no prejuízo */}
         <div
           className={`px-5 lg:px-6 py-6 flex flex-col justify-center border-t lg:border-t-0 lg:border-l bg-gradient-to-br ${
-            lucroPositivo ? 'from-[#10261c] via-[#122018] to-[#111714] border-grn/30' : 'from-[#2a1419] via-[#231519] to-[#1b1416] border-red/30'
+            lucroPositivo ? 'from-[#10261c] via-[#122018] to-[#111714] border-grn/40' : 'from-[#2a1419] via-[#231519] to-[#1b1416] border-red/40'
           }`}
         >
-          <div className={`text-[11px] font-bold tracking-[0.16em] uppercase ${lucroPositivo ? 'text-grn' : 'text-red'}`}>
+          <div className={`text-[11px] font-bold tracking-wide uppercase ${lucroPositivo ? 'text-grn' : 'text-red'}`}>
             {lucroPositivo ? 'Lucro real' : 'Prejuízo real'}
           </div>
           <div
@@ -603,8 +603,8 @@ export function Demonstrativo({
           </div>
           <div className="flex items-center gap-2 mt-3 flex-wrap">
             <span
-              className={`mono text-[11px] rounded-full px-[10px] py-[3px] border ${
-                lucroPositivo ? 'text-grn border-grn/35 bg-grn/10' : 'text-red border-red/35 bg-red/10'
+              className={`mono text-[11px] rounded-full px-3 py-1 border ${
+                lucroPositivo ? 'text-grn border-grn/40 bg-grn/10' : 'text-red border-red/40 bg-red/10'
               }`}
             >
               Margem {formatPercent(pnl.margem_real)}

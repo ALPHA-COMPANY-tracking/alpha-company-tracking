@@ -29,20 +29,20 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="min-h-screen grid place-items-center p-6">
-        <div className="max-w-[520px] w-full bg-card border border-line rounded-card p-6 text-center">
-          <span className="inline-grid place-items-center w-12 h-12 rounded-[14px] bg-red/[0.13] text-red mb-4">
+        <div className="max-w-[520px] w-full bg-card border border-line rounded-xl p-6 text-center">
+          <span className="inline-grid place-items-center w-12 h-12 rounded-xl bg-red/10 text-red mb-4">
             <AlertTriangle size={24} />
           </span>
           <h1 className="text-[17px] font-bold text-tx mb-2">A tela travou, mas seus dados estão salvos</h1>
           <p className="text-[13px] text-dim mb-1">
             Nada foi perdido — tudo fica na nuvem. Recarregue para voltar ao normal.
           </p>
-          <p className="mono text-[11.5px] text-dim2 bg-card2 border border-line2 rounded-[10px] px-3 py-2 my-4 break-words text-left">
+          <p className="mono text-[11.5px] text-dim2 bg-card2 border border-line2 rounded-lg px-3 py-2 my-4 break-words text-left">
             {erro.message || String(erro)}
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="inline-flex items-center gap-2 text-[#15120a] px-5 py-[11px] rounded-[10px] text-[13.5px] font-semibold bg-gold-metal"
+            className="inline-flex items-center gap-2 text-[#15120a] px-5 py-3 rounded-lg text-[13.5px] font-semibold bg-gold"
           >
             <RefreshCw size={16} /> Recarregar a dashboard
           </button>

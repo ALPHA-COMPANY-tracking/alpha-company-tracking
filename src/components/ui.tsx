@@ -17,9 +17,9 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <div className={`bg-card border border-line rounded-card overflow-hidden ${className}`}>
+    <div className={`bg-card border border-line rounded-xl overflow-hidden ${className}`}>
       {(title || right) && (
-        <div className="px-[18px] py-[15px] flex items-center justify-between border-b border-line">
+        <div className="px-5 py-4 flex items-center justify-between border-b border-line">
           <h2 className="m-0 text-[14.5px] font-bold text-tx">{title}</h2>
           {right ?? (hint && <div className="text-[11.5px] text-dim2">{hint}</div>)}
         </div>
@@ -41,7 +41,7 @@ export function IconSquare({
 }) {
   return (
     <div
-      className="grid place-items-center shrink-0 rounded-icon"
+      className="grid place-items-center shrink-0 rounded-lg"
       style={{ width: size, height: size, background: alfa(color, 13), color }}
     >
       <Icon size={Math.round(size / 2)} strokeWidth={1.9} />
@@ -67,17 +67,17 @@ export function KpiCard({
   sub?: ReactNode;
 }) {
   return (
-    <div className="bg-card border border-line rounded-kpi px-3 lg:px-4 py-3 lg:py-[15px] flex items-center gap-2.5 lg:gap-[13px]">
+    <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4 flex items-center gap-3 lg:gap-3">
       {/* No celular o ícone encolhe para sobrar largura ao número */}
       <span className="hidden xs:block">
         <IconSquare Icon={Icon} color={color} />
       </span>
       <div className="min-w-0">
-        <div className="text-[10.5px] lg:text-[11px] text-dim font-medium mb-[3px] leading-tight">{label}</div>
+        <div className="text-[10.5px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">{label}</div>
         <div className="mono text-[17px] lg:text-[21px] font-extrabold tracking-tight leading-tight truncate" style={{ color: valueColor ?? color }}>
           {value}
         </div>
-        {sub && <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-[3px] truncate">{sub}</div>}
+        {sub && <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1 truncate">{sub}</div>}
       </div>
     </div>
   );

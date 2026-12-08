@@ -83,7 +83,7 @@ export function AlertasScreen({ registro }: { registro: RegistroAlertas }) {
       </div>
 
       <Panel title="Verificar cliente antes de agendar" hint="pelo CPF ou WhatsApp">
-        <div className="p-3.5 lg:p-5">
+        <div className="p-4 lg:p-5">
           <VerificarCliente />
         </div>
       </Panel>
@@ -91,12 +91,12 @@ export function AlertasScreen({ registro }: { registro: RegistroAlertas }) {
       <Panel
         title="Pedidos em aberto com alerta"
         right={
-          <div className="flex flex-wrap gap-1 rounded-[10px] border border-line2 p-[3px]">
+          <div className="flex flex-wrap gap-1 rounded-lg border border-line2 p-1">
             {(['todos', 'roubo', 'frustracao', 'duplicado', 'whatsapp'] as const).map((f) => (
               <button
                 key={f}
                 onClick={() => setFiltro(f)}
-                className={`px-2.5 py-[5px] rounded-[7px] text-[11.5px] font-semibold ${filtro === f ? 'bg-chip text-tx' : 'text-dim hover:text-tx'}`}
+                className={`px-3 py-1 rounded-lg text-[11.5px] font-semibold ${filtro === f ? 'bg-chip text-tx' : 'text-dim hover:text-tx'}`}
               >
                 {f === 'todos' ? 'Todos' : ROTULO_ALERTA[f]}
                 {f !== 'todos' && <span className="text-dim2"> {contagem[f]}</span>}
@@ -112,7 +112,7 @@ export function AlertasScreen({ registro }: { registro: RegistroAlertas }) {
         ) : (
           <div>
             {lista.map((p) => (
-              <div key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 lg:px-5 py-3 border-t border-line/70 first:border-t-0">
+              <div key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 lg:px-5 py-3 border-t border-line first:border-t-0">
                 <div className="min-w-0 flex-1 basis-[220px]">
                   <div className="text-[13.5px] font-semibold text-tx truncate">{p.cliente || 'Cliente sem nome'}</div>
                   <div className="text-[11px] text-dim2 mono">
@@ -130,7 +130,7 @@ export function AlertasScreen({ registro }: { registro: RegistroAlertas }) {
             ))}
           </div>
         )}
-        <div className="px-3.5 lg:px-5 py-3 border-t border-line text-[11px] text-dim2 leading-relaxed">
+        <div className="px-4 lg:px-5 py-3 border-t border-line text-[11px] text-dim2 leading-relaxed">
           Só pedidos ainda em aberto (nem pagos, nem frustrados): dá tempo de confirmar ou cancelar antes de enviar. A mesma
           cliente é reconhecida pelo código do CPF ou do WhatsApp; "só pelo nome" é para pedido antigo sem código — confira.
           Pedido excluído da plataforma não conta.
@@ -140,7 +140,7 @@ export function AlertasScreen({ registro }: { registro: RegistroAlertas }) {
       <RegistroDeAlertas registro={registro} />
 
       <Panel title="Histórico de clientes" hint={semCodigo ? `${semCodigo} pedidos ainda sem código` : 'todos os pedidos com código'}>
-        <div className="p-3.5 lg:p-5 flex flex-col gap-3">
+        <div className="p-4 lg:p-5 flex flex-col gap-3">
           <p className="m-0 text-[12.5px] text-dim leading-relaxed">
             Para os pedidos que chegaram antes do alerta existir: exporte do BlueSales o CSV de <b className="text-tx">todas as
             etapas</b> (desde o começo) e carregue aqui <b className="text-tx">uma vez</b>. Do arquivo vão ao servidor só o número
@@ -157,7 +157,7 @@ export function AlertasScreen({ registro }: { registro: RegistroAlertas }) {
             <button
               onClick={() => arquivo.current?.click()}
               disabled={carregando}
-              className="inline-flex items-center gap-2 px-4 py-[9px] rounded-[10px] text-[13px] font-semibold border border-line2 text-tx hover:bg-white/[0.04] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold border border-line2 text-tx hover:bg-hover disabled:opacity-60"
             >
               {carregando ? <Loader2 size={15} className="animate-spin" /> : <FileUp size={15} />}
               Carregar histórico (CSV do BlueSales)
@@ -165,11 +165,11 @@ export function AlertasScreen({ registro }: { registro: RegistroAlertas }) {
           </div>
           {aviso && (
             <div
-              className={`flex items-start gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-[12px] text-dim ${
-                aviso.ok ? 'border-grn/35 bg-grn/[0.06]' : 'border-yel/40 bg-yel/[0.07]'
+              className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-[12px] text-dim ${
+                aviso.ok ? 'border-grn/40 bg-grn/10' : 'border-yel/40 bg-yel/10'
               }`}
             >
-              {aviso.ok ? <Check size={14} className="text-grn shrink-0 mt-[2px]" /> : <TriangleAlert size={14} className="text-yel shrink-0 mt-[2px]" />}
+              {aviso.ok ? <Check size={14} className="text-grn shrink-0 mt-0.5" /> : <TriangleAlert size={14} className="text-yel shrink-0 mt-0.5" />}
               {aviso.texto}
             </div>
           )}
@@ -195,8 +195,8 @@ function RegistroDeAlertas({ registro }: { registro: RegistroAlertas }) {
   return (
     <Panel title="Registro de alertas" hint="gravado sozinho a cada pedido do BlueSales">
       {!registro.disponivel ? (
-        <div className="m-3.5 lg:m-5 flex items-start gap-2.5 rounded-[10px] border border-yel/40 bg-yel/[0.07] px-3.5 py-2.5 text-[12.5px] text-dim">
-          <TriangleAlert size={15} className="text-yel shrink-0 mt-[2px]" />
+        <div className="m-4 lg:m-5 flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-[12.5px] text-dim">
+          <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
           Falta rodar a migração 0024 no Supabase para gravar o registro de alertas.
         </div>
       ) : lista.length === 0 ? (
@@ -206,7 +206,7 @@ function RegistroDeAlertas({ registro }: { registro: RegistroAlertas }) {
           {lista.slice(0, limite).map((a) => {
             const p = porId.get(a.pedido_id);
             return (
-              <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 lg:px-5 py-2.5 border-t border-line/70 first:border-t-0">
+              <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 lg:px-5 py-3 border-t border-line first:border-t-0">
                 <span className="mono text-[11.5px] text-dim2 w-[86px] shrink-0">{quando(a.criado_em)}</span>
                 <EtiquetaAlerta nivel={a.nivel} />
                 <div className="min-w-0 flex-1 basis-[220px]">
@@ -274,7 +274,7 @@ function BotaoDescartar({ onDescartar }: { onDescartar: () => Promise<string | n
       <button
         onClick={() => setConfirmando(true)}
         title="Foi erro (ex.: WhatsApp cadastrado errado): tira da lista, fica no registro"
-        className="inline-flex items-center gap-1 px-2.5 py-[5px] rounded-[8px] text-[11.5px] font-semibold text-dim hover:text-tx border border-line2"
+        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[11.5px] font-semibold text-dim hover:text-tx border border-line2"
       >
         <X size={12} /> Descartar
       </button>

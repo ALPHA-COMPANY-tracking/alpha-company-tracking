@@ -19,10 +19,10 @@ export function AreaPrevisao({ serie, hoje, altura = 250 }: { serie: PontoDia[];
   return (
     <div>
       <div className="flex items-center gap-4 px-1 pb-2 text-[11px] text-dim">
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-2">
           <span className="w-4 h-[3px] rounded-full" style={{ background: HEX.ouro }} /> Recebido
         </span>
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-2">
           <svg width="16" height="4" aria-hidden>
             <line x1="0" y1="2" x2="16" y2="2" stroke={HEX.ouroClaro} strokeWidth="2" strokeDasharray="4 3" />
           </svg>
@@ -67,7 +67,7 @@ export function AreaPrevisao({ serie, hoje, altura = 250 }: { serie: PontoDia[];
               const real = p.real != null;
               const v = real ? p.real! : p.previsto!;
               return (
-                <div className="rounded-[9px] border border-line2 bg-card2 px-2.5 py-1.5 shadow-lg">
+                <div className="rounded-lg border border-line2 bg-card2 px-3 py-2 shadow-lg">
                   <div className="text-[10px] text-dim2">
                     {p.rotulo} · {real ? 'recebido até o dia' : 'previsto até o dia'}
                   </div>

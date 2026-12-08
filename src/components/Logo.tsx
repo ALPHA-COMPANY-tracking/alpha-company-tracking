@@ -17,7 +17,7 @@ export function Logo({ width = 260, className = '' }: { width?: number; classNam
 export function LogoMark({ size = 40, className = '' }: { size?: number; className?: string }) {
   return (
     <span
-      className={`inline-grid place-items-center overflow-hidden rounded-[11px] border border-gold/25 shrink-0 ${className}`}
+      className={`inline-grid place-items-center overflow-hidden rounded-xl border border-gold/40 shrink-0 ${className}`}
       style={{ width: size, height: size, background: '#161310' }}
     >
       <img
@@ -34,9 +34,9 @@ export function LogoMark({ size = 40, className = '' }: { size?: number; classNa
 export function Wordmark({ className = '', sub = true }: { className?: string; sub?: boolean }) {
   return (
     <span className={`leading-none ${className}`}>
-      <span className="block text-gold-metal font-extrabold tracking-[0.06em] text-[15px]">AJ ALPHA COMPANY</span>
+      <span className="block text-gold font-extrabold tracking-wide text-[15px]">AJ ALPHA COMPANY</span>
       {sub && (
-        <span className="block text-gold3/80 text-[9px] tracking-[0.32em] font-semibold mt-[3px]">AFTER PAY</span>
+        <span className="block text-gold3/80 text-[9px] tracking-wide font-semibold mt-1">AFTER PAY</span>
       )}
     </span>
   );

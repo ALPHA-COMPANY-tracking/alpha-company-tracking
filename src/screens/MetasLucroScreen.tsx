@@ -144,18 +144,18 @@ export function MetasLucroScreen() {
             value={mes}
             onChange={(e) => e.target.value && setMes(e.target.value)}
             aria-label="Mês da meta"
-            className="bg-card border border-line2 rounded-lg px-2.5 py-[7px] text-[12.5px] text-tx outline-none focus:border-gold"
+            className="bg-card border border-line2 rounded-lg px-3 py-2 text-[12.5px] text-tx outline-none focus:border-gold"
           />
           <button
             onClick={voltarAoPadrao}
-            className="inline-flex items-center gap-1.5 px-3 py-[7px] rounded-lg text-[12px] font-semibold text-dim border border-line2 hover:text-tx"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-semibold text-dim border border-line2 hover:text-tx"
           >
             <RotateCcw size={13} /> Voltar ao padrão
           </button>
           <button
             onClick={salvar}
             disabled={!res}
-            className="inline-flex items-center gap-1.5 px-3 py-[7px] rounded-lg text-[12px] font-bold bg-gold text-black hover:brightness-110 disabled:opacity-40"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-bold bg-gold text-black hover:brightness-110 disabled:opacity-40"
           >
             <Save size={13} /> Salvar como meta de {nomeDoMes(mes)}
           </button>
@@ -176,7 +176,7 @@ export function MetasLucroScreen() {
       <FormFaixas faixas={faixas} setFaixas={setFaixas} />
 
       {/* 3. Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 lg:gap-[14px]">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 lg:gap-4">
         <KpiCard
           Icon={TrendingUp}
           color={res && res.LF < 0 ? COR.vermelho : COR.verde}
@@ -202,7 +202,7 @@ export function MetasLucroScreen() {
           sub={
             res ? (
               <span
-                className={`inline-block text-[9.5px] uppercase tracking-wide font-bold rounded-full px-[7px] py-[1px] border ${
+                className={`inline-block text-[9.5px] uppercase tracking-wide font-bold rounded-full px-2 py-0.5 border ${
                   res.status === 'liberado' ? 'text-grn border-grn/40 bg-grn/10' : 'text-red border-red/40 bg-red/10'
                 }`}
               >
@@ -236,20 +236,20 @@ export function MetasLucroScreen() {
 function Resumo({ res, p }: { res: Resultado | null; p: Premissas }) {
   if (!res) {
     return (
-      <div className="rounded-card border border-line2 bg-card px-5 py-4 text-[13px] text-dim">
+      <div className="rounded-xl border border-line2 bg-card px-5 py-4 text-[13px] text-dim">
         Preencha o ticket e o CPA (e a meta ou a verba) para simular o mês.
       </div>
     );
   }
   const estilo =
     res.status === 'liberado'
-      ? 'border-grn/35 bg-grn/[0.07] text-grn'
+      ? 'border-grn/40 bg-grn/10 text-grn'
       : res.status === 'abaixo'
-        ? 'border-yel/35 bg-yel/[0.07] text-yel'
-        : 'border-red/35 bg-red/[0.07] text-red';
+        ? 'border-yel/40 bg-yel/10 text-yel'
+        : 'border-red/40 bg-red/10 text-red';
   const titulo = res.status === 'liberado' ? 'Bônus liberado' : res.status === 'abaixo' ? 'Mês positivo, mas abaixo do desejado: segure os bônus' : 'Prejuízo';
   return (
-    <div className={`rounded-card border px-5 py-4 ${estilo}`}>
+    <div className={`rounded-xl border px-5 py-4 ${estilo}`}>
       <div className="text-[15px] lg:text-[17px] font-extrabold">{titulo}</div>
       <div className="text-[13px] text-tx2 mt-1 leading-relaxed">
         {res.status === 'liberado' &&
@@ -278,7 +278,7 @@ function Campo({ rotulo, nota, extra, children }: { rotulo: string; nota?: strin
   );
 }
 
-const CAMPO = 'w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-tx mono text-[15px] outline-none focus:border-gold';
+const CAMPO = 'w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx mono text-[15px] outline-none focus:border-gold';
 
 function Reais({ valor, onChange, compacto, rotulo }: { valor: number; onChange: (v: number) => void; compacto?: boolean; rotulo?: string }) {
   return <MoneyInput cents={Math.round((Number(valor) || 0) * 100)} onChange={(c) => onChange(c / 100)} compacto={compacto} ariaLabel={rotulo} />;
@@ -324,14 +324,14 @@ function Inteiro({ valor, onChange }: { valor: number; onChange: (v: number) => 
 
 function Escolha<T extends string>({ valor, opcoes, onChange }: { valor: T; opcoes: { id: T; rotulo: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-1.5">
+    <div className="flex gap-2">
       {opcoes.map((o) => (
         <button
           key={o.id}
           type="button"
           onClick={() => onChange(o.id)}
-          className={`flex-1 px-2.5 py-[9px] rounded-[10px] text-[12px] font-semibold border transition-colors ${
-            valor === o.id ? 'bg-chip text-tx border-gold/50' : 'text-dim border-line2 hover:text-tx'
+          className={`flex-1 px-3 py-2 rounded-lg text-[12px] font-semibold border transition-colors ${
+            valor === o.id ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
           }`}
         >
           {o.rotulo}
@@ -342,7 +342,7 @@ function Escolha<T extends string>({ valor, opcoes, onChange }: { valor: T; opco
 }
 
 const Calculado = () => (
-  <span className="text-[9px] uppercase tracking-wide font-bold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-[6px] py-[0.5px]">
+  <span className="text-[9px] uppercase tracking-wide font-bold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-2 py-0.5">
     calculado
   </span>
 );
@@ -366,7 +366,7 @@ function FormPremissas({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
       <Panel title="Meta, verba e funil">
-        <div className="p-[18px] grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Campo rotulo="Meta de agendado" extra={p.modo === 'verba' ? <Calculado /> : undefined}>
             <Reais valor={p.modo === 'meta' ? p.meta_agendado : (res?.M ?? 0)} onChange={(v) => set({ modo: 'meta', meta_agendado: v })} />
           </Campo>
@@ -386,7 +386,7 @@ function FormPremissas({
       </Panel>
 
       <Panel title="Custos">
-        <div className="p-[18px] grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Campo rotulo="Produto, frete, taxas e comissões" nota={`% do recebido · mês anterior ${pct(refAnterior.outros_pct)}`}>
             <Pct valor={p.outros_pct} onChange={(v) => set({ outros_pct: v })} />
           </Campo>
@@ -408,7 +408,7 @@ function FormPremissas({
               <div
                 key={c.id}
                 title="Vem da tela Custos — para mudar, edite lá"
-                className="flex items-center justify-between gap-3 bg-card border border-line rounded-[10px] px-3 py-[7px]"
+                className="flex items-center justify-between gap-3 bg-card border border-line rounded-lg px-3 py-2"
               >
                 <div className="min-w-0">
                   <div className="truncate text-[13px] text-tx2">{c.nome}</div>
@@ -446,7 +446,7 @@ function FormPremissas({
             <button
               type="button"
               onClick={() => set({ fixos: [...p.fixos, { nome: 'Novo custo', valor: 0 }] })}
-              className="self-start inline-flex items-center gap-1.5 px-2.5 py-[6px] rounded-lg text-[12px] font-semibold text-gold2 border border-gold/40 hover:bg-gold/10"
+              className="self-start inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-semibold text-gold2 border border-gold/40 hover:bg-gold/10"
             >
               <Plus size={13} /> Adicionar custo manual
             </button>
@@ -459,7 +459,7 @@ function FormPremissas({
       </Panel>
 
       <Panel title="Lucro e equipe">
-        <div className="p-[18px] grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Campo rotulo="Lucro desejado">
             <Reais valor={p.lucro_desejado} onChange={(v) => set({ lucro_desejado: v })} />
           </Campo>
@@ -506,7 +506,7 @@ function FormFaixas({ faixas, setFaixas }: { faixas: Faixas; setFaixas: (f: Faix
   const mudar = (id: keyof Faixas, lista: Faixa[]) => setFaixas({ ...faixas, [id]: lista });
   return (
     <Panel title="Faixas de bônus" hint="a maior faixa atingida vale">
-      <div className="p-[18px] grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
         {equipes.map((e) => (
           <div key={e.id} className="min-w-0">
             <div className="text-[13px] text-tx font-semibold">{e.titulo}</div>
@@ -543,7 +543,7 @@ function FormFaixas({ faixas, setFaixas }: { faixas: Faixas; setFaixas: (f: Faix
               <button
                 type="button"
                 onClick={() => mudar(e.id, [...faixas[e.id], { a_partir: 0, bonus: 0 }])}
-                className="self-start inline-flex items-center gap-1.5 px-2.5 py-[5px] rounded-lg text-[11.5px] font-semibold text-gold2 border border-gold/40 hover:bg-gold/10"
+                className="self-start inline-flex items-center gap-2 px-3 py-1 rounded-lg text-[11.5px] font-semibold text-gold2 border border-gold/40 hover:bg-gold/10"
               >
                 <Plus size={12} /> Faixa
               </button>
@@ -558,7 +558,7 @@ function FormFaixas({ faixas, setFaixas }: { faixas: Faixas; setFaixas: (f: Faix
 // ── 4. Do agendado ao lucro ─────────────────────────────────
 
 function Cascata({ res }: { res: Resultado | null }) {
-  if (!res) return <Panel title="Do agendado ao lucro"><div className="px-[18px] py-10 text-center text-dim2">—</div></Panel>;
+  if (!res) return <Panel title="Do agendado ao lucro"><div className="px-5 py-10 text-center text-dim2">—</div></Panel>;
   const linhas: { rotulo: string; valor: number; sinal: '' | '−' | '='; cor: string }[] = [
     { rotulo: 'Agendado', valor: res.M, sinal: '', cor: 'bg-gold' },
     { rotulo: 'Recebido', valor: res.R, sinal: '', cor: 'bg-gold2' },
@@ -576,14 +576,14 @@ function Cascata({ res }: { res: Resultado | null }) {
     <Panel title="Do agendado ao lucro">
       <div className="divide-y divide-line">
         {linhas.map((l) => (
-          <div key={l.rotulo} className={`px-[18px] py-2.5 ${l.sinal === '=' ? 'bg-card2' : ''}`}>
+          <div key={l.rotulo} className={`px-5 py-3 ${l.sinal === '=' ? 'bg-card2' : ''}`}>
             <div className="flex items-baseline justify-between gap-3">
               <span className={`text-[12.5px] ${l.sinal === '=' ? 'text-tx font-semibold' : 'text-tx2'}`}>
                 <span className="mono text-dim2 inline-block w-3">{l.sinal}</span> {l.rotulo}
               </span>
               <span className={`mono text-[13px] font-bold shrink-0 ${l.sinal === '' ? 'text-tx' : corSinal(l.valor)}`}>{r0(Math.abs(l.valor) < 0.5 ? 0 : l.valor)}</span>
             </div>
-            <div className="h-[6px] rounded-full bg-trilha mt-1.5 overflow-hidden">
+            <div className="h-[6px] rounded-full bg-trilha mt-2 overflow-hidden">
               <div className={`h-full rounded-full ${l.cor}`} style={{ width: `${Math.min(100, (Math.abs(l.valor) / base) * 100)}%` }} />
             </div>
           </div>
@@ -599,18 +599,18 @@ function Destrava({ res, p, curva }: { res: Resultado | null; p: Premissas; curv
   return (
     <Panel title="O que destrava o lucro" hint="cada alavanca sozinha, com o bônus fixo">
       {!res ? (
-        <div className="px-[18px] py-10 text-center text-dim2">—</div>
+        <div className="px-5 py-10 text-center text-dim2">—</div>
       ) : (
-        <div className="p-[18px] flex flex-col gap-3">
+        <div className="p-5 flex flex-col gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="rounded-[12px] border border-line bg-card2 px-3 py-2.5">
+            <div className="rounded-xl border border-line bg-card2 px-3 py-3">
               <div className="text-[10.5px] text-dim">Taxa de recebimento necessária</div>
               <div className={`mono text-[19px] font-extrabold ${ok(res.taxa_necessaria) && res.taxa_necessaria <= p.taxa_recebimento ? 'text-grn' : 'text-red'}`}>
                 {taxaTxt(res.taxa_necessaria)}
               </div>
               <div className="text-[10px] text-dim2">atual {pct(p.taxa_recebimento)}</div>
             </div>
-            <div className="rounded-[12px] border border-line bg-card2 px-3 py-2.5">
+            <div className="rounded-xl border border-line bg-card2 px-3 py-3">
               <div className="text-[10.5px] text-dim">CPA máximo</div>
               <div className={`mono text-[19px] font-extrabold ${ok(res.cpa_max) && res.cpa_max > 0 && p.cpa <= res.cpa_max ? 'text-grn' : 'text-red'}`}>
                 {cpaTxt(res.cpa_max)}
@@ -670,31 +670,31 @@ function TabelaBonus({ res, p, faixas }: { res: Resultado | null; p: Premissas; 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-[12.5px]">
           <thead>
-            <tr className="text-dim2 text-[10px] uppercase tracking-[0.1em]">
-              <th className="text-left font-bold px-[18px] py-2.5">Equipe</th>
-              <th className="text-right font-bold px-3 py-2.5">Pessoas</th>
-              <th className="text-right font-bold px-3 py-2.5">Resultado por pessoa</th>
-              <th className="text-left font-bold px-3 py-2.5">Faixa</th>
-              <th className="text-right font-bold px-3 py-2.5">Bônus unitário</th>
-              <th className="text-right font-bold px-[18px] py-2.5">Total</th>
+            <tr className="text-dim2 text-[10px] uppercase tracking-wide">
+              <th className="text-left font-bold px-5 py-3">Equipe</th>
+              <th className="text-right font-bold px-3 py-3">Pessoas</th>
+              <th className="text-right font-bold px-3 py-3">Resultado por pessoa</th>
+              <th className="text-left font-bold px-3 py-3">Faixa</th>
+              <th className="text-right font-bold px-3 py-3">Bônus unitário</th>
+              <th className="text-right font-bold px-5 py-3">Total</th>
             </tr>
           </thead>
           <tbody>
             {linhas.map((l) => (
-              <tr key={l.equipe} className="border-t border-line/70">
-                <td className="px-[18px] py-2.5 text-tx">{l.equipe}</td>
-                <td className="px-3 py-2.5 text-right mono text-tx2">{l.pessoas}</td>
-                <td className="px-3 py-2.5 text-right mono text-tx2">{l.por}</td>
-                <td className="px-3 py-2.5 text-dim">{l.faixa}</td>
-                <td className="px-3 py-2.5 text-right mono text-tx2">{r0(l.unit)}</td>
-                <td className="px-[18px] py-2.5 text-right mono font-bold text-tx">{r0(l.total)}</td>
+              <tr key={l.equipe} className="border-t border-line">
+                <td className="px-5 py-3 text-tx">{l.equipe}</td>
+                <td className="px-3 py-3 text-right mono text-tx2">{l.pessoas}</td>
+                <td className="px-3 py-3 text-right mono text-tx2">{l.por}</td>
+                <td className="px-3 py-3 text-dim">{l.faixa}</td>
+                <td className="px-3 py-3 text-right mono text-tx2">{r0(l.unit)}</td>
+                <td className="px-5 py-3 text-right mono font-bold text-tx">{r0(l.total)}</td>
               </tr>
             ))}
             <tr className="border-t border-line bg-card2">
-              <td className="px-[18px] py-2.5 text-tx font-semibold" colSpan={5}>
+              <td className="px-5 py-3 text-tx font-semibold" colSpan={5}>
                 Total de bônus
               </td>
-              <td className="px-[18px] py-2.5 text-right mono font-extrabold text-tx">{r0(res.B)}</td>
+              <td className="px-5 py-3 text-right mono font-extrabold text-tx">{r0(res.B)}</td>
             </tr>
           </tbody>
         </table>
@@ -742,13 +742,13 @@ function Comparativo({ hoje, meta }: { hoje: string; meta: MetaMensal | null }) 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-[12.5px]">
           <thead>
-            <tr className="text-dim2 text-[10px] uppercase tracking-[0.1em]">
-              <th className="text-left font-bold px-[18px] py-2.5">Métrica</th>
-              <th className="text-right font-bold px-3 py-2.5">Mês anterior</th>
-              <th className="text-right font-bold px-3 py-2.5">Mês atual (até hoje)</th>
-              <th className="text-right font-bold px-3 py-2.5">Projeção pelo ritmo</th>
-              <th className="text-right font-bold px-3 py-2.5">Meta salva</th>
-              <th className="text-right font-bold px-[18px] py-2.5">% da meta</th>
+            <tr className="text-dim2 text-[10px] uppercase tracking-wide">
+              <th className="text-left font-bold px-5 py-3">Métrica</th>
+              <th className="text-right font-bold px-3 py-3">Mês anterior</th>
+              <th className="text-right font-bold px-3 py-3">Mês atual (até hoje)</th>
+              <th className="text-right font-bold px-3 py-3">Projeção pelo ritmo</th>
+              <th className="text-right font-bold px-3 py-3">Meta salva</th>
+              <th className="text-right font-bold px-5 py-3">% da meta</th>
             </tr>
           </thead>
           <tbody>
@@ -760,11 +760,11 @@ function Comparativo({ hoje, meta }: { hoje: string; meta: MetaMensal | null }) 
               // Sobre meta zero ou negativa (ex.: lucro), a porcentagem engana: "—".
               const daMeta = ok(l.proj) && ok(l.meta) && l.meta > 0 ? l.proj / l.meta : null;
               return (
-                <tr key={l.nome} className="border-t border-line/70">
-                  <td className="px-[18px] py-2.5 text-tx">{l.nome}</td>
-                  <td className="px-3 py-2.5 text-right mono text-dim">{fmt(l.tipo, l.ant)}</td>
-                  <td className="px-3 py-2.5 text-right mono text-tx2">{fmt(l.tipo, l.atual)}</td>
-                  <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                <tr key={l.nome} className="border-t border-line">
+                  <td className="px-5 py-3 text-tx">{l.nome}</td>
+                  <td className="px-3 py-3 text-right mono text-dim">{fmt(l.tipo, l.ant)}</td>
+                  <td className="px-3 py-3 text-right mono text-tx2">{fmt(l.tipo, l.atual)}</td>
+                  <td className="px-3 py-3 text-right whitespace-nowrap">
                     <div className="mono font-bold text-tx">{fmt(l.tipo, l.proj)}</div>
                     {variacao != null && (
                       <div className={`text-[10px] mono ${melhorou == null ? 'text-dim2' : melhorou ? 'text-grn' : 'text-red'}`}>
@@ -772,15 +772,15 @@ function Comparativo({ hoje, meta }: { hoje: string; meta: MetaMensal | null }) 
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-right mono text-dim">{fmt(l.tipo, l.meta)}</td>
-                  <td className="px-[18px] py-2.5 text-right mono text-tx2">{pct(daMeta)}</td>
+                  <td className="px-3 py-3 text-right mono text-dim">{fmt(l.tipo, l.meta)}</td>
+                  <td className="px-5 py-3 text-right mono text-tx2">{pct(daMeta)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <div className="px-[18px] py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
+      <div className="px-5 py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
         Projeção pelo ritmo = realizado até hoje ÷ dias decorridos × dias do mês (só para valores em R$; as taxas ficam
         iguais). A variação compara a projeção com o mês anterior: verde quando melhora — em anúncios ÷ recebido, frustração e
         CPA, melhorar é cair. % da meta = projeção ÷ meta salva de {nomeDoMes(mesAtual)}

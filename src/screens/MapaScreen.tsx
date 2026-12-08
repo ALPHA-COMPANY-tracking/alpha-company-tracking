@@ -50,8 +50,8 @@ export function MapaScreen({ periodo }: { periodo: Periodo }) {
       </div>
 
       {dados.semRegiao > 0 && (
-        <div className="flex items-start gap-2.5 rounded-[12px] border border-line2 bg-card2 px-4 py-3 text-[12.5px] text-dim leading-relaxed">
-          <MapPinned size={15} className="text-gold shrink-0 mt-[2px]" />
+        <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3 text-[12.5px] text-dim leading-relaxed">
+          <MapPinned size={15} className="text-gold shrink-0 mt-0.5" />
           <span>
             <b className="text-tx">{dados.semRegiao}</b> de {dados.total} pedidos do período estão sem estado — o BlueSales não
             mandou o endereço deles. Ficam fora do mapa.
@@ -59,7 +59,7 @@ export function MapaScreen({ periodo }: { periodo: Periodo }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-[14px]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4">
         <KpiCard
           Icon={MapPinned}
           color={COR.ouro}
@@ -92,10 +92,10 @@ export function MapaScreen({ periodo }: { periodo: Periodo }) {
         />
       </div>
 
-      <section className="bg-card border border-line rounded-card overflow-hidden">
-        <div className="px-4 lg:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-line">
+      <section className="bg-card border border-line rounded-xl overflow-hidden">
+        <div className="px-4 lg:px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-line">
           <div className="flex items-center gap-3">
-            <span className="grid place-items-center w-9 h-9 rounded-[10px] border border-gold/30 bg-gold/10 text-gold">
+            <span className="grid place-items-center w-9 h-9 rounded-lg border border-gold/40 bg-gold/10 text-gold">
               <MapPin size={17} />
             </span>
             <div>
@@ -103,12 +103,12 @@ export function MapaScreen({ periodo }: { periodo: Periodo }) {
               <div className="text-[11.5px] text-dim2">Clique em um estado para ver as cidades</div>
             </div>
           </div>
-          <div className="flex gap-1 rounded-[10px] border border-line2 p-[3px]">
+          <div className="flex gap-1 rounded-lg border border-line2 p-1">
             {(['roubo', 'frustracao'] as const).map((m) => (
               <button
                 key={m}
                 onClick={() => setMetrica(m)}
-                className={`px-3 py-[5px] rounded-[7px] text-[12px] font-semibold ${
+                className={`px-3 py-1 rounded-lg text-[12px] font-semibold ${
                   metrica === m ? 'bg-chip text-tx' : 'text-dim hover:text-tx'
                 }`}
               >
@@ -118,9 +118,9 @@ export function MapaScreen({ periodo }: { periodo: Periodo }) {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-4 lg:gap-5 p-3.5 lg:p-5">
+        <div className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-4 lg:gap-5 p-4 lg:p-5">
           {/* Mapa */}
-          <div className="rounded-[14px] border border-line bg-bg/40 p-3 lg:p-4">
+          <div className="rounded-xl border border-line bg-bg p-3 lg:p-4">
             <MapaBrasil valores={valores} selecionado={uf} onSelecionar={setUf} nomeMetrica={plural} />
           </div>
 
@@ -212,8 +212,8 @@ function Item(p: {
   return (
     <Tag
       onClick={p.onClick}
-      className={`w-full text-left flex items-center gap-3 rounded-[12px] border px-3.5 py-2.5 transition-colors ${
-        p.ativo ? 'border-gold/60 bg-gold/[0.06]' : 'border-line bg-card2/60'
+      className={`w-full text-left flex items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
+        p.ativo ? 'border-gold/40 bg-gold/10' : 'border-line bg-card2'
       } ${p.onClick ? 'hover:border-line2 cursor-pointer' : ''}`}
     >
       <span className="w-5 text-center mono text-[13px] font-bold text-dim2">{p.pos}</span>
@@ -232,5 +232,5 @@ function Item(p: {
 }
 
 function Vazio({ texto }: { texto: string }) {
-  return <div className="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[12.5px] text-dim2">{texto}</div>;
+  return <div className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[12.5px] text-dim2">{texto}</div>;
 }

@@ -59,16 +59,16 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
               onChange={(e) => setNovoNome(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && criar()}
               placeholder="Nome da categoria"
-              className="flex-1 bg-card2 border border-line2 rounded-[10px] px-3 py-2 text-tx text-[13px] outline-none focus:border-gold placeholder:text-dim2"
+              className="flex-1 bg-card2 border border-line2 rounded-lg px-3 py-2 text-tx text-[13px] outline-none focus:border-gold placeholder:text-dim2"
             />
             <button
               onClick={criar}
-              className="inline-flex items-center gap-1 px-3 rounded-[10px] text-[#15120a] text-[13px] font-semibold bg-gold-metal"
+              className="inline-flex items-center gap-1 px-3 rounded-lg text-[#15120a] text-[13px] font-semibold bg-gold"
             >
               <Plus size={15} />
             </button>
           </div>
-          <div className="flex flex-wrap gap-[6px]">
+          <div className="flex flex-wrap gap-2">
             {CORES.map((c) => (
               <button
                 key={c}
@@ -85,9 +85,9 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
             const n = usos(cat.id);
             if (confirmar === cat.id) {
               return (
-                <div key={cat.id} className="px-3 py-[10px] rounded-[10px] border border-red/40 bg-red/[0.07] mb-1">
+                <div key={cat.id} className="px-3 py-3 rounded-lg border border-red/40 bg-red/10 mb-1">
                   <div className="text-[12.5px] text-tx font-semibold mb-1">Excluir “{cat.nome}”?</div>
-                  <div className="text-[11.5px] text-dim mb-[10px]">
+                  <div className="text-[11.5px] text-dim mb-3">
                     {n > 0
                       ? `${n} lançamento${n > 1 ? 's' : ''} ficará${n > 1 ? 'ão' : ''} sem categoria (o valor continua no P&L).`
                       : 'Nenhum lançamento usa esta categoria.'}
@@ -95,13 +95,13 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
                   <div className="flex gap-2">
                     <button
                       onClick={() => excluir(cat.id)}
-                      className="px-3 py-[6px] rounded-lg text-[12px] font-semibold text-white bg-red/80 hover:bg-red"
+                      className="px-3 py-2 rounded-lg text-[12px] font-semibold text-white bg-red/80 hover:bg-red"
                     >
                       Excluir
                     </button>
                     <button
                       onClick={() => setConfirmar(null)}
-                      className="px-3 py-[6px] rounded-lg text-[12px] font-semibold text-dim border border-line2 hover:text-tx"
+                      className="px-3 py-2 rounded-lg text-[12px] font-semibold text-dim border border-line2 hover:text-tx"
                     >
                       Cancelar
                     </button>
@@ -110,7 +110,7 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
               );
             }
             return (
-              <div key={cat.id} className="group flex items-center gap-2 px-2 py-[7px] rounded-[10px] hover:bg-card2">
+              <div key={cat.id} className="group flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-card2">
                 <span className="w-3 h-3 rounded-full shrink-0" style={{ background: corDaCategoria(cat.cor, categorias.indexOf(cat)) }} />
                 <input
                   value={cat.nome}

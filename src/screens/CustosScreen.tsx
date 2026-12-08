@@ -67,7 +67,7 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
   return (
     <div className="flex flex-col gap-4">
       {/* Resumo */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-[14px]">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <ResumoCard cor={COR.ouro} label="Total do período" valor={formatBRL(total)} sub={`${doPeriodo.length} lançamentos`} />
         <ResumoCard cor={COR.ouroClaro} label="Maior categoria" valor={maiorNome} sub={maior ? formatBRL(maior[1]) : '—'} texto />
         <ResumoCard
@@ -80,7 +80,7 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
 
       {/* Toolbar */}
       <div className="flex items-center gap-2 flex-wrap">
-        <div className="inline-flex items-center gap-2 bg-card border border-line2 rounded-[10px] px-3 py-[8px]">
+        <div className="inline-flex items-center gap-2 bg-card border border-line2 rounded-lg px-3 py-2">
           <Search size={15} className="text-dim2" />
           <input
             value={busca}
@@ -92,7 +92,7 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
         <select
           value={filtroCat}
           onChange={(e) => setFiltroCat(e.target.value)}
-          className="bg-card border border-line2 rounded-[10px] px-3 py-[9px] text-[13px] text-tx outline-none focus:border-gold"
+          className="bg-card border border-line2 rounded-lg px-3 py-2 text-[13px] text-tx outline-none focus:border-gold"
         >
           <option value="">Todas as categorias</option>
           {categorias.map((c) => (
@@ -104,26 +104,26 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
         <div className="flex-1" />
         <button
           onClick={() => setDrawerAberto(true)}
-          className="inline-flex items-center gap-2 bg-card border border-line2 text-tx px-3 py-[9px] rounded-[10px] text-[13px] font-semibold hover:border-gold/60"
+          className="inline-flex items-center gap-2 bg-card border border-line2 text-tx px-3 py-2 rounded-lg text-[13px] font-semibold hover:border-gold/40"
         >
           <FolderCog size={15} /> Categorias
         </button>
         <button
           onClick={() => setImportAberto(true)}
-          className="inline-flex items-center gap-2 bg-card border border-line2 text-tx px-3 py-[9px] rounded-[10px] text-[13px] font-semibold hover:border-gold/60"
+          className="inline-flex items-center gap-2 bg-card border border-line2 text-tx px-3 py-2 rounded-lg text-[13px] font-semibold hover:border-gold/40"
         >
           <Upload size={15} /> Importar CSV
         </button>
         <button
           onClick={abrirAdd}
-          className="inline-flex items-center gap-2 text-[#15120a] px-[14px] py-[9px] rounded-[10px] text-[13px] font-semibold bg-gold-metal"
+          className="inline-flex items-center gap-2 text-[#15120a] px-4 py-2 rounded-lg text-[13px] font-semibold bg-gold"
         >
           <Plus size={15} /> Adicionar custo
         </button>
       </div>
 
       {/* Tabela / cards */}
-      <div className="bg-card border border-line rounded-card overflow-hidden">
+      <div className="bg-card border border-line rounded-xl overflow-hidden">
         {filtrados.length === 0 ? (
           <div className="p-10 text-center text-dim">
             <Wallet size={28} className="mx-auto mb-3 text-dim2" />
@@ -135,7 +135,7 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
             {/* Desktop: tabela */}
             <table className="w-full text-[13px] hidden md:table">
               <thead>
-                <tr className="text-[9.5px] tracking-[0.12em] uppercase text-dim2">
+                <tr className="text-[9.5px] tracking-wide uppercase text-dim2">
                   <th className="text-left font-bold px-4 py-3 border-b border-line">Data</th>
                   <th className="text-left font-bold px-4 py-3 border-b border-line">Categoria</th>
                   <th className="text-left font-bold px-4 py-3 border-b border-line w-full">Descrição</th>
@@ -167,9 +167,9 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
                       </td>
                       <td className="px-4 py-3 border-b border-trilha">
                         {c.recorrencia === 'mensal' ? (
-                          <span className="text-[10px] font-semibold rounded-md px-2 py-[3px] bg-gold/15 text-gold2 whitespace-nowrap">Mensal · dia {parseYmd(c.data).d}</span>
+                          <span className="text-[10px] font-semibold rounded-lg px-2 py-1 bg-gold/10 text-gold2 whitespace-nowrap">Mensal · dia {parseYmd(c.data).d}</span>
                         ) : (
-                          <span className="text-[10px] font-semibold rounded-md px-2 py-[3px] bg-[#26262f] text-dim">Único</span>
+                          <span className="text-[10px] font-semibold rounded-lg px-2 py-1 bg-[#26262f] text-dim">Único</span>
                         )}
                       </td>
                       <td className="px-4 py-3 border-b border-trilha text-right whitespace-nowrap">
@@ -206,10 +206,10 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
                       </div>
                     </div>
                     <div className="flex gap-2 mt-3">
-                      <button onClick={() => abrirEdit(c)} className="flex-1 inline-flex items-center justify-center gap-1 text-[12.5px] text-dim border border-line2 rounded-lg py-[7px]">
+                      <button onClick={() => abrirEdit(c)} className="flex-1 inline-flex items-center justify-center gap-1 text-[12.5px] text-dim border border-line2 rounded-lg py-2">
                         <Pencil size={14} /> Editar
                       </button>
-                      <button onClick={() => setExcluir(c)} className="flex-1 inline-flex items-center justify-center gap-1 text-[12.5px] text-red border border-red/30 rounded-lg py-[7px]">
+                      <button onClick={() => setExcluir(c)} className="flex-1 inline-flex items-center justify-center gap-1 text-[12.5px] text-red border border-red/40 rounded-lg py-2">
                         <Trash2 size={14} /> Excluir
                       </button>
                     </div>
@@ -240,12 +240,12 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
 
 function ResumoCard({ cor, label, valor, sub, texto = false }: { cor: string; label: string; valor: string; sub: string; texto?: boolean }) {
   return (
-    <div className="bg-card border border-line rounded-kpi px-4 py-[15px]">
-      <div className="text-[11px] text-dim font-medium mb-[6px]">{label}</div>
+    <div className="bg-card border border-line rounded-xl px-4 py-4">
+      <div className="text-[11px] text-dim font-medium mb-2">{label}</div>
       <div className={`font-extrabold tracking-tight ${texto ? 'text-[16px]' : 'mono text-[22px]'}`} style={{ color: cor }}>
         {valor}
       </div>
-      <div className="text-[10.5px] text-dim2 mt-[4px]">{sub}</div>
+      <div className="text-[10.5px] text-dim2 mt-1">{sub}</div>
     </div>
   );
 }

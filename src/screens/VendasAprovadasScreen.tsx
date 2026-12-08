@@ -82,7 +82,7 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 lg:gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:gap-4">
         <div className="col-span-2 sm:col-span-1 grid">
           <KpiCard Icon={Wallet} color={COR.ouro} valueColor={COR.texto} label="Total recebido" value={brl(total)} sub={`${qtd} ${qtd === 1 ? 'venda paga' : 'vendas pagas'}`} />
         </div>
@@ -115,11 +115,11 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
               <table className="w-full table-fixed text-[13px] min-w-[335px]">
                 <thead>
                   <tr className="text-dim2 text-[11px] uppercase tracking-wide">
-                    <th className="text-left font-semibold px-3 lg:px-5 py-2.5">Cliente</th>
-                    <th className="w-[96px] sm:w-[19%] text-left font-semibold px-2 lg:px-3 py-2.5">Atendente</th>
-                    <th className="hidden sm:table-cell sm:w-[14%] text-left font-semibold px-3 py-2.5">Forma</th>
-                    <th className="hidden sm:table-cell sm:w-[12%] text-left font-semibold px-3 py-2.5">Pago em</th>
-                    <th className="w-[112px] sm:w-[19%] text-right font-semibold px-3 lg:px-5 py-2.5">Valor pago</th>
+                    <th className="text-left font-semibold px-3 lg:px-5 py-3">Cliente</th>
+                    <th className="w-[96px] sm:w-[19%] text-left font-semibold px-2 lg:px-3 py-3">Atendente</th>
+                    <th className="hidden sm:table-cell sm:w-[14%] text-left font-semibold px-3 py-3">Forma</th>
+                    <th className="hidden sm:table-cell sm:w-[12%] text-left font-semibold px-3 py-3">Pago em</th>
+                    <th className="w-[112px] sm:w-[19%] text-right font-semibold px-3 lg:px-5 py-3">Valor pago</th>
                     <th className="w-[76px] lg:w-[84px]" aria-label="Corrigir ou tirar pagamento" />
                   </tr>
                 </thead>
@@ -131,12 +131,12 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
                     const chave = `${p.id}:${pg.data}:${pg.parcela?.n ?? 1}`;
                     return (
                       <Fragment key={chave}>
-                        <tr className="border-t border-line/70 hover:bg-white/[0.015]">
+                        <tr className="border-t border-line hover:bg-hover">
                           <td className="px-3 lg:px-5 py-3">
                             <div className={`truncate ${p.cliente ? 'text-tx font-medium' : 'text-dim2 italic'}`}>
                               {p.cliente || 'Cliente sem nome'}
                             </div>
-                            <div className="text-[10px] mono mt-[2px]">
+                            <div className="text-[10px] mono mt-0.5">
                               {p.internal_id != null && <span className="text-dim font-bold">#{p.internal_id}</span>}
                               {/* No celular a forma vai aqui embaixo (a coluna some). */}
                               <span className="sm:hidden text-dim2"> · {rotuloMetodo(p.metodo_pagamento)}</span>
@@ -185,7 +185,7 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
                                 <button
                                   onClick={() => setEditando(null)}
                                   title="Cancelar"
-                                  className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-white/5"
+                                  className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover"
                                 >
                                   <X size={15} />
                                 </button>
@@ -219,7 +219,7 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
                           </td>
                         </tr>
                         {confirmando === chave && (
-                          <tr className="bg-red/[0.05]">
+                          <tr className="bg-red/10">
                             <td colSpan={6} className="px-3 lg:px-5 py-3">
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                                 <span className="text-[12.5px] text-tx flex-1 min-w-[220px]">
@@ -231,11 +231,11 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
                                     desfazerPagamento(p.id);
                                     setConfirmando(null);
                                   }}
-                                  className="px-2.5 py-[5px] rounded-lg text-[11.5px] font-semibold text-red border border-red/40 bg-red/10 hover:bg-red/20"
+                                  className="px-3 py-1 rounded-lg text-[11.5px] font-semibold text-red border border-red/40 bg-red/10 hover:bg-red/10"
                                 >
                                   Tirar pagamento
                                 </button>
-                                <button onClick={() => setConfirmando(null)} className="px-2.5 py-[5px] rounded-lg text-[11.5px] text-dim2 hover:text-tx">
+                                <button onClick={() => setConfirmando(null)} className="px-3 py-1 rounded-lg text-[11.5px] text-dim2 hover:text-tx">
                                   Não
                                 </button>
                               </div>
@@ -277,13 +277,13 @@ function Filtro({
   todos: string;
 }) {
   const classe = (sel: boolean) =>
-    `shrink-0 px-3 py-[6px] rounded-[9px] text-[12px] font-semibold border transition-colors ${
-      sel ? 'bg-chip text-tx border-gold/50' : 'text-dim border-line2 hover:text-tx'
+    `shrink-0 px-3 py-2 rounded-lg text-[12px] font-semibold border transition-colors ${
+      sel ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
     }`;
   return (
     <div className="flex items-center gap-2 min-w-0">
       <span className="w-[68px] shrink-0 text-[11px] uppercase tracking-wide font-semibold text-dim2">{titulo}</span>
-      <div className="flex gap-1.5 overflow-x-auto no-scrollbar min-w-0">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar min-w-0">
         <button onClick={() => onEscolher(null)} className={classe(ativo == null)}>
           {todos}
         </button>

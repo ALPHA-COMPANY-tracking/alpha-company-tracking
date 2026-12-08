@@ -29,16 +29,16 @@ export function CurvaLucro({
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pb-2 text-[11px] text-dim">
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-2">
           <span className="w-4 h-[3px] rounded-full" style={{ background: HEX.ouroClaro }} /> Lucro projetado
         </span>
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-2">
           <svg width="16" height="4" aria-hidden>
             <line x1="0" y1="2" x2="16" y2="2" stroke={HEX.verde} strokeWidth="2" strokeDasharray="4 3" />
           </svg>
           Lucro desejado
         </span>
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full" style={{ background: HEX.ouro }} /> Taxa atual
         </span>
       </div>
@@ -64,7 +64,7 @@ export function CurvaLucro({
               if (!active || !payload?.length) return null;
               const p = payload[0].payload as { taxa: number; lucro: number };
               return (
-                <div className="rounded-[9px] border border-line2 bg-card2 px-2.5 py-1.5 shadow-lg">
+                <div className="rounded-lg border border-line2 bg-card2 px-3 py-2 shadow-lg">
                   <div className="text-[10px] text-dim2">taxa de recebimento {pct(p.taxa)}</div>
                   <div className={`mono text-[12px] font-bold ${p.lucro >= 0 ? 'text-grn' : 'text-red'}`}>{reais(p.lucro)}</div>
                 </div>

@@ -33,7 +33,7 @@ const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 /** Selo "Hoje" / "7 dias" no canto dos cards. */
 function Selo({ children }: { children: string }) {
   return (
-    <span className="text-[10.5px] font-bold text-tx2 border border-line2 bg-card2 rounded-full px-[9px] py-[3px] whitespace-nowrap">
+    <span className="text-[10.5px] font-bold text-tx2 border border-line2 bg-card2 rounded-full px-2 py-1 whitespace-nowrap">
       {children}
     </span>
   );
@@ -51,7 +51,7 @@ function Cabecalho({ Icon, cor, rotulo, sub, selo }: { Icon: LucideIcon; cor: st
           <Icon size={17} strokeWidth={2} />
         </span>
         <div className="min-w-0">
-          <div className="text-[10.5px] font-bold tracking-[0.14em] uppercase text-dim truncate">{rotulo}</div>
+          <div className="text-[10.5px] font-bold tracking-wide uppercase text-dim truncate">{rotulo}</div>
           <div className="text-[12px] text-dim2 truncate">{sub}</div>
         </div>
       </div>
@@ -82,11 +82,11 @@ function Variacao({
   const cor = bom ? 'text-grn' : 'text-red';
   const Seta = subiu ? ArrowUpRight : ArrowDownRight;
   return (
-    <div className="flex items-center gap-2.5 mt-1.5">
+    <div className="flex items-center gap-3 mt-2">
       {v === null ? (
         <span className="text-[12px] font-bold text-dim2">—</span>
       ) : (
-        <span className={`inline-flex items-center gap-[2px] text-[13px] font-extrabold ${cor}`}>
+        <span className={`inline-flex items-center gap-0.5 text-[13px] font-extrabold ${cor}`}>
           <Seta size={15} strokeWidth={2.5} />
           {formatPercent(Math.abs(v)).replace(',0%', '%')}
         </span>
@@ -100,7 +100,7 @@ function Variacao({
 }
 
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`bg-card border border-line rounded-card p-4 lg:p-5 flex flex-col ${className}`}>{children}</div>;
+  return <div className={`bg-card border border-line rounded-xl p-4 lg:p-5 flex flex-col ${className}`}>{children}</div>;
 }
 
 /** Barra de meta dentro do card de pagamentos. A meta fica salva neste aparelho. */
@@ -126,7 +126,7 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
 
   if (editando) {
     return (
-      <div className="mt-4 rounded-[12px] border border-line2 bg-card2 px-3 py-2.5 flex items-center gap-2">
+      <div className="mt-4 rounded-xl border border-line2 bg-card2 px-3 py-3 flex items-center gap-2">
         <Target size={15} className="text-grn shrink-0" />
         <span className="text-[12px] font-semibold text-tx shrink-0">Meta diária</span>
         <div className="flex-1 min-w-0">
@@ -149,7 +149,7 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
           setRascunho(0);
           setEditando(true);
         }}
-        className="mt-4 rounded-[12px] border border-dashed border-line2 px-3 py-2.5 flex items-center justify-center gap-2 text-[12px] font-semibold text-dim hover:text-tx hover:border-grn/40 transition-colors"
+        className="mt-4 rounded-xl border border-dashed border-line2 px-3 py-3 flex items-center justify-center gap-2 text-[12px] font-semibold text-dim hover:text-tx hover:border-grn/40 transition-colors"
       >
         <Target size={14} /> Definir meta diária
       </button>
@@ -163,9 +163,9 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
         setEditando(true);
       }}
       title="Alterar a meta"
-      className="group mt-4 rounded-[12px] border border-line2 bg-card2 px-3 py-2.5 flex items-center gap-3 text-left hover:border-grn/40 transition-colors"
+      className="group mt-4 rounded-xl border border-line2 bg-card2 px-3 py-3 flex items-center gap-3 text-left hover:border-grn/40 transition-colors"
     >
-      <span className="w-[26px] h-[26px] rounded-full grid place-items-center shrink-0 text-grn bg-grn/10 border border-grn/25">
+      <span className="w-[26px] h-[26px] rounded-full grid place-items-center shrink-0 text-grn bg-grn/10 border border-grn/40">
         <Target size={13} strokeWidth={2.2} />
       </span>
       {/* Duas linhas: em card estreito os valores não cabem ao lado da barra. */}
@@ -176,7 +176,7 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
           </span>
           <span className="text-[12px] font-extrabold text-grn shrink-0">{Math.round(pct * 100)}%</span>
         </span>
-        <span className="block mt-1.5 h-[6px] rounded-full bg-trilha overflow-hidden">
+        <span className="block mt-2 h-[6px] rounded-full bg-trilha overflow-hidden">
           <span className="block h-full rounded-full bg-grn" style={{ width: `${pct * 100}%` }} />
         </span>
         <span className="block mt-1 mono text-[10.5px] text-dim2 truncate">

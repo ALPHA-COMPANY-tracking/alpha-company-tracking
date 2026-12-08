@@ -18,9 +18,9 @@ export function ConfirmDialog({
   if (!aberto) return null;
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onClick={onCancelar}>
-      <div className="w-full max-w-[380px] bg-card border border-line2 rounded-card p-5" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-[380px] bg-card border border-line2 rounded-xl p-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-3 mb-4">
-          <span className="w-9 h-9 rounded-[10px] bg-red/15 grid place-items-center text-red shrink-0">
+          <span className="w-9 h-9 rounded-lg bg-red/10 grid place-items-center text-red shrink-0">
             <AlertTriangle size={18} />
           </span>
           <div>
@@ -31,13 +31,13 @@ export function ConfirmDialog({
         <div className="flex justify-end gap-2">
           <button
             onClick={onCancelar}
-            className="px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-dim border border-line2 hover:text-tx"
+            className="px-4 py-2 rounded-lg text-[13px] font-semibold text-dim border border-line2 hover:text-tx"
           >
             Cancelar
           </button>
           <button
             onClick={onConfirmar}
-            className="px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-white bg-red hover:brightness-110"
+            className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-red hover:brightness-110"
           >
             {confirmarLabel}
           </button>

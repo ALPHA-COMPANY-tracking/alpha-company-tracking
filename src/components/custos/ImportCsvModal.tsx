@@ -40,7 +40,7 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div className="w-full max-w-[560px] bg-card border border-line2 rounded-card overflow-hidden" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-[560px] bg-card border border-line2 rounded-xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
           <h3 className="m-0 text-[15px] font-bold">Importar custos (CSV)</h3>
           <button onClick={onClose} className="text-dim2 hover:text-tx">
@@ -65,7 +65,7 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
           <div className="flex gap-2">
             <button
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-2 text-[13px] font-semibold text-tx border border-line2 rounded-[10px] px-3 py-2 hover:border-gold/60"
+              className="inline-flex items-center gap-2 text-[13px] font-semibold text-tx border border-line2 rounded-lg px-3 py-2 hover:border-gold/40"
             >
               <Upload size={15} /> Escolher arquivo
             </button>
@@ -82,11 +82,11 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
             onChange={(e) => setTexto(e.target.value)}
             placeholder={EXEMPLO}
             rows={6}
-            className="w-full bg-card2 border border-line2 rounded-[10px] px-3 py-2 text-tx text-[12.5px] mono outline-none focus:border-gold placeholder:text-dim2 resize-y"
+            className="w-full bg-card2 border border-line2 rounded-lg px-3 py-2 text-tx text-[12.5px] mono outline-none focus:border-gold placeholder:text-dim2 resize-y"
           />
 
           {linhas.length > 0 && (
-            <div className="rounded-[10px] border border-line2 overflow-hidden">
+            <div className="rounded-lg border border-line2 overflow-hidden">
               <div className="px-3 py-2 bg-card2 text-[12px] flex gap-4 border-b border-line">
                 <span className="text-grn">{validas.length} válidas</span>
                 {invalidas.length > 0 && <span className="text-red">{invalidas.length} com erro</span>}
@@ -98,8 +98,8 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
                 {linhas.map((l, i) => (
                   <div
                     key={i}
-                    className={`px-3 py-[7px] text-[11.5px] flex items-center justify-between border-b border-trilha last:border-b-0 ${
-                      l.ok ? 'text-dim' : 'text-red bg-red/[0.05]'
+                    className={`px-3 py-2 text-[11.5px] flex items-center justify-between border-b border-trilha last:border-b-0 ${
+                      l.ok ? 'text-dim' : 'text-red bg-red/10'
                     }`}
                   >
                     <span className="truncate mono">{l.ok ? `${l.custo!.data} · ${l.custo!.descricao}` : l.original}</span>
@@ -112,13 +112,13 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
         </div>
 
         <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-line">
-          <button onClick={onClose} className="px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-dim border border-line2 hover:text-tx">
+          <button onClick={onClose} className="px-4 py-2 rounded-lg text-[13px] font-semibold text-dim border border-line2 hover:text-tx">
             Cancelar
           </button>
           <button
             onClick={importar}
             disabled={validas.length === 0}
-            className="px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-[#15120a] bg-gold-metal disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2 rounded-lg text-[13px] font-semibold text-[#15120a] bg-gold disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Importar {validas.length > 0 ? validas.length : ''}
           </button>

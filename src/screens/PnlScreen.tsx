@@ -97,17 +97,17 @@ export function PnlScreen({
         />
       )}
       {semCusto.length > 0 && (
-        <div className="flex items-start gap-3 rounded-[12px] border border-yel/40 bg-yel/[0.07] px-4 py-[13px]">
-          <TriangleAlert size={17} className="text-yel shrink-0 mt-[1px]" />
+        <div className="flex items-start gap-3 rounded-xl border border-yel/40 bg-yel/10 px-4 py-3">
+          <TriangleAlert size={17} className="text-yel shrink-0 mt-0.5" />
           <div className="min-w-0">
             <div className="text-[13px] font-bold text-yel">
               {semCusto.length === 1 ? 'Um plano vendido não tem custo cadastrado' : `${semCusto.length} planos vendidos não têm custo cadastrado`}
             </div>
-            <div className="text-[12.5px] text-dim mt-[3px] leading-relaxed">
+            <div className="text-[12.5px] text-dim mt-1 leading-relaxed">
               Enquanto isso, {semCusto.length === 1 ? 'ele entra' : 'eles entram'} na conta com{' '}
               <b className="text-tx">custo de produto R$ 0,00</b> — o lucro e a margem estão acima do real. Me avise
               para eu cadastrar:
-              <span className="block mono text-[11.5px] text-tx2 mt-1.5">{semCusto.join(' · ')}</span>
+              <span className="block mono text-[11.5px] text-tx2 mt-2">{semCusto.join(' · ')}</span>
             </div>
           </div>
         </div>
@@ -146,14 +146,14 @@ export function PnlScreen({
               {onLancarManual && (
                 <button
                   onClick={onLancarManual}
-                  className="px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-[#15120a] bg-gold-metal"
+                  className="px-4 py-2 rounded-lg text-[13px] font-semibold text-[#15120a] bg-gold"
                 >
                   Lançar Ads (Meta)
                 </button>
               )}
               <button
                 onClick={onAddCusto}
-                className="px-4 py-[9px] rounded-[10px] text-[13px] font-semibold text-dim border border-line2 hover:text-tx"
+                className="px-4 py-2 rounded-lg text-[13px] font-semibold text-dim border border-line2 hover:text-tx"
               >
                 Adicionar custo
               </button>
@@ -166,7 +166,7 @@ export function PnlScreen({
               para o topo; aqui fica o que complementa. Número com cor só
               quando a cor significa algo (custo, perda) — o resto em branco
               com o ícone dourado. */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 lg:gap-[14px]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 lg:gap-4">
             <KpiCard
               Icon={TrendingDown}
               color={COR.vermelho}

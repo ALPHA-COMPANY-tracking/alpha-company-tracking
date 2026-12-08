@@ -106,10 +106,10 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
       </div>
 
       {/* Agendamentos do período + onde está cada pedido hoje */}
-      <section className="relative overflow-hidden rounded-card border border-gold/25 bg-gradient-to-br from-gold/[0.08] via-card to-card px-5 lg:px-7 py-5 lg:py-6">
+      <section className="relative overflow-hidden rounded-xl border border-gold/40 bg-gradient-to-br from-gold/[0.08] via-card to-card px-5 lg:px-7 py-5 lg:py-6">
         <div className="flex flex-col gap-5">
           <div className="shrink-0">
-            <div className="text-[11px] font-bold tracking-[0.13em] uppercase text-tx2">Agendamentos do período</div>
+            <div className="text-[11px] font-bold tracking-wide uppercase text-tx2">Agendamentos do período</div>
             <div className="mono text-[32px] lg:text-[40px] font-extrabold text-gold2 tracking-tight leading-none mt-2">
               {formatBRL(ind.valor_agendado)}
             </div>
@@ -121,9 +121,9 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
             {blocos.map((b) => (
-              <div key={b.id} className="min-w-0 rounded-[12px] border border-line bg-card/70 px-3 py-2.5">
-                <div className="flex items-center gap-1.5 text-[11px] text-dim">
-                  <i className={`w-[8px] h-[8px] rounded-[3px] inline-block shrink-0 ${b.cor}`} />
+              <div key={b.id} className="min-w-0 rounded-xl border border-line bg-card px-3 py-3">
+                <div className="flex items-center gap-2 text-[11px] text-dim">
+                  <i className={`w-[8px] h-[8px] rounded inline-block shrink-0 ${b.cor}`} />
                   <span className="truncate">{b.nome}</span>
                 </div>
                 <div className={`mono text-[20px] lg:text-[22px] font-extrabold leading-tight mt-1 ${b.texto}`}>{b.qtd}</div>
@@ -136,7 +136,7 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
       </section>
 
       {/* Indicadores */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-[14px]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4">
         <KpiCard
           Icon={Receipt}
           color={COR.ouro}
@@ -231,17 +231,17 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
               sinal="−"
             />
           </div>
-          <div className="px-[18px] py-2.5 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
+          <div className="px-5 py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
             Fora da projeção: {sit.preparo.qtd} a enviar, {sit.negociacao.qtd} em negociação/jurídico,{' '}
             {sit.aguardando.qtd} entregues sem pagar e {sit.frustracao.qtd} em frustração.
           </div>
           <div
-            className={`px-[18px] py-5 border-t flex items-end justify-between gap-4 bg-gradient-to-br ${
-              pr.lucro_projetado >= 0 ? 'from-grn/[0.10] to-transparent border-grn/30' : 'from-red/[0.10] to-transparent border-red/30'
+            className={`px-5 py-5 border-t flex items-end justify-between gap-4 bg-gradient-to-br ${
+              pr.lucro_projetado >= 0 ? 'from-grn/[0.10] to-transparent border-grn/40' : 'from-red/[0.10] to-transparent border-red/40'
             }`}
           >
             <div>
-              <div className={`text-[11px] font-bold tracking-[0.14em] uppercase ${pr.lucro_projetado >= 0 ? 'text-grn' : 'text-red'}`}>
+              <div className={`text-[11px] font-bold tracking-wide uppercase ${pr.lucro_projetado >= 0 ? 'text-grn' : 'text-red'}`}>
                 {pr.lucro_projetado >= 0 ? 'Lucro projetado' : 'Prejuízo projetado'}
               </div>
               <div className="text-[11px] text-dim2 mt-1 max-w-[300px] leading-relaxed">
@@ -258,8 +258,8 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
         <Panel title="Frustração geral" hint="com devolução, roubo, extravio">
           {/* Três leituras da mesma frustração: quantos pedidos, quanto
               valiam (preço do produto) e quanto saiu de fato do caixa. */}
-          <div className="grid grid-cols-3 gap-2 p-[14px] border-b border-line">
-            <div className="rounded-[12px] border border-red/25 bg-red/[0.06] px-3 py-3 min-w-0">
+          <div className="grid grid-cols-3 gap-2 p-4 border-b border-line">
+            <div className="rounded-xl border border-red/40 bg-red/10 px-3 py-3 min-w-0">
               <div className="text-[10.5px] text-dim">Por pedidos</div>
               <div className="mono text-[22px] lg:text-[26px] font-extrabold text-red tracking-tight leading-tight mt-0.5">
                 {formatPercent(ind.pct_frustracao)}
@@ -268,7 +268,7 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
                 {sit.frustracao.qtd} de {ind.qtd_agendados} pedidos
               </div>
             </div>
-            <div className="rounded-[12px] border border-red/25 bg-red/[0.06] px-3 py-3 min-w-0">
+            <div className="rounded-xl border border-red/40 bg-red/10 px-3 py-3 min-w-0">
               <div className="text-[10.5px] text-dim">Por valor do produto</div>
               <div className="mono text-[22px] lg:text-[26px] font-extrabold text-red tracking-tight leading-tight mt-0.5">
                 {formatPercent(ind.pct_frustracao_valor)}
@@ -277,7 +277,7 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
                 {formatBRL(sit.frustracao.valor)} de {formatBRL(ind.valor_agendado)}
               </div>
             </div>
-            <div className="rounded-[12px] border border-line bg-card2 px-3 py-3 min-w-0">
+            <div className="rounded-xl border border-line bg-card2 px-3 py-3 min-w-0">
               <div className="text-[10.5px] text-dim">Perda real</div>
               <div className="mono text-[17px] lg:text-[20px] font-extrabold text-red tracking-tight leading-tight mt-1">
                 {formatBRL(pr.perda_frustracao)}
@@ -287,7 +287,7 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
           </div>
           {/* Todos os motivos, sempre — zerado também é informação. */}
           <div className="divide-y divide-line">
-            <div className="px-[18px] py-2 grid grid-cols-[1fr_auto_auto] gap-x-4 text-[9.5px] uppercase tracking-[0.1em] font-bold text-dim2">
+            <div className="px-5 py-2 grid grid-cols-[1fr_auto_auto] gap-x-4 text-[9.5px] uppercase tracking-wide font-bold text-dim2">
               <span>Motivo</span>
               <span className="w-[62px] text-right">Pedidos</span>
               <span className="w-[62px] text-right">Valor</span>
@@ -297,7 +297,7 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
               return (
                 <div
                   key={f.motivo}
-                  className={`px-[18px] py-3 grid grid-cols-[1fr_auto_auto] gap-x-4 items-center ${zerado ? 'opacity-50' : ''}`}
+                  className={`px-5 py-3 grid grid-cols-[1fr_auto_auto] gap-x-4 items-center ${zerado ? 'opacity-50' : ''}`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2 min-w-0">
@@ -324,7 +324,7 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
               );
             })}
             {/* Recorte, não motivo: já está somado nas linhas acima. */}
-            <div className="px-[18px] py-3 flex items-center justify-between gap-3 bg-card2">
+            <div className="px-5 py-3 flex items-center justify-between gap-3 bg-card2">
               <div className="min-w-0">
                 <div className="text-[12.5px] text-tx">Desses, vieram da retirada nos Correios</div>
                 <div className="text-[10.5px] text-dim2">a cliente não buscou o pacote · já contados acima</div>
@@ -335,8 +335,8 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
               </div>
             </div>
           </div>
-          <div className="px-[18px] py-3 border-t border-line flex items-start gap-2 text-[11px] text-dim2 leading-relaxed">
-            <Wallet size={13} className="text-gold shrink-0 mt-[2px]" />
+          <div className="px-5 py-3 border-t border-line flex items-start gap-2 text-[11px] text-dim2 leading-relaxed">
+            <Wallet size={13} className="text-gold shrink-0 mt-0.5" />
             Conta os pedidos agendados no período. Em meses recentes ainda há pedidos a caminho — o percentual final
             aparece quando eles se resolvem.
           </div>
@@ -350,8 +350,8 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
 function Linha({ rotulo, nota, cents, sinal }: { rotulo: string; nota: string; cents: Cents; sinal: '+' | '−' | '=' }) {
   const cor = sinal === '=' ? (cents >= 0 ? 'text-tx' : 'text-red') : cents > 0 ? 'text-grn' : cents < 0 ? 'text-red' : 'text-dim2';
   return (
-    <div className="px-[18px] py-3 flex items-center justify-between gap-3">
-      <div className="min-w-0 flex items-start gap-2.5">
+    <div className="px-5 py-3 flex items-center justify-between gap-3">
+      <div className="min-w-0 flex items-start gap-3">
         <span className="mono text-[13px] text-dim2 w-3 shrink-0 text-center">{sinal}</span>
         <div className="min-w-0">
           <div className="text-[13px] text-tx">{rotulo}</div>

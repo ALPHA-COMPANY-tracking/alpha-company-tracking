@@ -137,27 +137,27 @@ export function AdsScreen(_props: { periodo: Periodo }) {
       </div>
 
       <Panel title="Adicionar / Atualizar Métrica">
-        <div className="p-3.5 lg:p-5">
+        <div className="p-4 lg:p-5">
           {/* No celular os campos viram grade de 2 colunas; no desktop, uma
               linha só, como era. */}
-          <div className="grid grid-cols-2 lg:flex lg:flex-wrap lg:items-end gap-2.5 lg:gap-3">
+          <div className="grid grid-cols-2 lg:flex lg:flex-wrap lg:items-end gap-3 lg:gap-3">
             <label className="block col-span-2 lg:col-span-1">
-              <span className="block text-[11px] text-dim2 font-medium mb-[6px]">Data</span>
+              <span className="block text-[11px] text-dim2 font-medium mb-2">Data</span>
               <input
                 type="date"
                 value={data}
                 onChange={(e) => selecionarData(e.target.value)}
-                className="w-full lg:w-auto bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-[13px] text-tx outline-none focus:border-gold/50"
+                className="w-full lg:w-auto bg-card2 border border-line2 rounded-lg px-3 py-3 text-[13px] text-tx outline-none focus:border-gold/40"
               />
             </label>
 
             <label className="block lg:w-[160px]">
-              <span className="block text-[11px] text-dim2 font-medium mb-[6px]">Investimento (R$)</span>
+              <span className="block text-[11px] text-dim2 font-medium mb-2">Investimento (R$)</span>
               <MoneyInput cents={cents} onChange={(c) => { setCents(c); setSalvo(false); }} />
             </label>
 
             <label className="block lg:w-[110px]">
-              <span className="block text-[11px] text-dim2 font-medium mb-[6px]">Leads</span>
+              <span className="block text-[11px] text-dim2 font-medium mb-2">Leads</span>
               <input
                 type="number"
                 min={0}
@@ -165,14 +165,14 @@ export function AdsScreen(_props: { periodo: Periodo }) {
                 value={leads || ''}
                 placeholder="0"
                 onChange={(e) => { setLeads(Math.max(0, Math.floor(Number(e.target.value) || 0))); setSalvo(false); }}
-                className="w-full bg-card2 border border-line2 rounded-[10px] px-3 py-[10px] text-[13px] text-tx outline-none focus:border-gold/50"
+                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-[13px] text-tx outline-none focus:border-gold/40"
               />
             </label>
 
             <button
               onClick={salvar}
-              className={`col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-[11px] rounded-[10px] text-[13px] font-semibold transition-colors ${
-                salvo ? 'bg-grn/15 text-grn border border-grn/40' : 'bg-white text-bg active:bg-white/90'
+              className={`col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-[13px] font-semibold transition-colors ${
+                salvo ? 'bg-grn/10 text-grn border border-grn/40' : 'bg-white text-bg active:bg-white/90'
               }`}
             >
               {salvo ? <><Check size={16} /> Salvo</> : <><Save size={16} /> Salvar</>}
@@ -196,7 +196,7 @@ export function AdsScreen(_props: { periodo: Periodo }) {
 
       <Panel title="Histórico de Métricas" hint={`este mês: ${formatBRL(reaisToCents(totalMes))} em anúncios`}>
         {avisoDolar && (
-          <div className="mx-3 lg:mx-5 mt-3 rounded-[10px] border border-line2 bg-card2 px-3.5 py-2.5 text-[12px] text-dim">{avisoDolar}</div>
+          <div className="mx-3 lg:mx-5 mt-3 rounded-lg border border-line2 bg-card2 px-4 py-3 text-[12px] text-dim">{avisoDolar}</div>
         )}
         <div className="overflow-x-auto">
           <table className="w-full text-[13px] min-w-[680px]">
@@ -217,11 +217,11 @@ export function AdsScreen(_props: { periodo: Periodo }) {
                 </tr>
               ) : (
                 historico.map((d) => (
-                  <tr key={d.data} className="border-t border-line/70 hover:bg-white/[0.015]">
-                    <td className="px-3 lg:px-5 py-3.5 lg:py-4 text-tx font-medium">{formatData(d.data)}</td>
-                    <td className="px-3 lg:px-5 py-3.5 lg:py-4">
+                  <tr key={d.data} className="border-t border-line hover:bg-hover">
+                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-tx font-medium">{formatData(d.data)}</td>
+                    <td className="px-3 lg:px-5 py-4 lg:py-4">
                       {d.ads_origem === 'meta' ? (
-                        <span className="inline-flex items-center gap-1.5 text-grn text-[12.5px]">
+                        <span className="inline-flex items-center gap-2 text-grn text-[12.5px]">
                           <Zap size={12} /> Meta Ads · automático
                           {d.ads_detalhe?.some((p) => p.moeda !== 'BRL') && (
                             <span className="text-dim2 mono text-[10.5px]">
@@ -236,7 +236,7 @@ export function AdsScreen(_props: { periodo: Periodo }) {
                         <span className="text-dim">{d.ads_origem === 'manual' ? 'Manual' : 'Geral'}</span>
                       )}
                     </td>
-                    <td className="px-3 lg:px-5 py-3.5 lg:py-4 text-right whitespace-nowrap">
+                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-right whitespace-nowrap">
                       <CelulaDolar
                         dia={d.data}
                         dolar={d.ads_origem === 'meta' ? dolarDoDia(d) : null}
@@ -254,9 +254,9 @@ export function AdsScreen(_props: { periodo: Periodo }) {
                         onSalvar={(v) => aplicarDolar(d.data, v)}
                       />
                     </td>
-                    <td className="px-3 lg:px-5 py-3.5 lg:py-4 text-right text-tx mono">{formatBRL(reaisToCents(d.investimento_ads))}</td>
-                    <td className="px-3 lg:px-5 py-3.5 lg:py-4 text-right text-tx mono">{d.leads ?? 0}</td>
-                    <td className="px-3 lg:px-5 py-3.5 lg:py-4 text-right">
+                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-right text-tx mono">{formatBRL(reaisToCents(d.investimento_ads))}</td>
+                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-right text-tx mono">{d.leads ?? 0}</td>
+                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-right">
                       <button
                         onClick={() => excluir(d.data)}
                         className="inline-grid place-items-center w-8 h-8 rounded-lg text-red/80 hover:text-red hover:bg-red/10 transition-colors"
@@ -298,7 +298,7 @@ function CelulaDolar(p: {
   const valido = v > 0 && v <= 50;
   if (p.gravando) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-dim text-[12px]">
+      <span className="inline-flex items-center gap-2 text-dim text-[12px]">
         <Loader2 size={13} className="animate-spin" /> refazendo o dia…
       </span>
     );
@@ -317,17 +317,17 @@ function CelulaDolar(p: {
           }}
           inputMode="decimal"
           aria-label={`Dólar de ${p.dia}`}
-          className="w-[72px] bg-card2 border border-gold/50 rounded-[8px] px-2 py-[5px] text-[12.5px] text-tx mono text-right outline-none"
+          className="w-[72px] bg-card2 border border-gold/40 rounded-lg px-2 py-1 text-[12.5px] text-tx mono text-right outline-none"
         />
         <button
           onClick={() => valido && p.onSalvar(v)}
           disabled={!valido}
           title="Salvar o dólar deste dia"
-          className="grid place-items-center w-7 h-7 rounded-md text-grn hover:bg-grn/10 disabled:opacity-40"
+          className="grid place-items-center w-7 h-7 rounded-lg text-grn hover:bg-grn/10 disabled:opacity-40"
         >
           <Check size={14} />
         </button>
-        <button onClick={p.onCancelar} title="Cancelar" className="grid place-items-center w-7 h-7 rounded-md text-dim2 hover:text-tx">
+        <button onClick={p.onCancelar} title="Cancelar" className="grid place-items-center w-7 h-7 rounded-lg text-dim2 hover:text-tx">
           <X size={14} />
         </button>
       </span>
@@ -336,7 +336,7 @@ function CelulaDolar(p: {
   return (
     <span className="inline-flex items-center gap-1">
       {p.doDia && (
-        <span className="text-[9.5px] uppercase tracking-wide font-bold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-[6px] py-[1px]">
+        <span className="text-[9.5px] uppercase tracking-wide font-bold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-2 py-0.5">
           do dia
         </span>
       )}
@@ -345,7 +345,7 @@ function CelulaDolar(p: {
         onClick={() => p.onEditar(p.dolar!)}
         disabled={!p.livre}
         title="Trocar o dólar deste dia (o valor exato do cartão)"
-        className="grid place-items-center w-7 h-7 rounded-md text-dim2 hover:text-gold hover:bg-gold/10 disabled:opacity-40"
+        className="grid place-items-center w-7 h-7 rounded-lg text-dim2 hover:text-gold hover:bg-gold/10 disabled:opacity-40"
       >
         <Pencil size={13} />
       </button>
@@ -354,7 +354,7 @@ function CelulaDolar(p: {
           onClick={() => p.onSalvar(null)}
           disabled={!p.livre}
           title="Voltar para a taxa geral"
-          className="grid place-items-center w-7 h-7 rounded-md text-dim2 hover:text-red hover:bg-red/10 disabled:opacity-40"
+          className="grid place-items-center w-7 h-7 rounded-lg text-dim2 hover:text-red hover:bg-red/10 disabled:opacity-40"
         >
           <X size={13} />
         </button>

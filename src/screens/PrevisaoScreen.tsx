@@ -72,14 +72,14 @@ export function PrevisaoScreen() {
 
       {/* A resposta primeiro: positivo ou vermelho. */}
       <div
-        className={`rounded-card border px-4 lg:px-6 py-4 lg:py-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-br ${
-          positivo ? 'from-grn/[0.10] to-transparent border-grn/30' : 'from-red/[0.10] to-transparent border-red/30'
+        className={`rounded-xl border px-4 lg:px-6 py-4 lg:py-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-br ${
+          positivo ? 'from-grn/[0.10] to-transparent border-grn/40' : 'from-red/[0.10] to-transparent border-red/40'
         }`}
       >
         <div className="flex items-center gap-3">
           {positivo ? <TrendingUp size={26} className="text-grn shrink-0" /> : <TrendingDown size={26} className="text-red shrink-0" />}
           <div>
-            <div className={`text-[11px] font-bold tracking-[0.14em] uppercase ${positivo ? 'text-grn' : 'text-red'}`}>
+            <div className={`text-[11px] font-bold tracking-wide uppercase ${positivo ? 'text-grn' : 'text-red'}`}>
               {positivo ? 'Mês no positivo' : 'Mês no vermelho'}
             </div>
             <div className="text-[12.5px] text-dim leading-snug">
@@ -103,7 +103,7 @@ export function PrevisaoScreen() {
         }}
       />
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 lg:gap-3.5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 lg:gap-4">
         <KpiCard Icon={Wallet} color={COR.ouro} valueColor={COR.texto} label="Já entrou no mês" value={formatBRL(pr.ja_entrou)} sub={`${pr.qtd_pagamentos} pagamentos`} />
         <KpiCard
           Icon={Boxes}
@@ -134,7 +134,7 @@ export function PrevisaoScreen() {
         <Panel title="O que a base deve render" hint={`com ${formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração`}>
           <div className="divide-y divide-line">
             {pr.linhas.map((ln) => (
-              <div key={ln.etapa} className="px-[18px] py-3 flex items-center justify-between gap-3">
+              <div key={ln.etapa} className="px-5 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-[13px] text-tx">{ETAPA[ln.etapa]}</div>
                   <div className="text-[10.5px] text-dim2 leading-snug">
@@ -144,7 +144,7 @@ export function PrevisaoScreen() {
                 <div className="mono text-[13.5px] font-bold text-grn shrink-0">{formatBRL(ln.previsto)}</div>
               </div>
             ))}
-            <div className="px-[18px] py-3 flex items-center justify-between gap-3 bg-white/[0.015]">
+            <div className="px-5 py-3 flex items-center justify-between gap-3 bg-hover">
               <div>
                 <div className="text-[13px] font-bold text-tx">Deve entrar</div>
                 {depois > 0 && (
@@ -157,7 +157,7 @@ export function PrevisaoScreen() {
             </div>
           </div>
           {(pr.fora.negociacao.qtd > 0 || pr.fora.parados.qtd > 0) && (
-            <div className="px-[18px] py-2.5 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
+            <div className="px-5 py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
               Fora da conta:
               {pr.fora.negociacao.qtd > 0 && ` ${pr.fora.negociacao.qtd} em negociação/jurídico (${formatBRL(pr.fora.negociacao.valor)})`}
               {pr.fora.negociacao.qtd > 0 && pr.fora.parados.qtd > 0 && ' e'}
@@ -181,12 +181,12 @@ export function PrevisaoScreen() {
             />
           </div>
           <div
-            className={`px-[18px] py-5 border-t flex items-end justify-between gap-4 bg-gradient-to-br ${
-              positivo ? 'from-grn/[0.10] to-transparent border-grn/30' : 'from-red/[0.10] to-transparent border-red/30'
+            className={`px-5 py-5 border-t flex items-end justify-between gap-4 bg-gradient-to-br ${
+              positivo ? 'from-grn/[0.10] to-transparent border-grn/40' : 'from-red/[0.10] to-transparent border-red/40'
             }`}
           >
             <div>
-              <div className={`text-[11px] font-bold tracking-[0.14em] uppercase ${positivo ? 'text-grn' : 'text-red'}`}>
+              <div className={`text-[11px] font-bold tracking-wide uppercase ${positivo ? 'text-grn' : 'text-red'}`}>
                 {positivo ? 'Lucro previsto' : 'Prejuízo previsto'}
               </div>
               <div className="text-[11px] text-dim2 mt-1">com {formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração · sem anúncios e vendas dos próximos dias</div>
@@ -202,12 +202,12 @@ export function PrevisaoScreen() {
         <div className="px-3 lg:px-4 pt-3 pb-2">
           <AreaPrevisao serie={pr.serie} hoje={pr.hoje} />
         </div>
-        <div className="px-[18px] py-2.5 border-t border-line text-[10.5px] text-dim2">
+        <div className="px-5 py-3 border-t border-line text-[10.5px] text-dim2">
           A linha tracejada é só o que os pedidos da base devem pagar até {dm(pr.fim)}: chega a {formatBRL(pr.faturamento_mes)} no mês.
         </div>
       </Panel>
 
-      <div className="rounded-[12px] border border-line2 bg-card2 px-4 py-[13px] text-[12px] text-dim leading-relaxed">
+      <div className="rounded-xl border border-line2 bg-card2 px-4 py-3 text-[12px] text-dim leading-relaxed">
         <b className="text-tx">Como a previsão é feita.</b> Só entram os pedidos que já existem, e sempre com{' '}
         {formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração — o máximo que a operação chega, já com cancelamento, roubo, devolução e
         todo o resto: {formatPercent(1 - FRUSTRACAO_PREVISTA, 0)} de cada etapa pagam. Quanto se perde em cada frustração vem dos{' '}
@@ -225,8 +225,8 @@ export function PrevisaoScreen() {
 function Linha({ rotulo, nota, cents, sinal }: { rotulo: string; nota: string; cents: Cents; sinal: '+' | '−' | '=' }) {
   const cor = sinal === '=' ? (cents >= 0 ? 'text-tx' : 'text-red') : cents > 0 ? 'text-grn' : cents < 0 ? 'text-red' : 'text-dim2';
   return (
-    <div className="px-[18px] py-3 flex items-center justify-between gap-3">
-      <div className="min-w-0 flex items-start gap-2.5">
+    <div className="px-5 py-3 flex items-center justify-between gap-3">
+      <div className="min-w-0 flex items-start gap-3">
         <span className="mono text-[13px] text-dim2 w-3 shrink-0 text-center">{sinal}</span>
         <div className="min-w-0">
           <div className="text-[13px] text-tx">{rotulo}</div>
@@ -257,7 +257,7 @@ function MetaDoMes({
 
   if (editando) {
     return (
-      <div className="rounded-card border border-line2 bg-card px-4 py-3 flex flex-wrap items-center gap-2.5">
+      <div className="rounded-xl border border-line2 bg-card px-4 py-3 flex flex-wrap items-center gap-3">
         <Target size={16} className="text-gold shrink-0" />
         <span className="text-[13px] font-semibold text-tx shrink-0">Meta de lucro de {nomeMes}</span>
         <div className="flex-1 min-w-[160px] max-w-[260px]">
@@ -287,7 +287,7 @@ function MetaDoMes({
           setRascunho(0);
           setEditando(true);
         }}
-        className="rounded-card border border-dashed border-line2 px-4 py-3 flex items-center justify-center gap-2 text-[13px] font-semibold text-dim hover:text-tx hover:border-gold/50 transition-colors"
+        className="rounded-xl border border-dashed border-line2 px-4 py-3 flex items-center justify-center gap-2 text-[13px] font-semibold text-dim hover:text-tx hover:border-gold/40 transition-colors"
       >
         <Target size={15} /> Definir meta de lucro de {nomeMes}
       </button>
@@ -297,9 +297,9 @@ function MetaDoMes({
   const pct = plano.meta > 0 ? Math.max(0, Math.min(1, plano.previsto / plano.meta)) : 0;
   const v = plano.venda;
   return (
-    <div className={`rounded-card border px-4 lg:px-5 py-4 ${plano.atingida ? 'border-grn/30 bg-grn/[0.04]' : 'border-gold/30 bg-gold/[0.04]'}`}>
+    <div className={`rounded-xl border px-4 lg:px-5 py-4 ${plano.atingida ? 'border-grn/40 bg-grn/10' : 'border-gold/40 bg-gold/10'}`}>
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <Target size={18} className={plano.atingida ? 'text-grn shrink-0' : 'text-gold shrink-0'} />
           <div className="min-w-0">
             <div className="text-[13.5px] font-bold text-tx leading-snug">
@@ -314,7 +314,7 @@ function MetaDoMes({
             setEditando(true);
           }}
           title="Mudar a meta"
-          className="inline-flex items-center gap-1.5 px-2.5 py-[6px] rounded-[9px] text-[12px] font-semibold text-dim hover:text-tx border border-line2 shrink-0"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-semibold text-dim hover:text-tx border border-line2 shrink-0"
         >
           <Pencil size={12} /> Mudar
         </button>
