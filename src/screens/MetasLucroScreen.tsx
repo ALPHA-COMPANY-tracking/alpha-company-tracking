@@ -79,6 +79,10 @@ export function MetasLucroScreen() {
     const t = setTimeout(() => setSalvoAgora(false), 2500);
     return () => clearTimeout(t);
   }, [salvoAgora]);
+  // Mudou um campo ou o mês: o "Meta salva" sai na hora.
+  useEffect(() => {
+    setSalvoAgora(false);
+  }, [premissas, faixas, mes]);
 
   // Ao abrir (e ao trocar o mês): a meta salva do mês, ou os valores iniciais.
   useEffect(() => {
@@ -132,6 +136,7 @@ export function MetasLucroScreen() {
       setAviso(null);
       setSalvoAgora(true);
     } catch (e) {
+      setSalvoAgora(false);
       setAviso({ tipo: 'erro', texto: `Não salvou (${String((e as Error)?.message ?? e)}). Rode a migração 0031 no Supabase.` });
     }
   }

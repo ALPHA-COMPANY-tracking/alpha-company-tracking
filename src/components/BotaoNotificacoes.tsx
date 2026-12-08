@@ -95,7 +95,7 @@ export function BotaoNotificacoes({
       <>
         <ItemMenu
           Icon={Icone}
-          rotulo={bloqueado ? 'Notificações bloqueadas' : ligado ? 'Notificações Ativas' : 'Ativar notificações'}
+          rotulo={bloqueado ? 'Notificações bloqueadas' : ligado ? 'Notificações ativas' : 'Ativar notificações'}
           onClick={alternar}
           ativo={ligado}
           desabilitado={ocupado || bloqueado}

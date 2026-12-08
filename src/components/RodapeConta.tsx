@@ -122,7 +122,7 @@ export function ItemMenu({
         perigo
           ? 'text-dim hover:text-tx'
           : ativo
-            ? 'text-gold'
+            ? 'text-gold2'
             : 'text-dim hover:text-tx'
       }`}
     >

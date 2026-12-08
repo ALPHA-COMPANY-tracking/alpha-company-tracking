@@ -31,7 +31,7 @@ export function PeriodSelector({
       <Filtros opcoes={opcoes} valor={preset} onChange={onPreset} className="min-w-0" />
 
       {preset === 'personalizado' && (
-        <div className="inline-flex items-center gap-2 h-9 bg-card border border-line2 rounded-lg px-3">
+        <div className="inline-flex items-center gap-2 h-9 bg-card border border-line2 rounded-lg px-3 focus-within:border-gold transition-colors">
           <input
             type="date"
             aria-label="Início"

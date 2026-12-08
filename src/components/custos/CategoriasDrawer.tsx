@@ -96,7 +96,7 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
                 value={cat.nome}
                 onChange={(e) => updateCategoria(cat.id, { nome: e.target.value })}
                 aria-label="Nome da categoria"
-                className={`flex-1 min-w-0 bg-transparent text-corpo outline-none border-b border-transparent focus:border-line2 ${
+                className={`flex-1 min-w-0 bg-transparent text-corpo outline-none border-b border-transparent focus:border-gold ${
                   cat.ativo ? 'text-tx' : 'text-dim2 line-through'
                 }`}
               />

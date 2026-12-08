@@ -513,13 +513,13 @@ export function Demonstrativo({
               />
             ))}
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 mt-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-3 mt-4">
             {destinos.map((d) => (
               <div key={d.id} className="flex items-start gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full mt-1 shrink-0" style={{ background: d.cor }} />
                 <div className="min-w-0">
                   <div className="text-legenda text-dim">{d.nome}</div>
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex flex-wrap items-baseline gap-x-2">
                     <span className={`mono text-corpo font-semibold ${d.id === 'lucro' ? 'text-grn' : 'text-tx'}`}>
                       {formatBRL(d.total)}
                     </span>

@@ -64,7 +64,8 @@ export function GapBlock({
         />
         <Num label="Frustrado" value={formatBRL(frustracao.valor)} sub={`${frustracao.qtd} pedidos, não entra`} color={frustracao.valor > 0 ? 'text-red' : undefined} />
         <Num label="Sem pagar, fora da rota" value={formatBRL(foraDaRota.valor)} sub={`${foraDaRota.qtd} pedidos`} color={foraDaRota.valor > 0 ? 'text-yel' : undefined} />
-        <Num label="Em rota" value={formatBRL(rota.valor)} sub={`${rota.qtd} pedidos na rua`} />
+        {/* Ocupa a sobra da última fileira (2 e 3 colunas) para a grade fechar. */}
+        <Num label="Em rota" value={formatBRL(rota.valor)} sub={`${rota.qtd} pedidos na rua`} className="col-span-2 xl:col-span-1" />
       </div>
 
       <div className={`${MARGEM} py-4 border-t border-line flex items-center gap-3`}>
@@ -77,9 +78,21 @@ export function GapBlock({
   );
 }
 
-function Num({ label, value, sub, color = 'text-tx' }: { label: string; value: string; sub: string; color?: string }) {
+function Num({
+  label,
+  value,
+  sub,
+  color = 'text-tx',
+  className = '',
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  color?: string;
+  className?: string;
+}) {
   return (
-    <div className={`border-l border-t border-line ${MARGEM} py-3 lg:py-4 min-w-0`}>
+    <div className={`border-l border-t border-line ${MARGEM} py-3 lg:py-4 min-w-0 ${className}`}>
       <div className="text-legenda text-dim">{label}</div>
       <div className={`mono text-numero font-semibold mt-1 whitespace-nowrap ${color}`}>{value}</div>
       <div className="text-legenda text-dim2 mt-1">{sub}</div>
