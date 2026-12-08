@@ -25,13 +25,18 @@ export interface ValorEstado {
 // Estados pequenos demais para a sigla caber dentro: ela vai do lado.
 const SIGLA_FORA = new Set(['RN', 'PB', 'PE', 'AL', 'SE', 'ES', 'RJ']);
 
-/** Vermelho da marca (perda), mais forte quanto mais perto do máximo. */
+/** Vermelho da marca (perda), mais forte quanto mais perto do máximo.
+ *  Pela variável do tema, para escurecer junto no modo claro. */
+const vermelho = (f: number) => `rgb(var(--red) / ${f.toFixed(2)})`;
 function corDe(v: ValorEstado | undefined, max: number): string {
   if (!v || v.pedidos === 0) return 'rgb(var(--line))';
   if (v.qtd === 0) return 'rgb(var(--dim2) / 0.45)';
   const f = 0.3 + 0.65 * Math.min(1, v.qtd / Math.max(1, max));
-  return `rgba(251, 113, 133, ${f.toFixed(2)})`;
+  return vermelho(f);
 }
+
+/** Legenda em degraus (de cima, alto, para baixo), no lugar de um degradê. */
+const DEGRAUS = [0.95, 0.79, 0.63, 0.46, 0.3];
 
 export function MapaBrasil({
   valores,
@@ -73,15 +78,15 @@ export function MapaBrasil({
   return (
     <div className="relative">
       {/* Estado sob o dedo/mouse (ou o escolhido) */}
-      <div className="min-h-[38px] text-legenda text-dim leading-snug">
+      <div className="min-h-10 text-legenda text-dim">
         {destaque ? (
           <>
-            <b className="text-tx">{ESTADOS[destaque]?.nome ?? destaque}</b>
+            <span className="font-semibold text-tx">{ESTADOS[destaque]?.nome ?? destaque}</span>
             {info && info.pedidos > 0 ? (
               <>
                 {' '}
-                · <b className={info.qtd ? 'text-red' : 'text-tx2'}>{info.qtd}</b> {nomeMetrica} de {info.pedidos} pedidos (
-                {formatPercent(info.pct)})
+                · <span className={`mono font-semibold ${info.qtd ? 'text-red' : 'text-tx2'}`}>{info.qtd}</span> {nomeMetrica} de{' '}
+                {info.pedidos} pedidos ({formatPercent(info.pct)})
               </>
             ) : (
               ' · sem pedidos no período'
@@ -109,7 +114,8 @@ export function MapaBrasil({
                 onMouseLeave={() => setSobre(null)}
                 style={{
                   fill: corDe(valores[uf], max),
-                  stroke: ativo ? 'rgb(var(--gold))' : sobre === uf ? 'rgb(var(--gold2))' : 'rgb(var(--bg))',
+                  // Dourado só no estado escolhido; o de baixo do mouse ganha contorno claro.
+                  stroke: ativo ? 'rgb(var(--gold))' : sobre === uf ? 'rgb(var(--tx2))' : 'rgb(var(--bg))',
                   strokeWidth: ativo ? 2.2 : sobre === uf ? 1.6 : 1.1,
                   cursor: 'pointer',
                   transition: 'fill .2s',
@@ -124,6 +130,7 @@ export function MapaBrasil({
               style={{ fill: 'none', stroke: 'rgb(var(--gold))', strokeWidth: 2.2, pointerEvents: 'none' }}
             />
           )}
+          {/* Siglas: menores que 12 px porque precisam caber dentro do estado. */}
           {Object.entries(siglas).map(([uf, p]) => (
             <text
               key={uf}
@@ -150,7 +157,11 @@ export function MapaBrasil({
         <div className="shrink-0 flex flex-col items-center gap-1 text-legenda text-dim2 pb-2">
           <span>Alto</span>
           <span className="mono text-tx2">{max}</span>
-          <i className="block w-[8px] h-[120px] rounded-full bg-gradient-to-b from-red/95 to-red/30" />
+          <span className="flex flex-col w-2 rounded-full overflow-hidden">
+            {DEGRAUS.map((f) => (
+              <i key={f} className="block h-6" style={{ background: vermelho(f) }} />
+            ))}
+          </span>
           <span className="mono text-tx2">0</span>
           <span>Baixo</span>
         </div>

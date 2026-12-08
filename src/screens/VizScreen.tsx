@@ -1,24 +1,27 @@
 import { useMemo } from 'react';
-import {
-  BadgeCheck,
-  CircleCheck,
-  Crosshair,
-  Megaphone,
-  Receipt,
-  TrendingUp,
-  TriangleAlert,
-  Wallet,
-} from 'lucide-react';
 import type { Periodo } from '@/types';
 import { type Cents, formatBRL, formatMultiplier, formatPercent } from '@/lib/money';
-import { formatDiaMes, hojeIso } from '@/lib/dates';
+import { formatPeriodo, hojeIso } from '@/lib/dates';
 import { calcularIndicadores } from '@/lib/indicadores';
 import { useData } from '@/store/DataProvider';
-import { KpiCard, Panel } from '@/components/ui';
+import { ComoCalculamos, Faixa, MARGEM, PageTitle, Panel, Stat, TD, TH } from '@/components/ui';
 import { PainelGargalo, PainelMetas, PainelTratamentos } from '@/components/viz/MetasOperacao';
 import { diagnosticar, fotografar, mesAnterior } from '@/lib/metasOperacao';
 import { useMetas } from '@/store/useMetas';
-import { COR } from '@/lib/cores';
+
+/** Tom de um número: cor só quando quer dizer algo (entrou, risco, perda). */
+type TomNumero = 'neutro' | 'bom' | 'ruim' | 'aviso';
+
+/** Uma etapa de onde estão os pedidos agendados no período. */
+interface Etapa {
+  id: string;
+  nome: string;
+  qtd: number;
+  valor: Cents;
+  /** Só quando muda a leitura (ex.: pagos de pedidos de antes). */
+  extra?: string;
+  tom: TomNumero;
+}
 
 /**
  * Indicadores da operação: só o que decide o dia a dia — custo por venda,
@@ -29,7 +32,6 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
   const ind = useMemo(() => calcularIndicadores(dailies, custos, pedidos, periodo), [dailies, custos, pedidos, periodo]);
   const pr = ind.projecao;
   const sit = ind.situacao;
-  const faixa = `${formatDiaMes(periodo.inicio)} a ${formatDiaMes(periodo.fim)}`;
   const deAntes = ind.qtd_pagamentos - ind.pagos_da_safra;
 
   // Mês contra mês: metas, empate, gargalo e tratamentos.
@@ -41,164 +43,109 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
 
   // Pagos = pagamentos do período (mesmo número do card de Pagamentos
   // aprovados). O resto é onde estão hoje os pedidos agendados no período.
-  const blocos = [
+  // Cor só onde quer dizer algo: pago entrou, negociação é risco,
+  // frustração é perda.
+  const etapas: Etapa[] = [
     {
       id: 'pago',
       nome: 'Pagos',
       qtd: ind.qtd_pagamentos,
       valor: ind.receita_aprovada,
-      nota: deAntes > 0 ? `recebidos · ${deAntes} de pedidos de antes` : 'recebidos no período',
-      cor: 'bg-grn',
-      texto: 'text-grn',
+      extra: deAntes > 0 ? `${deAntes} de pedidos de antes` : undefined,
+      tom: ind.qtd_pagamentos > 0 ? 'bom' : 'neutro',
     },
-    {
-      id: 'rota',
-      nome: 'Em rota',
-      qtd: sit.rota.qtd,
-      valor: sit.rota.valor,
-      nota: 'na rua · a receber',
-      cor: 'bg-gold',
-      texto: 'text-gold2',
-    },
-    {
-      id: 'preparo',
-      nome: 'A enviar',
-      qtd: sit.preparo.qtd,
-      valor: sit.preparo.valor,
-      nota: 'ainda não saiu',
-      cor: 'bg-dim',
-      texto: 'text-tx',
-    },
-    {
-      id: 'aguardando',
-      nome: 'Entregues',
-      qtd: sit.aguardando.qtd,
-      valor: sit.aguardando.valor,
-      nota: 'entregues, sem pagar',
-      cor: 'bg-gold3',
-      texto: 'text-tx',
-    },
+    { id: 'rota', nome: 'Em rota', qtd: sit.rota.qtd, valor: sit.rota.valor, tom: 'neutro' },
+    { id: 'preparo', nome: 'A enviar', qtd: sit.preparo.qtd, valor: sit.preparo.valor, tom: 'neutro' },
+    { id: 'aguardando', nome: 'Entregues sem pagar', qtd: sit.aguardando.qtd, valor: sit.aguardando.valor, tom: 'neutro' },
     {
       id: 'negociacao',
-      nome: 'Negociação',
+      nome: 'Negociação ou jurídico',
       qtd: sit.negociacao.qtd,
       valor: sit.negociacao.valor,
-      nota: 'requer atenção e jurídico',
-      cor: 'bg-yel',
-      texto: 'text-yel',
+      tom: sit.negociacao.qtd > 0 ? 'aviso' : 'neutro',
     },
     {
       id: 'frustracao',
       nome: 'Frustração',
       qtd: sit.frustracao.qtd,
       valor: sit.frustracao.valor,
-      nota: 'frustrado, devolvido…',
-      cor: 'bg-red',
-      texto: 'text-red',
+      tom: sit.frustracao.qtd > 0 ? 'ruim' : 'neutro',
     },
   ];
 
+  const plural = (n: number, palavra: string) => `${n} ${palavra}${n === 1 ? '' : 's'}`;
+
   return (
-    <div className="flex flex-col gap-4 lg:gap-5 w-full">
-      <div>
-        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Indicadores da operação</h1>
-        <p className="text-corpo text-dim mt-0.5">Custo por venda, retorno do anúncio, pagamento, frustração e lucro projetado · {faixa}</p>
-      </div>
+    <div className="flex flex-col gap-4 lg:gap-5">
+      <PageTitle title="Visualização" sub={formatPeriodo(periodo.inicio, periodo.fim)} />
 
-      {/* Agendamentos do período + onde está cada pedido hoje */}
-      <section className="relative overflow-hidden rounded-xl border border-gold/40 bg-gradient-to-br from-gold/[0.08] via-card to-card px-5 lg:px-7 py-5 lg:py-6">
-        <div className="flex flex-col gap-5">
-          <div className="shrink-0">
-            <div className="text-legenda font-semibold tracking-wide uppercase text-tx2">Agendamentos do período</div>
-            <div className="mono text-destaque lg:text-destaque font-semibold text-gold2 tracking-tight leading-none mt-2">
-              {formatBRL(ind.valor_agendado)}
-            </div>
-            <div className="text-legenda text-dim mt-2">
-              <b className="text-tx">{ind.qtd_agendados}</b> agendamento{ind.qtd_agendados === 1 ? '' : 's'} · ticket médio agendado{' '}
-              <b className="text-tx mono">{formatBRL(ind.ticket_agendado)}</b>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
-            {blocos.map((b) => (
-              <div key={b.id} className="min-w-0 rounded-xl border border-line bg-card px-3 py-3">
-                <div className="flex items-center gap-2 text-legenda text-dim">
-                  <i className={`w-[8px] h-[8px] rounded inline-block shrink-0 ${b.cor}`} />
-                  <span className="truncate">{b.nome}</span>
-                </div>
-                <div className={`mono text-numero lg:text-numero font-semibold leading-tight mt-1 ${b.texto}`}>{b.qtd}</div>
-                <div className="mono text-legenda font-semibold text-tx2">{formatBRL(b.valor)}</div>
-                <div className="text-legenda text-dim2 truncate">{b.nota}</div>
-              </div>
-            ))}
-          </div>
+      {/* Agendamentos do período + onde está cada pedido hoje.
+          Faturamento agendado é o destaque dourado da tela. */}
+      <Panel
+        title="Agendamentos do período"
+        info={
+          <>
+            <p className="m-0">
+              Pagos são os pagamentos recebidos no período (o mesmo número de Pagamentos aprovados), inclusive de pedidos
+              agendados antes dele.
+            </p>
+            <p className="m-0">
+              As outras etapas mostram onde está hoje cada pedido agendado no período: em rota está na rua, a receber; a enviar
+              ainda não saiu; entregues sem pagar já chegaram e não pagaram; frustração inclui frustrado, devolvido e roubo.
+            </p>
+          </>
+        }
+      >
+        <div className="grid grid-cols-1 -ml-px -mt-px">
+          <Stat
+            grande
+            tom="marca"
+            label="Faturamento agendado"
+            value={formatBRL(ind.valor_agendado)}
+            sub={`${plural(ind.qtd_agendados, 'agendamento')} · ticket médio ${formatBRL(ind.ticket_agendado)}`}
+          />
         </div>
-      </section>
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 -ml-px">
+          {etapas.map((e) => (
+            <Stat
+              key={e.id}
+              label={e.nome}
+              value={e.qtd}
+              tom={e.tom}
+              sub={e.extra ? `${formatBRL(e.valor)} · ${e.extra}` : formatBRL(e.valor)}
+            />
+          ))}
+        </div>
+      </Panel>
 
-      {/* Indicadores */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4">
-        <KpiCard
-          Icon={Receipt}
-          color={COR.ouro}
-          valueColor={COR.texto}
+      {/* Indicadores numa faixa só. Cor só na frustração (perda). */}
+      <Faixa>
+        <Stat
           label="Ticket médio recebido"
           value={formatBRL(ind.ticket_medio_real)}
-          sub={`${formatBRL(ind.receita_aprovada)} ÷ ${ind.qtd_pagamentos} pagos`}
+          sub={plural(ind.qtd_pagamentos, 'pagamento')}
         />
-        <KpiCard
-          Icon={Crosshair}
-          color={COR.ouro}
-          valueColor={COR.texto}
+        <Stat
           label="CPA por agendamento"
           value={formatBRL(ind.cpa_agendamento)}
-          sub={`anúncio ÷ ${ind.qtd_agendados} agendados`}
+          sub={plural(ind.qtd_agendados, 'agendamento')}
         />
-        <KpiCard
-          Icon={BadgeCheck}
-          color={COR.ouro}
-          valueColor={COR.texto}
-          label="CPA por pago"
-          value={formatBRL(ind.cpa_pago)}
-          sub={`anúncio ÷ ${ind.qtd_pagamentos} pagos`}
-        />
-        <KpiCard
-          Icon={Megaphone}
-          color={COR.vermelho}
-          label="Investimento em anúncios"
-          value={formatBRL(ind.investimento_ads)}
-          sub="no período"
-        />
-        <KpiCard
-          Icon={TrendingUp}
-          color={COR.ouro}
-          valueColor={COR.texto}
-          label="ROAS agendado"
-          value={formatMultiplier(ind.roas_agendado)}
-          sub="agendado ÷ anúncio"
-        />
-        <KpiCard
-          Icon={TrendingUp}
-          color={COR.verde}
-          valueColor={COR.texto}
-          label="ROAS aprovado"
-          value={formatMultiplier(ind.roas_aprovado)}
-          sub="aprovado ÷ anúncio"
-        />
-        <KpiCard
-          Icon={CircleCheck}
-          color={COR.verde}
+        <Stat label="CPA por pago" value={formatBRL(ind.cpa_pago)} sub={plural(ind.qtd_pagamentos, 'pagamento')} />
+        <Stat label="Investimento em anúncios" value={formatBRL(ind.investimento_ads)} />
+        <Stat label="ROAS agendado" value={formatMultiplier(ind.roas_agendado)} />
+        <Stat label="ROAS aprovado" value={formatMultiplier(ind.roas_aprovado)} />
+        <Stat
           label="Pedidos pagos"
           value={formatPercent(ind.pct_pagos)}
-          sub={`${ind.qtd_pagamentos} pagos ÷ ${ind.qtd_agendados} agendados`}
+          sub={`${ind.qtd_pagamentos} de ${plural(ind.qtd_agendados, 'agendado')}`}
         />
-        <KpiCard
-          Icon={TriangleAlert}
-          color={COR.vermelho}
+        <Stat
           label="Frustração geral"
           value={formatPercent(ind.pct_frustracao)}
+          tom={sit.frustracao.qtd > 0 ? 'ruim' : 'neutro'}
           sub={`${sit.frustracao.qtd} de ${ind.qtd_agendados} · ${formatPercent(ind.pct_frustracao_valor)} do valor`}
         />
-      </div>
+      </Faixa>
 
       <PainelMetas atual={fotoAtual} anterior={fotoAnterior} metas={metas} onSalvar={salvarMetas} onRestaurar={restaurarMetas} />
 
@@ -209,156 +156,182 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5">
         {/* Lucro projetado */}
-        <Panel title="Lucro projetado" hint="só pedidos em rota">
+        <Panel
+          title="Lucro projetado"
+          hint="Só pedidos em rota"
+          info={
+            <>
+              <p className="m-0">
+                Lucro real até agora é o mesmo da Demonstração de resultados, já com o custo de frustração descontado.
+              </p>
+              <p className="m-0">
+                Taxa de recebimento: dos {pr.base_taxa} pedidos que já se resolveram, {formatPercent(pr.taxa_recebimento)}{' '}
+                pagaram.
+              </p>
+              <p className="m-0">
+                Fora da projeção: {sit.preparo.qtd} a enviar, {sit.negociacao.qtd} em negociação ou jurídico,{' '}
+                {sit.aguardando.qtd} entregues sem pagar e {sit.frustracao.qtd} em frustração.
+              </p>
+            </>
+          }
+        >
           <div className="divide-y divide-line">
             <Linha
               rotulo="Lucro real até agora"
-              nota={`o mesmo da Demonstração de Resultados · já com ${formatBRL(pr.frustracao_no_lucro)} de frustração descontados`}
+              nota={`Já com ${formatBRL(pr.frustracao_no_lucro)} de frustração descontados`}
               cents={pr.lucro_real}
               sinal="="
             />
             <Linha
               rotulo="A receber dos pedidos em rota"
-              nota={`${pr.rota.qtd} pedidos · ${formatBRL(pr.rota.valor)} × ${formatPercent(pr.taxa_recebimento)} de recebimento`}
+              nota={`${plural(pr.rota.qtd, 'pedido')} · ${formatBRL(pr.rota.valor)} × ${formatPercent(pr.taxa_recebimento)} de recebimento`}
               cents={pr.a_receber}
               sinal="+"
             />
-            <Linha rotulo="Comissões sobre o que entrar" nota="vendedor + cobrança" cents={-pr.comissoes} sinal="−" />
+            <Linha rotulo="Comissões sobre o que entrar" nota="Vendedor e cobrança" cents={-pr.comissoes} sinal="−" />
             <Linha
               rotulo="Produto e frete dos pedidos em rota"
-              nota={`${pr.rota.qtd} pedidos`}
+              nota={plural(pr.rota.qtd, 'pedido')}
               cents={-pr.envio_rota}
               sinal="−"
             />
           </div>
-          <div className="px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
-            Fora da projeção: {sit.preparo.qtd} a enviar, {sit.negociacao.qtd} em negociação/jurídico,{' '}
-            {sit.aguardando.qtd} entregues sem pagar e {sit.frustracao.qtd} em frustração.
-          </div>
-          <div
-            className={`px-5 py-5 border-t flex items-end justify-between gap-4 bg-gradient-to-br ${
-              pr.lucro_projetado >= 0 ? 'from-grn/[0.10] to-transparent border-grn/40' : 'from-red/[0.10] to-transparent border-red/40'
-            }`}
-          >
-            <div>
-              <div className={`text-legenda font-semibold tracking-wide uppercase ${pr.lucro_projetado >= 0 ? 'text-grn' : 'text-red'}`}>
-                {pr.lucro_projetado >= 0 ? 'Lucro projetado' : 'Prejuízo projetado'}
-              </div>
-              <div className="text-legenda text-dim2 mt-1 max-w-[300px] leading-relaxed">
-                Taxa de recebimento: dos {pr.base_taxa} pedidos que já se resolveram, {formatPercent(pr.taxa_recebimento)} pagaram.
-              </div>
-            </div>
-            <div className={`mono text-destaque lg:text-destaque font-semibold tracking-tight shrink-0 ${pr.lucro_projetado >= 0 ? 'text-grn' : 'text-red'}`}>
+          {/* O resultado: fundo leve, sem borda; verde é lucro, vermelho é prejuízo. */}
+          <div className={`${MARGEM} py-4 lg:py-5 border-t border-line bg-card2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1`}>
+            <div className="text-corpo font-medium text-dim">{pr.lucro_projetado >= 0 ? 'Lucro projetado' : 'Prejuízo projetado'}</div>
+            <div
+              className={`mono text-numero font-semibold tracking-tight whitespace-nowrap ${
+                pr.lucro_projetado >= 0 ? 'text-grn' : 'text-red'
+              }`}
+            >
               {formatBRL(pr.lucro_projetado)}
             </div>
           </div>
         </Panel>
 
         {/* Frustração geral */}
-        <Panel title="Frustração geral" hint="com devolução, roubo, extravio">
+        <Panel
+          title="Frustração geral"
+          info={
+            <>
+              <p className="m-0">Inclui devolução, roubo e extravio. Conta os pedidos agendados no período.</p>
+              <p className="m-0">
+                Em meses recentes ainda há pedidos a caminho: o percentual final aparece quando eles se resolvem.
+              </p>
+            </>
+          }
+        >
           {/* Três leituras da mesma frustração: quantos pedidos, quanto
-              valiam (preço do produto) e quanto saiu de fato do caixa. */}
-          <div className="grid grid-cols-3 gap-2 p-4 border-b border-line">
-            <div className="rounded-xl border border-red/40 bg-red/10 px-3 py-3 min-w-0">
-              <div className="text-legenda text-dim">Por pedidos</div>
-              <div className="mono text-numero lg:text-destaque font-semibold text-red tracking-tight leading-tight mt-0.5">
-                {formatPercent(ind.pct_frustracao)}
-              </div>
-              <div className="text-legenda text-dim2 leading-snug">
-                {sit.frustracao.qtd} de {ind.qtd_agendados} pedidos
-              </div>
-            </div>
-            <div className="rounded-xl border border-red/40 bg-red/10 px-3 py-3 min-w-0">
-              <div className="text-legenda text-dim">Por valor do produto</div>
-              <div className="mono text-numero lg:text-destaque font-semibold text-red tracking-tight leading-tight mt-0.5">
-                {formatPercent(ind.pct_frustracao_valor)}
-              </div>
-              <div className="text-legenda text-dim2 leading-snug">
-                {formatBRL(sit.frustracao.valor)} de {formatBRL(ind.valor_agendado)}
-              </div>
-            </div>
-            <div className="rounded-xl border border-line bg-card2 px-3 py-3 min-w-0">
-              <div className="text-legenda text-dim">Perda real</div>
-              <div className="mono text-titulo lg:text-numero font-semibold text-red tracking-tight leading-tight mt-1">
-                {formatBRL(pr.perda_frustracao)}
-              </div>
-              <div className="text-legenda text-dim2 leading-snug">frete + produto que não voltou</div>
+              valiam (preço do produto) e quanto saiu de fato do caixa. Com o
+              bloco em meia largura, a perda real ocupa a linha de baixo. */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 2xl:grid-cols-3 -ml-px -mt-px">
+            <Stat
+              label="Por pedidos"
+              value={formatPercent(ind.pct_frustracao)}
+              tom={sit.frustracao.qtd > 0 ? 'ruim' : 'neutro'}
+              sub={`${sit.frustracao.qtd} de ${plural(ind.qtd_agendados, 'pedido')}`}
+            />
+            <Stat
+              label="Por valor do produto"
+              value={formatPercent(ind.pct_frustracao_valor)}
+              tom={sit.frustracao.valor > 0 ? 'ruim' : 'neutro'}
+              sub={`${formatBRL(sit.frustracao.valor)} de ${formatBRL(ind.valor_agendado)}`}
+            />
+            <div className="col-span-2 sm:col-span-1 lg:col-span-2 2xl:col-span-1 grid">
+              <Stat
+                label="Perda real"
+                value={formatBRL(pr.perda_frustracao)}
+                tom={pr.perda_frustracao > 0 ? 'ruim' : 'neutro'}
+                sub="Frete e produto que não voltou"
+              />
             </div>
           </div>
-          {/* Todos os motivos, sempre — zerado também é informação. */}
-          <div className="divide-y divide-line">
-            <div className="px-5 py-2 grid grid-cols-[1fr_auto_auto] gap-x-4 text-legenda uppercase tracking-wide font-semibold text-dim2">
-              <span>Motivo</span>
-              <span className="w-[62px] text-right">Pedidos</span>
-              <span className="w-[62px] text-right">Valor</span>
-            </div>
-            {ind.frustracao_por_motivo.map((f) => {
-              const zerado = f.qtd === 0;
-              return (
-                <div
-                  key={f.motivo}
-                  className={`px-5 py-3 grid grid-cols-[1fr_auto_auto] gap-x-4 items-center ${zerado ? 'opacity-50' : ''}`}
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-baseline gap-2 min-w-0">
-                      <span className="text-corpo text-tx">{f.rotulo}</span>
-                      <span className={`mono text-legenda font-semibold ${zerado ? 'text-dim2' : 'text-red'}`}>{f.qtd}</span>
-                    </div>
-                    <div className="text-legenda text-dim2 leading-snug">
-                      {zerado ? (
-                        f.nota
-                      ) : (
-                        <>
-                          {f.nota} · {formatBRL(f.valor)} · <span className="text-red">perda {formatBRL(f.perda)}</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                  <div className="w-[62px] text-right mono text-corpo font-semibold text-tx">
-                    {formatPercent(ind.qtd_agendados ? f.qtd / ind.qtd_agendados : 0)}
-                  </div>
-                  <div className="w-[62px] text-right mono text-corpo font-semibold text-tx">
-                    {formatPercent(ind.valor_agendado ? f.valor / ind.valor_agendado : 0)}
-                  </div>
-                </div>
-              );
-            })}
-            {/* Recorte, não motivo: já está somado nas linhas acima. */}
-            <div className="px-5 py-3 flex items-center justify-between gap-3 bg-card2">
-              <div className="min-w-0">
-                <div className="text-legenda text-tx">Desses, vieram da retirada nos Correios</div>
-                <div className="text-legenda text-dim2">a cliente não buscou o pacote · já contados acima</div>
-              </div>
-              <div className="text-right shrink-0">
-                <div className="mono text-corpo font-semibold text-tx">{ind.vieram_dos_correios.qtd}</div>
-                <div className="mono text-legenda text-dim2">{formatBRL(ind.vieram_dos_correios.valor)}</div>
-              </div>
-            </div>
+
+          {/* Todos os motivos, sempre: zerado também é informação. */}
+          <div className="overflow-x-auto border-t border-line">
+            <table className="w-full whitespace-nowrap">
+              <thead>
+                <tr>
+                  <th className={`${TH} ${MARGEM}`}>Motivo</th>
+                  <th className={`${TH} text-right px-3`}>Pedidos</th>
+                  <th className={`${TH} text-right ${MARGEM}`}>Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ind.frustracao_por_motivo.map((f) => {
+                  const zerado = f.qtd === 0;
+                  return (
+                    <tr key={f.motivo} className={`border-t border-line ${zerado ? 'opacity-50' : ''}`}>
+                      {/* Só esta coluna quebra linha: os percentuais ficam à vista no celular. */}
+                      <td className={`${TD} ${MARGEM} whitespace-normal min-w-48`}>
+                        <div className="flex items-baseline gap-2">
+                          <span>{f.rotulo}</span>
+                          <span className="mono text-legenda text-dim">{f.qtd}</span>
+                        </div>
+                        <div className="text-legenda text-dim2">
+                          {zerado ? (
+                            f.nota
+                          ) : (
+                            <>
+                              {f.nota} · {formatBRL(f.valor)} ·{' '}
+                              <span className={f.perda > 0 ? 'text-red' : ''}>perda {formatBRL(f.perda)}</span>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                      <td className={`${TD} px-3 text-right mono font-semibold`}>
+                        {formatPercent(ind.qtd_agendados ? f.qtd / ind.qtd_agendados : 0)}
+                      </td>
+                      <td className={`${TD} ${MARGEM} text-right mono font-semibold`}>
+                        {formatPercent(ind.valor_agendado ? f.valor / ind.valor_agendado : 0)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-          <div className="px-5 py-3 border-t border-line flex items-start gap-2 text-legenda text-dim2 leading-relaxed">
-            <Wallet size={13} className="text-gold shrink-0 mt-0.5" />
-            Conta os pedidos agendados no período. Em meses recentes ainda há pedidos a caminho — o percentual final
-            aparece quando eles se resolvem.
+          {/* Recorte, não motivo: já está somado nas linhas acima. */}
+          <div className={`${MARGEM} py-3 border-t border-line bg-card2 flex items-center justify-between gap-3`}>
+            <div className="min-w-0">
+              <div className="text-corpo text-tx">Desses, vieram da retirada nos Correios</div>
+              <div className="text-legenda text-dim2">A cliente não buscou o pacote; já contados acima</div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className="mono text-corpo font-semibold text-tx">{ind.vieram_dos_correios.qtd}</div>
+              <div className="mono text-legenda text-dim2 whitespace-nowrap">{formatBRL(ind.vieram_dos_correios.valor)}</div>
+            </div>
           </div>
         </Panel>
       </div>
+
+      <ComoCalculamos titulo="Como calculamos os indicadores">
+        <p className="m-0">Ticket médio recebido: recebido ÷ pagamentos. CPA por agendamento: anúncio ÷ agendamentos. CPA por pago: anúncio ÷ pagamentos.</p>
+        <p className="m-0">ROAS agendado: agendado ÷ anúncio. ROAS aprovado: aprovado ÷ anúncio. Pedidos pagos: pagamentos ÷ agendamentos.</p>
+      </ComoCalculamos>
     </div>
   );
 }
 
-/** Linha da projeção: rótulo, explicação e valor com sinal. */
+/**
+ * Linha da projeção: rótulo, explicação e valor com sinal. Comissões e
+ * envio são custo esperado e ficam neutros; vermelho só no prejuízo.
+ */
 function Linha({ rotulo, nota, cents, sinal }: { rotulo: string; nota: string; cents: Cents; sinal: '+' | '−' | '=' }) {
-  const cor = sinal === '=' ? (cents >= 0 ? 'text-tx' : 'text-red') : cents > 0 ? 'text-grn' : cents < 0 ? 'text-red' : 'text-dim2';
+  const cor = cents === 0 ? 'text-dim2' : sinal === '=' && cents < 0 ? 'text-red' : 'text-tx';
   return (
-    <div className="px-5 py-3 flex items-center justify-between gap-3">
+    <div className={`${MARGEM} py-3 flex items-center justify-between gap-3`}>
       <div className="min-w-0 flex items-start gap-3">
         <span className="mono text-corpo text-dim2 w-3 shrink-0 text-center">{sinal}</span>
         <div className="min-w-0">
           <div className="text-corpo text-tx">{rotulo}</div>
-          <div className="text-legenda text-dim2 leading-snug">{nota}</div>
+          <div className="text-legenda text-dim2">{nota}</div>
         </div>
       </div>
-      <div className={`mono text-corpo font-semibold shrink-0 ${cor}`}>{formatBRL(cents)}</div>
+      {/* O sinal já está na coluna da esquerda: nas parcelas, só o valor. */}
+      <div className={`mono text-corpo font-semibold whitespace-nowrap shrink-0 ${cor}`}>
+        {formatBRL(sinal === '=' ? cents : Math.abs(cents))}
+      </div>
     </div>
   );
 }

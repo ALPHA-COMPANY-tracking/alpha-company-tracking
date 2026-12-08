@@ -3,7 +3,8 @@
 // dashboard continua recuperável com um clique.
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui';
 
 interface Props {
   children: ReactNode;
@@ -29,23 +30,16 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="min-h-screen grid place-items-center p-6">
-        <div className="max-w-[520px] w-full bg-card border border-line rounded-xl p-6 text-center">
-          <span className="inline-grid place-items-center w-12 h-12 rounded-xl bg-red/10 text-red mb-4">
-            <AlertTriangle size={24} />
-          </span>
-          <h1 className="text-titulo font-semibold text-tx mb-2">A tela travou, mas seus dados estão salvos</h1>
-          <p className="text-corpo text-dim mb-1">
-            Nada foi perdido — tudo fica na nuvem. Recarregue para voltar ao normal.
-          </p>
-          <p className="mono text-legenda text-dim2 bg-card2 border border-line2 rounded-lg px-3 py-2 my-4 break-words text-left">
+        <div className="max-w-lg w-full bg-card border border-line rounded-xl p-6">
+          <h1 className="m-0 text-titulo font-semibold text-tx">A tela travou, mas os dados estão salvos</h1>
+          <p className="m-0 mt-2 text-corpo text-dim">Nada foi perdido: tudo fica na nuvem. Recarregue para voltar ao normal.</p>
+          {/* Fundo leve sem borda: nada de caixa dentro de caixa. */}
+          <p className="m-0 mt-4 mono text-legenda text-dim2 bg-card2 rounded-lg px-3 py-2 break-words">
             {erro.message || String(erro)}
           </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="inline-flex items-center gap-2 text-ongold px-5 py-3 rounded-lg text-corpo font-semibold bg-gold"
-          >
-            <RefreshCw size={16} /> Recarregar a dashboard
-          </button>
+          <Button variante="principal" Icon={RefreshCw} onClick={() => window.location.reload()} className="mt-5">
+            Recarregar a dashboard
+          </Button>
         </div>
       </div>
     );

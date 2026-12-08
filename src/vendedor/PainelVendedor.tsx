@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, CalendarCheck, Check, HandCoins, Loader2, LogOut, Pencil, Percent, RefreshCw, Search, ShieldAlert, Target, TriangleAlert } from 'lucide-react';
+import { Check, LogOut, Pencil, Plus, RefreshCw, ShieldAlert, TriangleAlert } from 'lucide-react';
 import type { Pedido } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { pedidoDaLinha, todasAsLinhas } from '@/data/supabaseBackend';
@@ -13,11 +13,10 @@ import { usePeriodo } from '@/store/usePeriodo';
 import { PeriodSelector } from '@/components/pnl/PeriodSelector';
 import { LogoMark, Wordmark } from '@/components/Logo';
 import { BotaoTemaCompacto } from '@/components/RodapeConta';
-import { KpiCard, Panel } from '@/components/ui';
+import { Aviso, Button, CAMPO, ComoCalculamos, Faixa, MARGEM, PageTitle, Panel, Stat, Status, Vazio } from '@/components/ui';
 import { MoneyInput } from '@/components/MoneyInput';
-import { COR } from '@/lib/cores';
 import { formatBRL, formatPercent, reaisToCents } from '@/lib/money';
-import { formatDiaMes, hojeIso } from '@/lib/dates';
+import { formatDiaMes, formatPeriodo, hojeIso } from '@/lib/dates';
 import { chaveVendedor } from '@/lib/pnl';
 import { type Situacao, situacaoDoPedido } from '@/lib/indicadores';
 import { resumoDoVendedor } from '@/lib/vendedor';
@@ -50,14 +49,26 @@ function rotuloEtapa(status: string | null): string {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—';
 }
 
-const COR_SITUACAO: Record<Situacao, string> = {
-  pago: 'text-grn border-grn/40 bg-grn/10',
-  rota: 'text-gold2 border-gold/40 bg-gold/10',
-  preparo: 'text-tx2 border-line2 bg-chip',
-  aguardando: 'text-tx border-line2 bg-card2',
-  negociacao: 'text-yel border-yel/40 bg-yel/10',
-  frustracao: 'text-red border-red/40 bg-red/10',
+/** Cor da situação: só onde quer dizer algo (pago entrou, negociação é
+ *  risco, frustração é perda). Em rota, a enviar e entregue ficam neutros. */
+const TOM_SITUACAO: Record<Situacao, 'neutro' | 'bom' | 'ruim' | 'aviso'> = {
+  pago: 'bom',
+  rota: 'neutro',
+  preparo: 'neutro',
+  aguardando: 'neutro',
+  negociacao: 'aviso',
+  frustracao: 'ruim',
 };
+
+/** Onde estão os pedidos: rótulo de cada situação, na ordem da faixa. */
+const SITUACOES: [Situacao, string][] = [
+  ['pago', 'Pagos'],
+  ['rota', 'Em rota'],
+  ['preparo', 'A enviar'],
+  ['aguardando', 'Entregues'],
+  ['negociacao', 'Negociação'],
+  ['frustracao', 'Frustração'],
+];
 
 export function PainelVendedor({
   donoId,
@@ -218,43 +229,36 @@ export function PainelVendedor({
             <Wordmark />
           </div>
           <div className="flex-1" />
+          {/* O ícone só gira enquanto a busca está rodando. */}
           <button
             onClick={carregar}
             title="Atualizar"
-            className="inline-grid place-items-center w-9 h-9 rounded-lg border border-line2 text-dim hover:text-tx"
+            aria-label="Atualizar"
+            className="inline-grid place-items-center w-9 h-9 rounded-lg border border-line2 text-dim hover:text-tx transition-colors"
           >
             <RefreshCw size={15} className={carregando ? 'animate-spin' : ''} />
           </button>
           <BotaoTemaCompacto />
-          <button
-            onClick={onLogout}
-            className="inline-flex items-center gap-2 px-3 h-9 rounded-lg border border-line2 text-legenda text-dim hover:text-tx"
-          >
-            <LogOut size={14} /> Sair
-          </button>
+          <Button Icon={LogOut} onClick={onLogout}>
+            Sair
+          </Button>
         </div>
       </header>
 
       <main className="max-w-[1100px] mx-auto px-3 lg:px-6 py-4 lg:py-6 flex flex-col gap-4 lg:gap-5">
-        <div>
-          <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Olá, {nome}!</h1>
-          <p className="text-corpo text-dim mt-0.5">Seus agendamentos, pagamentos e comissão</p>
-        </div>
+        <PageTitle title={`Painel de ${nome}`} sub={formatPeriodo(periodo.inicio, periodo.fim)} />
         <div className="overflow-x-auto -mx-3 px-3">
           <PeriodSelector preset={preset} periodo={periodo} onPreset={selecionarPreset} onCustom={definirPersonalizado} />
         </div>
 
         {erro && (
-          <div className="flex items-start gap-3 rounded-xl border border-yel/40 bg-yel/10 px-4 py-3 text-legenda text-dim">
-            <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
-            Não consegui carregar seus pedidos: {erro}
-          </div>
+          <Aviso tom="aviso" Icon={TriangleAlert}>
+            Não foi possível carregar os pedidos: {erro}
+          </Aviso>
         )}
 
         {!r ? (
-          <div className="py-16 grid place-items-center text-dim">
-            <Loader2 className="animate-spin" size={20} />
-          </div>
+          <div className="py-16 text-center text-corpo text-dim">Carregando os pedidos…</div>
         ) : (
           <>
             {/* O mesmo aviso do dono: pedido dele que chegou do BlueSales com
@@ -263,186 +267,157 @@ export function PainelVendedor({
 
             {/* Sem a migração 0026: o resumo pelos pedidos em aberto. */}
             {registrados === null && emAlerta.length > 0 && (
-              <div className="flex items-start gap-3 rounded-xl border border-red/40 bg-red/10 px-4 py-3 text-legenda text-dim leading-relaxed">
-                <ShieldAlert size={16} className="text-red shrink-0 mt-0.5" />
-                <span>
-                  <b className="text-tx">
-                    {emAlerta.length} pedido{emAlerta.length === 1 ? '' : 's'} seu{emAlerta.length === 1 ? '' : 's'} em aberto com alerta
-                  </b>{' '}
-                  (cliente com roubo, frustração ou pedido duplicado): {emAlerta.map((p) => `#${p.internal_id ?? '?'}`).join(', ')}. Confirme
-                  com a cliente antes do envio.
-                </span>
-              </div>
+              <Aviso
+                tom="perigo"
+                Icon={ShieldAlert}
+                titulo={`${emAlerta.length} pedido${emAlerta.length === 1 ? '' : 's'} seu${emAlerta.length === 1 ? '' : 's'} em aberto com alerta`}
+              >
+                Cliente com roubo, frustração ou pedido duplicado: {emAlerta.map((p) => `#${p.internal_id ?? '?'}`).join(', ')}. Confirme
+                com a cliente antes do envio.
+              </Aviso>
             )}
 
-            {/* Meta do dia */}
-            <div className="rounded-xl border border-gold/40 bg-gradient-to-br from-gold/[0.08] via-card to-card px-4 lg:px-6 py-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="text-legenda font-semibold tracking-wide uppercase text-tx2">Hoje você agendou</div>
-                  <div className="mono text-destaque lg:text-destaque font-semibold text-gold2 leading-none mt-2">
-                    {formatBRL(r.agendado_hoje.valor)}
-                  </div>
-                  <div className="text-legenda text-dim mt-1">
-                    {r.agendado_hoje.qtd} pedido{r.agendado_hoje.qtd === 1 ? '' : 's'}
-                    {meta > 0 && ` · meta ${formatBRL(meta)}`}
-                  </div>
-                </div>
-                {editandoMeta ? (
+            {/* Meta do dia. O agendado de hoje é o único destaque dourado da tela. */}
+            <Panel
+              title="Agendado hoje"
+              info={<p className="m-0">A meta do dia é de cada vendedor e fica guardada neste aparelho.</p>}
+              right={
+                editandoMeta ? (
                   <div className="flex items-center gap-2">
-                    <div className="w-[150px]">
-                      <MoneyInput cents={metaRascunho} onChange={setMetaRascunho} />
+                    <div className="w-36">
+                      <MoneyInput cents={metaRascunho} onChange={setMetaRascunho} ariaLabel="Meta do dia" />
                     </div>
-                    <button onClick={salvarMeta} className="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-legenda font-semibold bg-white text-bg">
-                      <Check size={14} /> Salvar
-                    </button>
+                    <Button variante="principal" Icon={Check} onClick={salvarMeta}>
+                      Salvar
+                    </Button>
                   </div>
                 ) : (
-                  <button
+                  <Button
+                    pequeno
+                    Icon={meta > 0 ? Pencil : Plus}
                     onClick={() => {
                       setMetaRascunho(meta);
                       setEditandoMeta(true);
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-legenda font-semibold border border-line2 text-tx hover:bg-hover"
                   >
-                    {meta > 0 ? <Pencil size={13} /> : <Target size={14} />}
                     {meta > 0 ? 'Mudar meta' : 'Definir meta do dia'}
-                  </button>
-                )}
+                  </Button>
+                )
+              }
+              padded
+            >
+              <div className="mono text-destaque font-bold tracking-tight text-gold whitespace-nowrap">{formatBRL(r.agendado_hoje.valor)}</div>
+              <div className="mt-1 text-legenda text-dim">
+                {r.agendado_hoje.qtd} pedido{r.agendado_hoje.qtd === 1 ? '' : 's'}
+                {meta > 0 && `, meta de ${formatBRL(meta)}`}
               </div>
               {meta > 0 && (
                 <div className="mt-4">
-                  <div className="h-[10px] bg-trilha rounded-full overflow-hidden">
+                  <div className="h-2 bg-trilha rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full ${pctMeta >= 1 ? 'bg-grn' : 'bg-gold'}`}
                       style={{ width: `${Math.max(2, pctMeta * 100)}%` }}
                     />
                   </div>
-                  <div className={`text-legenda mt-2 ${pctMeta >= 1 ? 'text-grn font-semibold' : 'text-dim2'}`}>
+                  <div className={`mt-2 text-legenda ${pctMeta >= 1 ? 'text-grn font-medium' : 'text-dim'}`}>
                     {pctMeta >= 1
-                      ? 'Meta batida!'
-                      : `${formatPercent(pctMeta, 0)} da meta · faltam ${formatBRL(meta - r.agendado_hoje.valor)}`}
+                      ? 'Meta batida'
+                      : `${formatPercent(pctMeta, 0)} da meta, faltam ${formatBRL(meta - r.agendado_hoje.valor)}`}
                   </div>
                 </div>
               )}
-            </div>
-
-            <Panel title="Verificar cliente antes de agendar" hint="pelo CPF ou WhatsApp">
-              <div className="p-4 lg:p-5">
-                <VerificarCliente />
-              </div>
             </Panel>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4">
-              <KpiCard
-                Icon={CalendarCheck}
-                color={COR.ouro}
-                valueColor={COR.texto}
-                label="Agendado"
-                value={formatBRL(r.agendado.valor)}
-                sub={`${r.agendado.qtd} pedidos`}
-              />
-              <KpiCard
-                Icon={BadgeCheck}
-                color={COR.verde}
+            <Panel title="Verificar cliente antes de agendar" padded>
+              <VerificarCliente />
+            </Panel>
+
+            <Faixa>
+              <Stat label="Agendado" value={formatBRL(r.agendado.valor)} sub={`${r.agendado.qtd} pedidos`} />
+              <Stat
                 label="Pagos"
                 value={formatBRL(r.pagos.valor)}
+                tom={r.pagos.valor > 0 ? 'bom' : 'neutro'}
                 sub={`${r.pagos.qtd} pagamentos`}
               />
-              <KpiCard
-                Icon={HandCoins}
-                color={COR.ouro}
-                label="Sua comissão"
-                value={formatBRL(r.comissao)}
-                sub={`${formatPercent(r.pct, 0)} dos pagos`}
-              />
-              <KpiCard
-                Icon={Percent}
-                color={COR.ouro}
-                valueColor={COR.texto}
-                label="Conversão"
-                value={formatPercent(r.conversao)}
-                sub="pagos ÷ agendados"
-              />
-            </div>
+              <Stat label="Sua comissão" value={formatBRL(r.comissao)} sub={`${formatPercent(r.pct, 0)} dos pagos`} />
+              <Stat label="Conversão" value={formatPercent(r.conversao)} />
+            </Faixa>
 
             {/* Onde estão os pedidos */}
-            <Panel title="Onde estão seus pedidos" hint={`agendados de ${formatDiaMes(periodo.inicio)} a ${formatDiaMes(periodo.fim)}`}>
-              <div className="p-4 lg:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
-                {(
-                  [
-                    ['pago', 'Pagos', 'já pagaram'],
-                    ['rota', 'Em rota', 'na rua'],
-                    ['preparo', 'A enviar', 'ainda não saiu'],
-                    ['aguardando', 'Entregues', 'falta pagar'],
-                    ['negociacao', 'Negociação', 'atenção e jurídico'],
-                    ['frustracao', 'Frustração', 'roubo, devolução…'],
-                  ] as [Situacao, string, string][]
-                ).map(([id, rotulo, nota]) => (
-                  <div key={id} className="rounded-xl border border-line bg-card2 px-3 py-3 min-w-0">
-                    <div className="text-legenda text-dim truncate">{rotulo}</div>
-                    <div className="mono text-numero font-semibold text-tx leading-tight mt-0.5">{r.situacao[id].qtd}</div>
-                    <div className="mono text-legenda font-semibold text-tx2">{formatBRL(r.situacao[id].valor)}</div>
-                    <div className="text-legenda text-dim2 truncate">{nota}</div>
-                  </div>
+            <Panel
+              title="Onde estão seus pedidos"
+              hint="Pedidos agendados no período"
+              info={
+                <p className="m-0">
+                  Pagos: já pagaram. Em rota: estão na rua. A enviar: ainda não saíram. Entregues: falta pagar. Negociação: atenção e
+                  jurídico. Frustração: roubo, devolução e afins.
+                </p>
+              }
+            >
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 -ml-px -mt-px">
+                {SITUACOES.map(([id, rotulo]) => (
+                  <Stat
+                    key={id}
+                    label={rotulo}
+                    value={r.situacao[id].qtd}
+                    tom={r.situacao[id].qtd > 0 ? TOM_SITUACAO[id] : 'neutro'}
+                    sub={formatBRL(r.situacao[id].valor)}
+                  />
                 ))}
               </div>
               {r.comissao_em_rota > 0 && (
-                <div className="px-4 lg:px-5 pb-4 text-legenda text-dim">
-                  Se os <b className="text-tx">{r.situacao.rota.qtd}</b> pedidos em rota forem pagos, você ganha mais{' '}
-                  <b className="text-gold2 mono">{formatBRL(r.comissao_em_rota)}</b> de comissão.
+                <div className={`${MARGEM} py-3 border-t border-line text-corpo text-dim`}>
+                  Se os <span className="font-medium text-tx">{r.situacao.rota.qtd}</span> pedidos em rota forem pagos, você ganha mais{' '}
+                  <span className="mono font-medium text-tx whitespace-nowrap">{formatBRL(r.comissao_em_rota)}</span> de comissão.
                 </div>
               )}
             </Panel>
 
             {/* Lista */}
             <Panel title="Seus pedidos" hint={`${r.pedidos.length} no período`}>
-              <div className="px-4 lg:px-5 pt-4">
-                <label className="flex items-center gap-2 bg-card2 border border-line2 rounded-lg px-3 py-2">
-                  <Search size={15} className="text-dim2 shrink-0" />
-                  <input
-                    value={busca}
-                    onChange={(e) => {
-                      setBusca(e.target.value);
-                      setLimite(40);
-                    }}
-                    placeholder="Buscar por nome do cliente ou #número"
-                    className="flex-1 min-w-0 bg-transparent outline-none text-corpo text-tx placeholder:text-dim2"
-                  />
-                </label>
+              <div className={`${MARGEM} py-3`}>
+                <input
+                  value={busca}
+                  onChange={(e) => {
+                    setBusca(e.target.value);
+                    setLimite(40);
+                  }}
+                  aria-label="Buscar pedido"
+                  placeholder="Buscar por nome do cliente ou #número"
+                  className={`${CAMPO} w-full`}
+                />
               </div>
               {lista.length === 0 ? (
-                <div className="px-5 py-10 text-center text-corpo text-dim2">Nenhum pedido no período.</div>
+                <Vazio>{busca.trim() ? 'Nenhum pedido encontrado.' : 'Nenhum pedido no período.'}</Vazio>
               ) : (
-                <div className="mt-2">
-                  {lista.slice(0, limite).map((p) => {
-                    const s = situacaoDoPedido(p.status);
-                    return (
-                      <div key={p.id} className="flex items-center gap-3 px-4 lg:px-5 py-3 border-t border-line">
-                        <div className="min-w-0 flex-1">
-                          <div className="text-corpo font-semibold text-tx truncate">{p.cliente || 'Cliente sem nome'}</div>
-                          {alertaAberto(p) && (
-                            <div className="mt-0.5">
-                              <SeloAlerta alerta={alertaAberto(p)!} />
-                            </div>
-                          )}
-                          <div className="text-legenda text-dim2 mono">
-                            #{p.internal_id ?? '—'} · {formatDiaMes(p.data)}
+                <div className="divide-y divide-line border-t border-line">
+                  {lista.slice(0, limite).map((p) => (
+                    <div key={p.id} className={`flex items-center gap-3 ${MARGEM} py-3`}>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-corpo font-medium text-tx truncate">{p.cliente || 'Cliente sem nome'}</div>
+                        {alertaAberto(p) && (
+                          <div className="mt-1">
+                            <SeloAlerta alerta={alertaAberto(p)!} />
                           </div>
+                        )}
+                        <div className="text-legenda text-dim2 mono">
+                          #{p.internal_id ?? '—'} · {formatDiaMes(p.data)}
                         </div>
-                        <span className={`shrink-0 text-legenda font-semibold rounded-full border px-2 py-0.5 ${COR_SITUACAO[s]}`}>
-                          {rotuloEtapa(p.status)}
-                        </span>
-                        <span className="shrink-0 mono text-legenda font-semibold text-tx w-[86px] text-right">
+                      </div>
+                      {/* Valor em cima e etapa embaixo: no celular sobra lugar para o nome. */}
+                      <div className="shrink-0 flex flex-col items-end gap-1">
+                        <span className="mono text-corpo font-medium text-tx whitespace-nowrap">
                           {formatBRL(reaisToCents(Number(p.valor_agendado ?? p.valor) || 0))}
                         </span>
+                        <Status tom={TOM_SITUACAO[situacaoDoPedido(p.status)]}>{rotuloEtapa(p.status)}</Status>
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                   {lista.length > limite && (
                     <button
                       onClick={() => setLimite((l) => l + 40)}
-                      className="w-full py-3 border-t border-line text-legenda font-semibold text-gold2 hover:text-gold"
+                      className="w-full py-3 text-corpo font-medium text-dim hover:text-tx hover:bg-hover transition-colors"
                     >
                       Ver mais {Math.min(40, lista.length - limite)}
                     </button>
@@ -451,10 +426,13 @@ export function PainelVendedor({
               )}
             </Panel>
 
-            <p className="text-legenda text-dim2 leading-relaxed">
-              Comissão = {formatPercent(r.pct, 0)} do valor pago, na data do pagamento — como no BlueSales. Pedido excluído da
-              plataforma não entra. A meta do dia fica guardada neste aparelho.
-            </p>
+            <ComoCalculamos>
+              <p className="m-0">
+                A comissão é {formatPercent(r.pct, 0)} do valor pago e conta na data do pagamento. Pedido excluído da plataforma não
+                entra.
+              </p>
+              <p className="m-0">Conversão: pedidos pagos ÷ pedidos agendados no período.</p>
+            </ComoCalculamos>
           </>
         )}
       </main>

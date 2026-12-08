@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
-import { FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
+import { Download } from 'lucide-react';
 import type { Periodo } from '@/types';
 import { formatBRL } from '@/lib/money';
-import { formatDiaMes } from '@/lib/dates';
+import { formatPeriodo } from '@/lib/dates';
 import { calcularPnl } from '@/lib/pnl';
 import { exportarCsvCustos, exportarXlsx } from '@/lib/export';
 import { useData } from '@/store/DataProvider';
-import { Panel } from '@/components/ui';
-import { COR } from '@/lib/cores';
+import { Button, Faixa, MARGEM, PageTitle, Panel, Stat } from '@/components/ui';
 
 export function ExportScreen({ periodo }: { periodo: Periodo }) {
   const { dailies, custos, categorias, pedidos } = useData();
@@ -23,66 +22,51 @@ export function ExportScreen({ periodo }: { periodo: Periodo }) {
     }
   }
 
-  const rangeLabel = `${formatDiaMes(periodo.inicio)} a ${formatDiaMes(periodo.fim)}`;
+  const rangeLabel = formatPeriodo(periodo.inicio, periodo.fim);
 
   return (
-    <div className="flex flex-col gap-4 max-w-[760px] mx-auto w-full">
-      <Panel title="Exportar período" hint={rangeLabel}>
-        <div className="p-5 flex flex-col gap-5">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Mini label="Receita" valor={formatBRL(pnl.receita_aprovada)} cor={COR.verde} />
-            <Mini label="Custos totais" valor={formatBRL(pnl.custos_totais_reais)} cor={COR.vermelho} />
-            <Mini label="Lucro real" valor={formatBRL(pnl.lucro_real)} cor={pnl.lucro_real >= 0 ? COR.verde : COR.vermelho} />
-            <Mini label="Lançamentos" valor={String(pnl.qtd_lancamentos)} cor={COR.ouro} />
+    <div className="flex flex-col gap-4 lg:gap-5 max-w-3xl w-full">
+      <PageTitle title="Exportador" sub={rangeLabel} />
+
+      {/* O que vai no arquivo. Cor só onde quer dizer algo: receita entrou,
+          lucro conforme o sinal; custo é esperado e fica neutro. */}
+      <Faixa>
+        <Stat label="Receita" value={formatBRL(pnl.receita_aprovada)} tom={pnl.receita_aprovada > 0 ? 'bom' : 'neutro'} />
+        <Stat label="Custos totais" value={formatBRL(pnl.custos_totais_reais)} />
+        <Stat label="Lucro real" value={formatBRL(pnl.lucro_real)} tom={pnl.lucro_real < 0 ? 'ruim' : pnl.lucro_real > 0 ? 'bom' : 'neutro'} />
+        <Stat label="Lançamentos" value={String(pnl.qtd_lancamentos)} />
+      </Faixa>
+
+      <Panel
+        title="Arquivos"
+        info={
+          <p className="m-0">
+            Os valores saem como número real com formato de moeda: dá para somar e filtrar direto no Excel ou no Google Sheets. O arquivo
+            cobre exatamente o período selecionado no topo (<span className="mono">{rangeLabel}</span>).
+          </p>
+        }
+      >
+        <div className="divide-y divide-line">
+          <div className={`${MARGEM} py-4 flex flex-wrap items-center justify-between gap-3`}>
+            <div className="min-w-0">
+              <div className="text-corpo font-semibold text-tx">Excel (.xlsx)</div>
+              <div className="mt-1 text-legenda text-dim">3 abas: Resumo P&L, Custos variáveis e Diário</div>
+            </div>
+            <Button variante="principal" Icon={Download} carregando={gerando} onClick={baixarExcel}>
+              {gerando ? 'Gerando…' : 'Baixar Excel'}
+            </Button>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <button
-              onClick={baixarExcel}
-              disabled={gerando}
-              className="flex items-start gap-3 text-left p-4 rounded-xl border border-line2 hover:border-grn/40 bg-card2 disabled:opacity-60 transition-colors"
-            >
-              <span className="w-10 h-10 rounded-lg bg-grn/10 grid place-items-center text-grn shrink-0">
-                {gerando ? <Loader2 size={20} className="animate-spin" /> : <FileSpreadsheet size={20} />}
-              </span>
-              <span>
-                <span className="block text-corpo font-semibold text-tx">{gerando ? 'Gerando…' : 'Baixar Excel (.xlsx)'}</span>
-                <span className="block text-legenda text-dim mt-0.5">3 abas: Resumo P&L, Custos Variáveis e Diário</span>
-              </span>
-            </button>
-
-            <button
-              onClick={() => exportarCsvCustos(custos, categorias, periodo)}
-              className="flex items-start gap-3 text-left p-4 rounded-xl border border-line2 hover:border-gold/40 bg-card2 transition-colors"
-            >
-              <span className="w-10 h-10 rounded-lg bg-gold/10 grid place-items-center text-gold2 shrink-0">
-                <FileText size={20} />
-              </span>
-              <span>
-                <span className="block text-corpo font-semibold text-tx">Baixar CSV</span>
-                <span className="block text-legenda text-dim mt-0.5">Custos variáveis · reimportável nesta tela</span>
-              </span>
-            </button>
-          </div>
-
-          <div className="text-legenda text-dim2 leading-relaxed border-t border-line pt-4">
-            Os valores saem como <b className="text-dim">número real</b> com formato de moeda — dá pra somar e
-            filtrar direto no Excel/Google Sheets. O arquivo cobre exatamente o período selecionado no topo
-            (<span className="mono">{rangeLabel}</span>).
+          <div className={`${MARGEM} py-4 flex flex-wrap items-center justify-between gap-3`}>
+            <div className="min-w-0">
+              <div className="text-corpo font-semibold text-tx">CSV</div>
+              <div className="mt-1 text-legenda text-dim">Custos variáveis do período. Dá para importar de volta em Custos variáveis.</div>
+            </div>
+            <Button Icon={Download} onClick={() => exportarCsvCustos(custos, categorias, periodo)}>
+              Baixar CSV
+            </Button>
           </div>
         </div>
       </Panel>
-    </div>
-  );
-}
-
-function Mini({ label, valor, cor }: { label: string; valor: string; cor: string }) {
-  return (
-    <div className="bg-card2 border border-line rounded-xl px-3 py-3">
-      <div className="text-legenda text-dim2 font-medium">{label}</div>
-      <div className="mono text-titulo font-semibold mt-1" style={{ color: cor }}>
-        {valor}
-      </div>
     </div>
   );
 }

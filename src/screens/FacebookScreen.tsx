@@ -3,15 +3,20 @@
 // delas (Importar BM / Manual), o câmbio do dólar (PTAX + spread + IOF), o
 // imposto das contas em real e o gasto sincronizado — o mesmo que o
 // BlueSales mostra.
+//
+// Visual (Unslop, 12/2026): uma camada de bloco só (nada de caixa dentro de
+// caixa), explicações no "?" de cada bloco e o câmbio efetivo de hoje como
+// o único número dourado da tela.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, Loader2, Plug, RefreshCw, Save, Scale, Search, Trash2, TriangleAlert, X } from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Check, ChevronRight, Pencil, Plus, RefreshCw, Save, Trash2, TriangleAlert } from 'lucide-react';
 import { formatBRL, reaisToCents } from '@/lib/money';
 import { addDias, hojeIso } from '@/lib/dates';
 import { haQuanto } from '@/lib/saudacao';
 import { useData } from '@/store/DataProvider';
-import { Panel } from '@/components/ui';
+import { Aviso, Button, CAMPO, Filtros, MARGEM, PageTitle, Panel, Stat, TD, TH, Vazio } from '@/components/ui';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import {
   type CambioAoVivo,
   type ContaCadastro,
@@ -49,15 +54,44 @@ const SEMPRE = '0001-01-01';
 /** Primeiro dia puxado do Meta (antes disso o gasto foi lançado à mão). */
 const INICIO_INTEGRACAO = '2026-09-15';
 
-function SeloMoeda({ moeda }: { moeda: string }) {
-  const dolar = moeda === 'USD';
+/** Primeira coluna e última coluna de tabela alinhadas com o título do bloco. */
+const COL1 = 'pl-4 lg:pl-5 pr-3';
+const COLN = 'pl-3 pr-4 lg:pr-5';
+/** Célula com outra cor de texto. Troca a cor do TD em vez de somar: no CSS
+ *  gerado o text-tx vem depois de text-dim/text-dim2 e venceria. */
+const tdCor = (cor: string) => TD.replace('text-tx', cor);
+
+/** Rótulo em cima de um campo. */
+const ROTULO = 'block mb-1 text-legenda font-medium text-dim';
+/** Campo de várias linhas: o mesmo CAMPO, com altura livre. */
+const AREA = CAMPO.replace('h-9', 'h-auto py-2');
+
+/**
+ * Recado dentro de um bloco: uma linha inteira com fio em cima, sem caixa.
+ * `risco` leva o ícone e o fundo âmbar; o resto fica em texto neutro.
+ */
+function Recado({ risco = false, fio = true, children }: { risco?: boolean; fio?: boolean; children: ReactNode }) {
   return (
-    <span
-      className={`text-legenda font-semibold rounded-full border px-2 py-0.5 ${
-        dolar ? 'text-gold2 border-gold/40 bg-gold/10' : 'text-tx2 border-line2 bg-chip'
+    <div
+      className={`${MARGEM} py-3 flex items-start gap-2 text-corpo leading-relaxed ${fio ? 'border-t border-line' : ''} ${
+        risco ? 'bg-yel/10 text-tx' : 'text-dim'
       }`}
     >
-      {moeda}
+      {risco && <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />}
+      <span className="min-w-0">{children}</span>
+    </div>
+  );
+}
+
+/** Marcador de item escolhido numa lista (dourado quando marcado). */
+function Marca({ marcada }: { marcada: boolean }) {
+  return (
+    <span
+      className={`grid place-items-center shrink-0 w-4 h-4 rounded-full border ${
+        marcada ? 'bg-gold border-gold text-ongold' : 'border-line2'
+      }`}
+    >
+      {marcada && <Check size={11} strokeWidth={3} />}
     </span>
   );
 }
@@ -155,8 +189,8 @@ export function FacebookScreen() {
       !sync
         ? `${feito} Nenhum dia sincronizado mudou.`
         : sync.ok
-          ? `${feito} Refiz o gasto de ${dias}; os outros dias não mudaram.`
-          : `${feito} Mas a sincronização falhou (${sync.aviso}) — toque em Sincronizar agora.`,
+          ? `${feito} Gasto de ${dias} refeito; os outros dias não mudaram.`
+          : `${feito} A sincronização falhou (${sync.aviso}). Toque em Sincronizar agora.`,
     );
   }
 
@@ -222,186 +256,193 @@ export function FacebookScreen() {
 
   if (!metaDisponivel) {
     return (
-      <div className="text-corpo text-dim">A Integração Facebook funciona só na versão online da dashboard.</div>
+      <div className="flex flex-col gap-4 lg:gap-5">
+        <PageTitle title="Integração Facebook" />
+        <Panel>
+          <Vazio>A Integração Facebook funciona só na versão online da dashboard.</Vazio>
+        </Panel>
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-5 w-full">
-      <div>
-        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Integração Facebook</h1>
-        <p className="text-corpo text-dim mt-0.5">
-          As contas de anúncio que entram no P&amp;L, a taxa do dólar e o imposto — o gasto entra sozinho
-        </p>
-      </div>
+    <div className="flex flex-col gap-4 lg:gap-5">
+      <PageTitle title="Integração Facebook" />
 
       {(!migracao || (!carregando && !erro && cadastro === null)) && (
-        <div className="flex items-start gap-3 rounded-xl border border-yel/40 bg-yel/10 px-4 py-3 text-legenda text-dim">
-          <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
+        <Aviso tom="aviso" Icon={TriangleAlert}>
           {!migracao
             ? 'Falta rodar as migrações 0019 e 0020 no Supabase para salvar as escolhas desta tela.'
             : 'Falta rodar a migração 0020 no Supabase para o Cadastro de contas (Importar BM).'}
-        </div>
+        </Aviso>
       )}
 
       {/* Sincronização */}
       <Panel
         title="Sincronização"
-        hint={ultimaSync ? `última sincronização ${haQuanto(ultimaSync)}` : 'ainda não sincronizou'}
+        hint={ultimaSync ? `Última sincronização ${haQuanto(ultimaSync)}` : 'Ainda não sincronizou'}
+        info={
+          <>
+            <p className="m-0">
+              O gasto dos últimos 3 dias das contas marcadas é buscado no Meta quando a dashboard abre, a cada 10 minutos
+              enquanto ela está aberta, no Atualizar e, com ela fechada, algumas vezes por dia e antes do fechamento das
+              23h. O Meta ainda ajusta um dia depois que ele acaba.
+            </p>
+            <p className="m-0">
+              Sincronizar agora refaz os últimos 30 dias, nunca antes de 15/09, quando a integração começou. Os dias
+              lançados à mão antes disso não mudam.
+            </p>
+            <p className="m-0">
+              Comparar busca no Meta os 7 dias antes de ontem e mostra ao lado do valor da dashboard, sem gravar nada.
+            </p>
+          </>
+        }
       >
-        <div className="p-4 lg:p-5 flex flex-col gap-4">
-          <p className="m-0 text-legenda text-dim leading-relaxed">
-            O gasto dos <b className="text-tx">últimos 3 dias</b> das contas marcadas é buscado no Meta sempre que a dashboard
-            abre, a cada 10 minutos enquanto ela está aberta, no <b className="text-tx">Atualizar</b> e, com ela fechada, algumas
-            vezes por dia e antes do fechamento das 23h — o Meta ainda ajusta um dia depois que ele acaba. <b className="text-tx">Sincronizar agora</b> refaz todos os dias desde 15/09, quando a
-            integração começou; os dias antes disso, lançados à mão, não mudam.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={sincronizar}
-              disabled={ocupado !== null}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-60"
-            >
-              <RefreshCw size={15} className={ocupado === 'sincronizar' ? 'animate-spin' : ''} />
-              Sincronizar agora
-            </button>
-            <button
-              onClick={comparar}
-              disabled={ocupado !== null}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-tx border border-line2 hover:bg-hover disabled:opacity-60"
-            >
-              <Scale size={15} className={ocupado === 'comparar' ? 'animate-pulse' : ''} />
-              Comparar com a dashboard (7 dias)
-            </button>
-          </div>
-          {resposta && <ResultadoMeta r={resposta} />}
+        <div className={`${MARGEM} py-4 flex flex-wrap gap-2`}>
+          <Button
+            variante="principal"
+            Icon={RefreshCw}
+            carregando={ocupado === 'sincronizar'}
+            disabled={ocupado !== null}
+            onClick={sincronizar}
+          >
+            Sincronizar agora
+          </Button>
+          <Button carregando={ocupado === 'comparar'} disabled={ocupado !== null} onClick={comparar}>
+            Comparar com a dashboard (7 dias)
+          </Button>
         </div>
+        {resposta && <ResultadoMeta r={resposta} />}
       </Panel>
 
       {/* Contas de anúncio */}
       <Panel
         title="Contas de anúncio"
+        hint="Marque as contas cujo gasto entra no P&L"
+        info={
+          cadastro ? (
+            <p className="m-0">
+              Aparecem as contas do Cadastro de contas, abaixo. Para uma conta nova: Importar BM com o BM ID, o Access
+              Token e o Account ID.
+            </p>
+          ) : (
+            <p className="m-0">
+              Aparecem as contas liberadas para o usuário do sistema do token. Para uma conta nova aparecer aqui:
+              Configurações do negócio → Usuários do sistema → Atribuir ativos → marque a conta com &quot;Ver
+              desempenho&quot;.
+            </p>
+          )
+        }
         right={
-          <button
-            onClick={() => salvar('contas')}
+          <Button
+            variante={selecaoMudou ? 'principal' : 'secundario'}
+            pequeno
+            Icon={selecaoMudou ? Save : undefined}
+            carregando={salvando === 'contas'}
             disabled={!selecaoMudou || salvando !== null || !migracao}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-legenda font-semibold transition-colors ${
-              selecaoMudou ? 'bg-white text-bg' : 'bg-chip text-dim2'
-            } disabled:cursor-default`}
+            onClick={() => salvar('contas')}
           >
-            {salvando === 'contas' ? <Loader2 size={14} className="animate-spin" /> : selecaoMudou ? <Save size={14} /> : <Check size={14} />}
             {selecaoMudou ? 'Salvar seleção' : 'Seleção salva'}
-          </button>
+          </Button>
         }
       >
-        <div className="px-4 lg:px-5 pt-3 text-legenda text-dim2">Marque as contas cujo gasto deve entrar no P&amp;L.</div>
         {carregando ? (
-          <div className="p-8 flex items-center justify-center gap-2 text-corpo text-dim2">
-            <Loader2 size={15} className="animate-spin" /> Buscando as contas no Meta…
-          </div>
+          <Vazio>Buscando as contas no Meta…</Vazio>
         ) : erro ? (
-          <div className="m-4 lg:m-5 flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-legenda text-dim">
-            <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
+          <Recado risco fio={false}>
             {erro}
-          </div>
+          </Recado>
+        ) : lista.length === 0 ? (
+          <Vazio>
+            {cadastro ? 'Nenhuma conta cadastrada. Importe uma BM em Cadastro de contas, abaixo.' : 'Nenhuma conta liberada para o token.'}
+          </Vazio>
         ) : (
-          <div className="overflow-x-auto mt-2">
-            <table className="w-full text-corpo">
+          <div className="overflow-x-auto">
+            <table className="w-full">
               <thead>
-                <tr className="text-dim2 text-legenda uppercase tracking-wide">
-                  <th className="w-10" />
-                  <th className="text-left font-semibold px-3 py-3">Conta</th>
-                  <th className="text-left font-semibold px-3 py-3">Moeda</th>
-                  <th className="hidden sm:table-cell text-left font-semibold px-3 py-3">Status</th>
-                  <th className="hidden md:table-cell text-right font-semibold px-3 lg:px-5 py-3">Última sync</th>
+                <tr>
+                  <th className={`${TH} pl-4 lg:pl-5 w-8`}>
+                    <span className="sr-only">Marcada</span>
+                  </th>
+                  <th className={`${TH} px-3`}>Conta</th>
+                  <th className={`${TH} px-3`}>Moeda</th>
+                  <th className={`${TH} px-3`}>Status</th>
+                  <th className={`${TH} ${COLN} text-right`}>Última sync</th>
                 </tr>
               </thead>
               <tbody>
-                {lista.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-8 text-center text-dim2">
-                      {cadastro ? 'Nenhuma conta cadastrada — importe uma BM em Cadastro de contas, abaixo.' : 'Nenhuma conta liberada para o token.'}
-                    </td>
-                  </tr>
-                ) : (
-                  lista.map((c) => {
-                    const marcada = marcadas.has(c.id);
-                    const sincronizada = salvas.includes(c.id) && ultimaSync;
-                    return (
-                      <tr
-                        key={c.id}
-                        onClick={() =>
-                          setMarcadas((atual) => {
-                            const nova = new Set(atual);
-                            if (nova.has(c.id)) nova.delete(c.id);
-                            else nova.add(c.id);
-                            return nova;
-                          })
-                        }
-                        className={`border-t border-line cursor-pointer hover:bg-hover ${marcada ? 'bg-gold/10' : ''}`}
-                      >
-                        <td className="pl-4 lg:pl-5 py-3">
-                          <span
-                            className={`grid place-items-center w-[18px] h-[18px] rounded-full border ${
-                              marcada ? 'bg-gold border-gold text-ongold' : 'border-line2'
-                            }`}
-                          >
-                            {marcada && <Check size={12} strokeWidth={3} />}
-                          </span>
-                        </td>
-                        <td className="px-3 py-3">
-                          <div className="font-semibold text-tx">{c.nome}</div>
-                          <div className="text-legenda mono text-dim2 break-all">
-                            act_{c.id}
-                            {c.business && ` · ${c.business}`}
-                            {c.token === 'falta' && <span className="text-yel"> · sem token</span>}
-                          </div>
-                          <div className={`sm:hidden text-legenda mt-0.5 ${c.ativa ? 'text-tx2' : 'text-dim2'}`}>{c.status}</div>
-                        </td>
-                        <td className="px-3 py-3">
-                          <SeloMoeda moeda={c.moeda} />
-                        </td>
-                        <td className={`hidden sm:table-cell px-3 py-3 ${c.ativa ? 'text-tx2' : 'text-dim2'}`}>{c.status}</td>
-                        <td className="hidden md:table-cell px-3 lg:px-5 py-3 text-right mono text-legenda text-dim">
-                          {sincronizada
-                            ? new Date(ultimaSync).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-                            : '—'}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
+                {lista.map((c) => {
+                  const marcada = marcadas.has(c.id);
+                  const sincronizada = salvas.includes(c.id) && ultimaSync;
+                  return (
+                    <tr
+                      key={c.id}
+                      onClick={() =>
+                        setMarcadas((atual) => {
+                          const nova = new Set(atual);
+                          if (nova.has(c.id)) nova.delete(c.id);
+                          else nova.add(c.id);
+                          return nova;
+                        })
+                      }
+                      className={`border-t border-line cursor-pointer transition-colors hover:bg-hover ${marcada ? 'bg-gold/10' : ''}`}
+                    >
+                      <td className={`${TD} pl-4 lg:pl-5 w-8`}>
+                        <Marca marcada={marcada} />
+                      </td>
+                      <td className={`${TD} px-3 min-w-48`}>
+                        <div className="font-medium">{c.nome}</div>
+                        <div className="text-legenda mono text-dim2 break-all">
+                          act_{c.id}
+                          {c.business && ` · ${c.business}`}
+                          {c.token === 'falta' && <span className="text-yel"> · sem token</span>}
+                        </div>
+                      </td>
+                      <td className={`${tdCor('text-tx2')} px-3 mono whitespace-nowrap`}>{c.moeda}</td>
+                      <td className={`${tdCor(c.ativa ? 'text-tx2' : 'text-dim2')} px-3 whitespace-nowrap`}>{c.status}</td>
+                      <td className={`${tdCor('text-dim')} ${COLN} text-right mono whitespace-nowrap`}>
+                        {sincronizada
+                          ? new Date(ultimaSync).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+                          : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
-        <div className="px-4 lg:px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
-          {cadastro ? (
-            <>
-              Aparecem as contas do <b className="text-dim">Cadastro de contas</b>, abaixo. Para uma conta nova: Importar BM
-              com o BM ID, o Access Token e o Account ID.
-            </>
-          ) : (
-            <>
-              Aparecem as contas liberadas para o usuário do sistema do token. Para uma conta nova aparecer aqui:
-              Configurações do negócio → Usuários do sistema → <b className="text-dim">Atribuir ativos</b> → marque a conta
-              com &quot;Ver desempenho&quot;.
-            </>
-          )}
-        </div>
       </Panel>
 
       {/* Cadastro de contas: Importar BM / Manual */}
       {cadastro && <CadastroContas cadastro={cadastro} imposto={cfg?.imposto ?? 12.5} onMudou={cadastroMudou} />}
 
       {/* Conversão e imposto */}
-      <Panel title="Conversão de moeda e imposto">
+      <Panel
+        title="Conversão de moeda e imposto"
+        info={
+          <>
+            <p className="m-0">
+              O dólar das contas em USD é a PTAX de venda do Banco Central + o spread do banco + o IOF. A PTAX de um dia
+              sai por volta das 13h; antes disso, e no fim de semana, vale a do último dia útil, e o gasto de hoje troca
+              sozinho na próxima sincronização.
+            </p>
+            <p className="m-0">
+              Cada dia guarda o câmbio usado. Mudar spread ou IOF vale da data escolhida em diante e refaz sozinho só
+              esses dias; os anteriores não mudam. Apagar uma alteração do histórico devolve esses dias ao câmbio de antes.
+            </p>
+            <p className="m-0">
+              O imposto vale a partir da próxima sincronização: a automática refaz os últimos 3 dias, e Sincronizar agora,
+              os últimos 30.
+            </p>
+          </>
+        }
+      >
         {!temCotacoes && migracao && (
-          <div className="mx-4 lg:mx-5 mt-4 flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-legenda text-dim">
-            <TriangleAlert size={14} className="text-yel shrink-0 mt-0.5" />
-            Falta rodar a migração 0033 no Supabase para a taxa do dólar valer a partir de uma data (sem ela, trocar a
-            taxa mudaria também os dias de antes).
-          </div>
+          <Recado risco fio={false}>
+            Falta rodar a migração 0033 no Supabase para a taxa do dólar valer a partir de uma data. Sem ela, trocar a
+            taxa muda também os dias de antes.
+          </Recado>
         )}
         <CambioDolar
           hoje={hojeIso()}
@@ -424,19 +465,6 @@ export function FacebookScreen() {
             )
           }
         />
-        <div className="px-4 lg:px-5 pb-4 grid gap-4 lg:grid-cols-2">
-          <CampoNumero
-            rotulo="Imposto do Meta nas contas em real (%)"
-            ajuda="Contas em BRL: gasto + este imposto. Contas em dólar não pagam."
-            valor={imposto}
-            onChange={setImposto}
-            salvo={cfg != null && lerNum(imposto) === cfg.imposto}
-            carregando={salvando === 'imposto'}
-            desabilitado={!migracao || !(lerNum(imposto) >= 0)}
-            onSalvar={() => salvar('imposto')}
-            botao="Salvar imposto"
-          />
-        </div>
         <DolarDoDia
           hoje={hojeIso()}
           dias={historico.dias}
@@ -450,44 +478,44 @@ export function FacebookScreen() {
             )
           }
         />
-        <div className="px-4 lg:px-5 pb-4 text-legenda text-dim2 leading-relaxed">
-          Mudar spread ou IOF refaz sozinho só os dias que ele muda. O imposto vale a partir da próxima sincronização: a
-          automática refaz os últimos 3 dias, e o botão Sincronizar agora, os últimos 30.
-        </div>
-        {aviso && (
-          <div className="mx-4 lg:mx-5 mb-4 rounded-lg border border-line2 bg-card2 px-4 py-3 text-legenda text-dim">
-            {aviso}
-          </div>
-        )}
+        <CampoNumero
+          rotulo="Imposto do Meta nas contas em real"
+          ajuda="Contas em BRL: gasto + este imposto. Contas em dólar não pagam."
+          valor={imposto}
+          onChange={setImposto}
+          salvo={cfg != null && lerNum(imposto) === cfg.imposto}
+          carregando={salvando === 'imposto'}
+          desabilitado={!migracao || !(lerNum(imposto) >= 0)}
+          onSalvar={() => salvar('imposto')}
+          botao="Salvar imposto"
+        />
+        {aviso && <Recado>{aviso}</Recado>}
       </Panel>
 
       {/* Gasto sincronizado */}
-      <Panel title="Gasto sincronizado" hint="últimos 30 dias, por conta">
+      <Panel title="Gasto sincronizado" hint="Últimos 30 dias, por conta">
         {porConta.length === 0 ? (
-          <div className="p-8 text-center text-corpo text-dim2">Nenhum gasto sincronizado ainda.</div>
+          <Vazio>Nenhum gasto sincronizado ainda.</Vazio>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-corpo">
+            <table className="w-full">
               <thead>
-                <tr className="text-dim2 text-legenda uppercase tracking-wide">
-                  <th className="text-left font-semibold px-4 lg:px-5 py-3">Conta</th>
-                  <th className="text-right font-semibold px-3 py-3">Original</th>
-                  <th className="text-right font-semibold px-4 lg:px-5 py-3">Em reais</th>
+                <tr>
+                  <th className={`${TH} ${COL1}`}>Conta</th>
+                  <th className={`${TH} px-3 text-right`}>Original</th>
+                  <th className={`${TH} ${COLN} text-right`}>Em reais</th>
                 </tr>
               </thead>
               <tbody>
                 {porConta.map((p) => (
                   <tr key={p.conta} className="border-t border-line">
-                    <td className="px-4 lg:px-5 py-3 font-semibold text-tx">
-                      <span className="inline-flex items-center gap-2">
-                        <Plug size={13} className="text-gold" />
-                        {nomeDa(p.conta)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3 text-right mono text-dim">
+                    <td className={`${TD} ${COL1} font-medium`}>{nomeDa(p.conta)}</td>
+                    <td className={`${tdCor('text-dim')} px-3 text-right mono whitespace-nowrap`}>
                       {p.moeda} {numBR(p.valor)}
                     </td>
-                    <td className="px-4 lg:px-5 py-3 text-right mono font-semibold text-tx">{formatBRL(reaisToCents(p.reais))}</td>
+                    <td className={`${TD} ${COLN} text-right mono font-medium whitespace-nowrap`}>
+                      {formatBRL(reaisToCents(p.reais))}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -499,26 +527,24 @@ export function FacebookScreen() {
   );
 }
 
-const rotuloCampo = 'block text-legenda uppercase tracking-wide font-semibold text-dim2 mb-2';
-const campo =
-  'w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-corpo text-tx outline-none focus:border-gold/40 placeholder:text-dim2/70';
-
 const rotuloToken = (t: ContaCadastro['token']) => (t === 'bm' ? 'token salvo' : t === 'vercel' ? 'token da Vercel' : 'sem token');
 
-function SeloStatus({ c }: { c: ContaCadastro }) {
+/** Situação da conta no cadastro, em texto (sem selo). */
+function rotuloStatus(c: ContaCadastro): { texto: string; ativa: boolean } {
   const manual = c.status === 'Manual';
   const ativa = c.ativa && !manual;
-  return (
-    <span
-      title={c.status}
-      className={`text-legenda font-semibold tracking-wide rounded-lg border px-2 py-1 ${
-        ativa ? 'text-grn border-grn/40 bg-grn/10' : 'text-dim2 border-line2 bg-chip'
-      }`}
-    >
-      {manual ? 'MANUAL' : ativa ? 'ATIVO' : 'INATIVO'}
-    </span>
-  );
+  return { texto: manual ? 'Manual' : ativa ? 'Ativa' : 'Inativa', ativa };
 }
+
+const ABAS = [
+  { id: 'bm', label: 'Importar BM' },
+  { id: 'manual', label: 'Manual' },
+] as const;
+
+const MOEDAS = [
+  { id: 'USD', label: 'USD' },
+  { id: 'BRL', label: 'BRL' },
+] as const;
 
 /**
  * Cadastro de contas, como no BlueSales: Importar BM (BM ID + Access Token
@@ -553,7 +579,7 @@ function CadastroContas({
   const [mId, setMId] = useState('');
   const [mMoeda, setMMoeda] = useState<'BRL' | 'USD'>('USD');
 
-  // Remover: pede confirmação na própria linha.
+  // Remover: pede confirmação antes.
   const [confirmar, setConfirmar] = useState<string | null>(null);
   const [removendo, setRemovendo] = useState<string | null>(null);
 
@@ -637,330 +663,300 @@ function CadastroContas({
       return nova;
     });
 
-  const abaBtn = (qual: 'bm' | 'manual', texto: string) => (
-    <button
-      onClick={() => {
-        setAba(qual);
-        setMsg(null);
-      }}
-      className={`px-4 py-2 rounded-lg text-legenda font-semibold border transition-colors ${
-        aba === qual ? 'bg-chip text-tx border-line2' : 'text-dim border-transparent hover:text-tx'
-      }`}
-    >
-      {texto}
-    </button>
-  );
+  const temOk = resultados?.some((x) => x.ok) ?? false;
+  const todasOk = resultados?.filter((x) => x.ok).length ?? 0;
 
   return (
-    <Panel title="Cadastro de contas" hint="contas de anúncio por BM">
-      <div className="px-4 lg:px-5 pt-4 flex gap-2">
-        {abaBtn('bm', 'Importar BM')}
-        {abaBtn('manual', 'Manual')}
-      </div>
-
-      {aba === 'bm' ? (
-        <div className="p-4 lg:p-5 flex flex-col gap-4">
-          <p className="m-0 text-legenda text-dim leading-relaxed">
-            Cole o <b className="text-tx">BM ID</b>, o <b className="text-tx">Access Token</b> e a lista de{' '}
-            <b className="text-tx">Account IDs</b>. A dashboard busca no Meta o nome e a moeda de cada conta e você confirma
-            quais cadastrar.
-          </p>
-          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <label className="block">
-              <span className={rotuloCampo}>BM ID</span>
-              <input
-                value={bmId}
-                onChange={(e) => setBmId(e.target.value)}
-                inputMode="numeric"
-                placeholder="128917744882478"
-                className={`${campo} mono`}
-              />
-            </label>
-            <label className="block">
-              <span className={rotuloCampo}>Access Token</span>
-              {/* Mascarado: um print da tela não mostra o token. */}
-              <input
-                type="password"
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={bmTemToken ? 'token desta BM já salvo — cole só para trocar' : 'EAA…'}
-                className={`${campo} mono`}
-                data-1p-ignore
-                data-lpignore="true"
-              />
-            </label>
-          </div>
-          <label className="block">
-            <span className={rotuloCampo}>Account IDs</span>
-            <textarea
-              value={ids}
-              onChange={(e) => setIds(e.target.value)}
-              rows={3}
-              spellCheck={false}
-              placeholder="1234567890123456, 9876543210987654, …"
-              className={`${campo} mono resize-y`}
-            />
-            <span className="block text-legenda text-dim2 mt-2 leading-snug">
-              Sem o prefixo act_. Separe por vírgula, quebra de linha ou espaço. Em branco, lista todas as contas que o token
-              enxerga para você escolher.
-            </span>
-          </label>
-          <div>
-            <button
-              onClick={buscarNomes}
-              disabled={ocupado !== null || !bmLimpo}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-50"
-            >
-              {ocupado === 'buscar' ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
-              Buscar nomes
-            </button>
-          </div>
-          <p className="m-0 text-legenda text-dim2 leading-snug">
-            O token fica guardado só no servidor, junto da BM: depois de salvo ninguém consegue vê-lo, nem pela dashboard.
-            Em branco, vale o token já salvo desta BM (ou o da Vercel).
-          </p>
-
-          {resultados && (
-            <div className="rounded-xl border border-line overflow-hidden">
-              <div className="px-4 py-3 bg-card2 border-b border-line flex items-center justify-between gap-3">
-                <span className="text-legenda text-dim">
-                  {resultados.length === 0 ? 'O token não enxerga nenhuma conta.' : 'Marque as contas a cadastrar.'}
+    <>
+      <Panel
+        title="Cadastro de contas"
+        info={
+          <>
+            <p className="m-0">
+              Importar BM: com o BM ID, o Access Token e a lista de Account IDs, a dashboard busca no Meta o nome e a moeda
+              de cada conta, e você confirma quais cadastrar.
+            </p>
+            <p className="m-0">
+              O token fica guardado só no servidor, junto da BM: depois de salvo ninguém consegue vê-lo, nem pela
+              dashboard. Em branco, vale o token já salvo desta BM (ou o da Vercel).
+            </p>
+            <p className="m-0">
+              Manual: cadastra a conta sem consultar o Meta. O gasto é buscado com o token da BM informada (ou o da
+              Vercel); use Re-detectar moedas depois para conferir.
+            </p>
+            <p className="m-0">
+              A moeda vem do Meta. Contas em USD têm o gasto convertido para real pelo câmbio de Conversão de moeda e
+              imposto e não somam o imposto de {numBR(imposto, 1)}%.
+            </p>
+          </>
+        }
+        right={
+          <Filtros
+            opcoes={ABAS}
+            valor={aba}
+            onChange={(v) => {
+              setAba(v);
+              setMsg(null);
+            }}
+          />
+        }
+      >
+        {aba === 'bm' ? (
+          <>
+            <div className={`${MARGEM} py-4 lg:py-5 flex flex-col gap-4`}>
+              <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                <label className="block">
+                  <span className={ROTULO}>BM ID</span>
+                  <input
+                    value={bmId}
+                    onChange={(e) => setBmId(e.target.value)}
+                    inputMode="numeric"
+                    placeholder="128917744882478"
+                    className={`${CAMPO} w-full mono`}
+                  />
+                </label>
+                <label className="block">
+                  <span className={ROTULO}>Access Token</span>
+                  {/* Mascarado: um print da tela não mostra o token. */}
+                  <input
+                    type="password"
+                    value={token}
+                    onChange={(e) => setToken(e.target.value)}
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder={bmTemToken ? 'Token desta BM já salvo. Cole só para trocar' : 'EAA…'}
+                    className={`${CAMPO} w-full mono`}
+                    data-1p-ignore
+                    data-lpignore="true"
+                  />
+                </label>
+              </div>
+              <label className="block">
+                <span className={ROTULO}>Account IDs</span>
+                <textarea
+                  value={ids}
+                  onChange={(e) => setIds(e.target.value)}
+                  rows={3}
+                  spellCheck={false}
+                  placeholder="1234567890123456, 9876543210987654, …"
+                  className={`${AREA} w-full mono resize-y`}
+                />
+                <span className="block mt-1 text-legenda text-dim2">
+                  Sem o prefixo act_, separados por vírgula, espaço ou linha. Em branco, lista todas as contas que o token
+                  enxerga.
                 </span>
-                {resultados.some((x) => x.ok) && (
-                  <button
-                    onClick={() =>
-                      setEscolhidas(
-                        escolhidas.size === resultados.filter((x) => x.ok).length
-                          ? new Set()
-                          : new Set(resultados.filter((x) => x.ok).map((x) => x.id)),
-                      )
-                    }
-                    className="text-legenda font-semibold text-gold2 hover:text-gold"
-                  >
-                    {escolhidas.size === resultados.filter((x) => x.ok).length ? 'Desmarcar todas' : 'Marcar todas'}
-                  </button>
-                )}
+              </label>
+              <div>
+                <Button
+                  variante={temOk ? 'secundario' : 'principal'}
+                  carregando={ocupado === 'buscar'}
+                  disabled={ocupado !== null || !bmLimpo}
+                  onClick={buscarNomes}
+                >
+                  Buscar nomes
+                </Button>
               </div>
-              <div className="max-h-[360px] overflow-y-auto">
-                {resultados.map((x) =>
-                  x.ok ? (
-                    <button
-                      key={x.id}
-                      onClick={() => alternar(x.id)}
-                      className={`w-full text-left flex items-center gap-3 px-4 py-3 border-t border-line first:border-t-0 hover:bg-hover ${
-                        escolhidas.has(x.id) ? 'bg-gold/10' : ''
-                      }`}
+            </div>
+
+            {resultados && (
+              <div className="border-t border-line">
+                <div className={`${MARGEM} py-3 flex items-center justify-between gap-3`}>
+                  <span className="text-corpo text-dim">
+                    {resultados.length === 0 ? 'O token não enxerga nenhuma conta.' : 'Marque as contas a cadastrar.'}
+                  </span>
+                  {temOk && (
+                    <Button
+                      variante="discreto"
+                      pequeno
+                      onClick={() =>
+                        setEscolhidas(
+                          escolhidas.size === todasOk ? new Set() : new Set(resultados.filter((x) => x.ok).map((x) => x.id)),
+                        )
+                      }
                     >
-                      <span
-                        className={`grid place-items-center shrink-0 w-[18px] h-[18px] rounded-full border ${
-                          escolhidas.has(x.id) ? 'bg-gold border-gold text-ongold' : 'border-line2'
-                        }`}
-                      >
-                        {escolhidas.has(x.id) && <Check size={12} strokeWidth={3} />}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-tx text-corpo truncate">{x.nome}</span>
-                        <span className="block text-legenda mono text-dim2 break-all">
-                          act_{x.id}
-                          {x.business && ` · ${x.business}`}
-                          {x.cadastrada && <span className="text-gold2"> · já cadastrada</span>}
-                        </span>
-                      </span>
-                      <SeloMoeda moeda={x.moeda} />
-                      <span className={`hidden sm:inline w-[92px] text-legenda ${x.ativa ? 'text-tx2' : 'text-dim2'}`}>{x.status}</span>
-                    </button>
-                  ) : (
-                    <div key={x.id} className="flex items-start gap-3 px-4 py-3 border-t border-line first:border-t-0">
-                      <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
-                      <span className="min-w-0 text-legenda">
-                        <span className="mono text-tx">act_{x.id}</span>
-                        <span className="text-dim"> — {x.erro}</span>
-                      </span>
-                    </div>
-                  ),
+                      {escolhidas.size === todasOk ? 'Desmarcar todas' : 'Marcar todas'}
+                    </Button>
+                  )}
+                </div>
+                {resultados.length > 0 && (
+                  <div className="max-h-96 overflow-y-auto border-t border-line divide-y divide-line">
+                    {resultados.map((x) =>
+                      x.ok ? (
+                        <button
+                          key={x.id}
+                          type="button"
+                          onClick={() => alternar(x.id)}
+                          className={`w-full text-left flex items-center gap-3 ${MARGEM} py-3 transition-colors hover:bg-hover ${
+                            escolhidas.has(x.id) ? 'bg-gold/10' : ''
+                          }`}
+                        >
+                          <Marca marcada={escolhidas.has(x.id)} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-corpo font-medium text-tx truncate">{x.nome}</span>
+                            <span className="block text-legenda mono text-dim2 break-all">
+                              act_{x.id}
+                              {x.business && ` · ${x.business}`}
+                              {x.cadastrada && ' · já cadastrada'}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-right">
+                            <span className="block mono text-corpo text-tx2">{x.moeda}</span>
+                            <span className={`block text-legenda ${x.ativa ? 'text-tx2' : 'text-dim2'}`}>{x.status}</span>
+                          </span>
+                        </button>
+                      ) : (
+                        <div key={x.id} className={`${MARGEM} py-3 flex items-start gap-2 text-corpo`}>
+                          <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
+                          <span className="min-w-0">
+                            <span className="mono text-tx">act_{x.id}</span>
+                            <span className="text-dim">: {x.erro}</span>
+                          </span>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                )}
+                {temOk && (
+                  <div className={`${MARGEM} py-3 border-t border-line flex flex-wrap items-center gap-2`}>
+                    <Button
+                      variante="principal"
+                      Icon={Plus}
+                      carregando={ocupado === 'cadastrar'}
+                      disabled={ocupado !== null || escolhidas.size === 0}
+                      onClick={cadastrar}
+                    >
+                      {escolhidas.size === 0
+                        ? 'Cadastrar'
+                        : `Cadastrar ${escolhidas.size} ${escolhidas.size === 1 ? 'conta' : 'contas'}`}
+                    </Button>
+                    <Button variante="discreto" onClick={() => setResultados(null)}>
+                      Cancelar
+                    </Button>
+                  </div>
                 )}
               </div>
-              {resultados.some((x) => x.ok) && (
-                <div className="px-4 py-3 border-t border-line flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={cadastrar}
-                    disabled={ocupado !== null || escolhidas.size === 0}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-legenda font-semibold bg-white text-bg disabled:opacity-50"
-                  >
-                    {ocupado === 'cadastrar' ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                    {escolhidas.size === 0
-                      ? 'Cadastrar'
-                      : `Cadastrar ${escolhidas.size} ${escolhidas.size === 1 ? 'conta' : 'contas'}`}
-                  </button>
-                  <button
-                    onClick={() => setResultados(null)}
-                    className="px-4 py-2 rounded-lg text-legenda font-semibold text-dim hover:text-tx"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="p-4 lg:p-5 flex flex-col gap-4">
-          <p className="m-0 text-legenda text-dim leading-relaxed">
-            Cadastra a conta sem consultar o Meta. O gasto é buscado com o token da BM informada (ou o da Vercel) — use{' '}
-            <b className="text-tx">Re-detectar moedas</b> depois para conferir.
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-            <label className="block">
-              <span className={rotuloCampo}>Nome</span>
-              <input value={mNome} onChange={(e) => setMNome(e.target.value)} placeholder="CA 11" className={campo} />
-            </label>
-            <label className="block">
-              <span className={rotuloCampo}>BM ID (opcional)</span>
-              <input value={mBm} onChange={(e) => setMBm(e.target.value)} inputMode="numeric" className={`${campo} mono`} />
-            </label>
-            <label className="block">
-              <span className={rotuloCampo}>Account ID</span>
-              <input value={mId} onChange={(e) => setMId(e.target.value)} inputMode="numeric" className={`${campo} mono`} />
-            </label>
-            <div>
-              <span className={rotuloCampo}>Moeda</span>
-              <div className="flex gap-2">
-                {(['USD', 'BRL'] as const).map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setMMoeda(m)}
-                    className={`px-4 py-2 rounded-lg text-legenda font-semibold border ${
-                      mMoeda === m ? 'border-gold/40 text-gold2 bg-gold/10' : 'border-line2 text-dim bg-card2'
-                    }`}
-                  >
-                    {m}
-                  </button>
-                ))}
+            )}
+          </>
+        ) : (
+          <div className={`${MARGEM} py-4 lg:py-5 flex flex-col gap-4`}>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+              <label className="block">
+                <span className={ROTULO}>Nome</span>
+                <input value={mNome} onChange={(e) => setMNome(e.target.value)} placeholder="CA 11" className={`${CAMPO} w-full`} />
+              </label>
+              <label className="block">
+                <span className={ROTULO}>BM ID (opcional)</span>
+                <input value={mBm} onChange={(e) => setMBm(e.target.value)} inputMode="numeric" className={`${CAMPO} w-full mono`} />
+              </label>
+              <label className="block">
+                <span className={ROTULO}>Account ID</span>
+                <input value={mId} onChange={(e) => setMId(e.target.value)} inputMode="numeric" className={`${CAMPO} w-full mono`} />
+              </label>
+              <div>
+                <span className={ROTULO}>Moeda</span>
+                <Filtros opcoes={MOEDAS} valor={mMoeda} onChange={setMMoeda} />
               </div>
             </div>
+            <div>
+              <Button
+                variante="principal"
+                Icon={Plus}
+                carregando={ocupado === 'manual'}
+                disabled={ocupado !== null || !mId.replace(/\D/g, '')}
+                onClick={salvarManual}
+              >
+                Cadastrar conta
+              </Button>
+            </div>
           </div>
-          <div>
-            <button
-              onClick={salvarManual}
-              disabled={ocupado !== null || !mId.replace(/\D/g, '')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-50"
-            >
-              {ocupado === 'manual' ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
-              Cadastrar conta
-            </button>
+        )}
+
+        {msg && <Recado risco={!msg.ok}>{msg.texto}</Recado>}
+
+        {/* Contas cadastradas */}
+        <div className={`${MARGEM} py-3 border-t border-line flex flex-wrap items-center justify-between gap-2`}>
+          <span className="text-corpo font-medium text-tx">Contas cadastradas</span>
+          <Button
+            variante="discreto"
+            pequeno
+            Icon={RefreshCw}
+            carregando={ocupado === 'redetectar'}
+            disabled={ocupado !== null || cadastro.length === 0}
+            onClick={redetectar}
+          >
+            Re-detectar moedas
+          </Button>
+        </div>
+        {cadastro.length === 0 ? (
+          <div className="border-t border-line">
+            <Vazio>Nenhuma conta cadastrada ainda.</Vazio>
           </div>
-        </div>
-      )}
-
-      {msg && (
-        <div
-          className={`mx-4 lg:mx-5 mb-4 flex items-start gap-3 rounded-lg border px-4 py-3 text-legenda leading-relaxed ${
-            msg.ok ? 'border-grn/40 bg-grn/10 text-dim' : 'border-yel/40 bg-yel/10 text-dim'
-          }`}
-        >
-          {msg.ok ? (
-            <Check size={14} className="text-grn shrink-0 mt-0.5" />
-          ) : (
-            <TriangleAlert size={14} className="text-yel shrink-0 mt-0.5" />
-          )}
-          {msg.texto}
-        </div>
-      )}
-
-      {/* Contas cadastradas */}
-      <div className="border-t border-line px-4 lg:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-legenda text-dim2 leading-snug max-w-[640px]">
-          Moeda detectada automaticamente do Meta. Contas em USD têm o gasto convertido para BRL pela taxa abaixo e não
-          somam o imposto de {numBR(imposto, 1)}%.
-        </span>
-        <button
-          onClick={redetectar}
-          disabled={ocupado !== null || cadastro.length === 0}
-          className="inline-flex items-center gap-2 text-legenda font-semibold text-tx hover:text-gold2 disabled:opacity-50"
-        >
-          <RefreshCw size={13} className={ocupado === 'redetectar' ? 'animate-spin' : ''} />
-          Re-detectar moedas
-        </button>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-corpo">
-          <thead>
-            <tr className="text-dim2 text-legenda uppercase tracking-wide bg-card2">
-              <th className="text-left font-semibold px-4 lg:px-5 py-3">Nome</th>
-              <th className="hidden md:table-cell text-left font-semibold px-3 py-3">BM ID</th>
-              <th className="hidden md:table-cell text-left font-semibold px-3 py-3">Account ID</th>
-              <th className="text-left font-semibold px-2 md:px-3 py-3">Moeda</th>
-              <th className="text-left font-semibold px-2 md:px-3 py-3">Status</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {cadastro.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-dim2">
-                  Nenhuma conta cadastrada ainda.
-                </td>
-              </tr>
-            ) : (
-              cadastro.map((c) => (
-                <tr key={c.id} className="border-t border-line">
-                  <td className="px-4 lg:px-5 py-3">
-                    <div className="font-semibold text-tx">{c.nome}</div>
-                    {c.business && <div className="text-legenda text-dim2">{c.business}</div>}
-                    {/* No celular, BM e Account ID vêm aqui embaixo do nome. */}
-                    <div className="md:hidden text-legenda mono text-dim2 leading-snug">
-                      <div>act_{c.id}</div>
-                      <div>
-                        {c.bm_id ? `BM ${c.bm_id}` : 'sem BM'} ·{' '}
-                        <span className={c.token === 'falta' ? 'text-yel' : ''}>{rotuloToken(c.token)}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="hidden md:table-cell px-3 py-3">
-                    <div className="mono text-legenda text-tx2">{c.bm_id ?? '—'}</div>
-                    <div className={`text-legenda ${c.token === 'falta' ? 'text-yel' : 'text-dim2'}`}>{rotuloToken(c.token)}</div>
-                  </td>
-                  <td className="hidden md:table-cell px-3 py-3 mono text-legenda text-tx2">{c.id}</td>
-                  <td className="px-2 md:px-3 py-3">
-                    <SeloMoeda moeda={c.moeda} />
-                  </td>
-                  <td className="px-2 md:px-3 py-3">
-                    <SeloStatus c={c} />
-                  </td>
-                  <td className="pl-1 pr-3 md:px-4 lg:px-5 py-3 text-right whitespace-nowrap">
-                    {removendo === c.id ? (
-                      <Loader2 size={15} className="inline animate-spin text-dim2" />
-                    ) : confirmar === c.id ? (
-                      <span className="inline-flex items-center gap-2 text-legenda">
-                        <button onClick={() => remover(c.id)} className="font-semibold text-red hover:underline">
-                          Remover
-                        </button>
-                        <button onClick={() => setConfirmar(null)} className="text-dim hover:text-tx">
-                          Cancelar
-                        </button>
-                      </span>
-                    ) : (
-                      <button
-                        onClick={() => setConfirmar(c.id)}
-                        title="Remover do cadastro"
-                        className="inline-grid place-items-center w-8 h-8 rounded-lg text-dim hover:text-red hover:bg-red/10 transition-colors"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    )}
-                  </td>
+        ) : (
+          <div className="overflow-x-auto border-t border-line">
+            <table className="w-full">
+              <thead>
+                <tr>
+                  <th className={`${TH} ${COL1}`}>Nome</th>
+                  <th className={`${TH} px-3`}>BM ID</th>
+                  <th className={`${TH} px-3`}>Account ID</th>
+                  <th className={`${TH} px-3`}>Moeda</th>
+                  <th className={`${TH} px-3`}>Status</th>
+                  <th className={`${TH} ${COLN}`}>
+                    <span className="sr-only">Remover</span>
+                  </th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </Panel>
+              </thead>
+              <tbody>
+                {cadastro.map((c) => {
+                  const st = rotuloStatus(c);
+                  return (
+                    <tr key={c.id} className="border-t border-line">
+                      <td className={`${TD} ${COL1} min-w-40`}>
+                        <div className="font-medium">{c.nome}</div>
+                        {c.business && <div className="text-legenda text-dim2">{c.business}</div>}
+                      </td>
+                      <td className={`${TD} px-3 whitespace-nowrap`}>
+                        <div className="mono text-tx2">{c.bm_id ?? '—'}</div>
+                        <div className={`text-legenda ${c.token === 'falta' ? 'text-yel' : 'text-dim2'}`}>{rotuloToken(c.token)}</div>
+                      </td>
+                      <td className={`${tdCor('text-tx2')} px-3 mono whitespace-nowrap`}>{c.id}</td>
+                      <td className={`${tdCor('text-tx2')} px-3 mono whitespace-nowrap`}>{c.moeda}</td>
+                      <td className={`${tdCor(st.ativa ? 'text-tx2' : 'text-dim2')} px-3 whitespace-nowrap`} title={c.status}>
+                        {st.texto}
+                      </td>
+                      <td className={`${TD} ${COLN} text-right whitespace-nowrap`}>
+                        <Button
+                          variante="discreto"
+                          pequeno
+                          Icon={Trash2}
+                          carregando={removendo === c.id}
+                          onClick={() => setConfirmar(c.id)}
+                          title="Remover do cadastro"
+                          aria-label={`Remover ${c.nome} do cadastro`}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+
+      <ConfirmDialog
+        aberto={confirmar !== null}
+        titulo="Remover a conta do cadastro"
+        mensagem={confirmar ? `${nomeDe(confirmar)} sai do cadastro de contas e da seleção do P&L.` : ''}
+        confirmarLabel="Remover"
+        onConfirmar={() => confirmar && remover(confirmar)}
+        onCancelar={() => setConfirmar(null)}
+      />
+    </>
   );
 }
 
+/** Um número com botão de salvar, numa linha do bloco (o imposto). */
 function CampoNumero(p: {
   rotulo: string;
   ajuda: string;
@@ -973,44 +969,30 @@ function CampoNumero(p: {
   botao: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-card2 px-4 py-4">
-      <div className="text-legenda uppercase tracking-wide font-semibold text-dim2">{p.rotulo}</div>
-      <div className="flex items-center gap-2 mt-2">
+    <div className={`${MARGEM} py-4 border-t border-line flex flex-wrap items-center justify-between gap-3`}>
+      <div className="min-w-0">
+        <div className="text-corpo font-medium text-tx">{p.rotulo}</div>
+        <div className="mt-1 text-legenda text-dim2">{p.ajuda}</div>
+      </div>
+      <div className="flex items-center gap-2">
         <input
           value={p.valor}
           onChange={(e) => p.onChange(e.target.value)}
           inputMode="decimal"
-          className="w-[130px] bg-card border border-line2 rounded-lg px-3 py-2 text-corpo text-tx mono outline-none focus:border-gold/40"
+          aria-label={p.rotulo}
+          className={`${CAMPO} w-20 mono text-right`}
         />
-        <button
+        <span className="text-corpo text-dim">%</span>
+        <Button
+          Icon={p.salvo ? undefined : Save}
+          carregando={p.carregando}
+          disabled={p.salvo || p.desabilitado}
           onClick={p.onSalvar}
-          disabled={p.salvo || p.desabilitado || p.carregando}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-legenda font-semibold ${
-            p.salvo ? 'bg-chip text-dim2' : 'bg-white text-bg'
-          } disabled:cursor-default`}
         >
-          {p.carregando ? <Loader2 size={14} className="animate-spin" /> : p.salvo ? <Check size={14} /> : null}
           {p.salvo ? 'Salvo' : p.botao}
-        </button>
+        </Button>
       </div>
-      <div className="text-legenda text-dim2 mt-2 leading-snug">{p.ajuda}</div>
     </div>
-  );
-}
-
-const CAMPO_TAXA =
-  'bg-card border border-line2 rounded-lg px-3 py-2 text-corpo text-tx mono outline-none focus:border-gold/40 disabled:opacity-50';
-
-function BotaoSalvar({ onClick, desabilitado, ocupado, texto }: { onClick: () => void; desabilitado: boolean; ocupado: boolean; texto: string }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={desabilitado || ocupado}
-      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-legenda font-semibold bg-white text-bg disabled:bg-chip disabled:text-dim2 disabled:cursor-default"
-    >
-      {ocupado && <Loader2 size={14} className="animate-spin" />}
-      {texto}
-    </button>
   );
 }
 
@@ -1030,86 +1012,15 @@ function quandoSalvo(iso?: string): string {
   return d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
-/** Uma linha de "rótulo · valor · desde · Alterar", como no BlueSales. */
-function LinhaCambio(p: {
-  rotulo: string;
-  valor: string;
-  desde?: string | null;
-  qual?: 'spread' | 'iof';
-  atual?: number;
-  hoje: string;
-  ocupado: boolean;
-  desabilitado: boolean;
-  onSalvar?: (qual: 'spread' | 'iof', valor: number, desde: string) => void;
-}) {
-  const [editando, setEditando] = useState(false);
-  const [valor, setValor] = useState('');
-  const [desde, setDesde] = useState(p.hoje);
-  const v = lerNum(valor);
-  const max = p.qual === 'iof' ? 10 : 30;
-  return (
-    <div className="py-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <span className="text-corpo text-dim">{p.rotulo}</span>
-        <span className="flex items-center gap-3">
-          <span className="mono text-corpo font-semibold text-tx">{p.valor}</span>
-          {p.desde && <span className="text-legenda text-dim2">desde {formatData(p.desde)}</span>}
-          {p.qual && p.onSalvar && (
-            <button
-              onClick={() => {
-                setValor(p.atual != null ? numBR(p.atual) : '');
-                setDesde(p.hoje);
-                setEditando((e) => !e);
-              }}
-              disabled={p.desabilitado || p.ocupado}
-              className="px-3 py-2 rounded-lg border border-line2 text-legenda font-semibold text-tx hover:border-gold/40 disabled:opacity-40"
-            >
-              {editando ? 'Cancelar' : 'Alterar'}
-            </button>
-          )}
-        </span>
-      </div>
-      {editando && p.qual && p.onSalvar && (
-        <div className="flex flex-wrap items-center gap-2 mt-3 justify-end">
-          <input
-            value={valor}
-            onChange={(e) => setValor(e.target.value)}
-            inputMode="decimal"
-            autoFocus
-            aria-label={`Novo ${p.rotulo}`}
-            className={`w-[90px] ${CAMPO_TAXA}`}
-          />
-          <span className="text-legenda text-dim">% a partir de</span>
-          <input
-            type="date"
-            value={desde}
-            max={p.hoje}
-            min={INICIO_INTEGRACAO}
-            onChange={(e) => e.target.value && setDesde(e.target.value)}
-            aria-label="Vale a partir de"
-            className={`text-corpo ${CAMPO_TAXA}`}
-          />
-          <BotaoSalvar
-            onClick={() => {
-              p.onSalvar!(p.qual!, v, desde);
-              setEditando(false);
-            }}
-            desabilitado={p.desabilitado || !(valor.trim() !== '' && v >= 0 && v <= max)}
-            ocupado={p.ocupado}
-            texto="Salvar"
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
 /**
  * Câmbio das contas em dólar, como o BlueSales (27/11/2026): PTAX de venda
  * do Banco Central + spread do banco + IOF. Cada dia guarda o câmbio usado
  * (a PTAX do próprio dia, assim que sai por volta das 13h; antes disso e em
  * fim de semana, a do último dia útil); mudar spread ou IOF vale da data
  * escolhida em diante e não mexe nos dias de antes.
+ *
+ * Na tela: uma faixa com a conta de hoje (PTAX, spread, IOF e o câmbio
+ * efetivo), os botões de alterar, o editor aberto e o histórico.
  */
 function CambioDolar(p: {
   hoje: string;
@@ -1145,117 +1056,155 @@ function CambioDolar(p: {
       p.regras.filter((x) => x !== r && (x.em ?? '') < (r.em ?? '')),
     );
   const deAte = (r: RegraDolar): string => {
-    if (!ehPtax(r)) return `taxa fixa R$ ${numBR(r.valor)}`;
+    if (!ehPtax(r)) return `Taxa fixa R$ ${numBR(r.valor)}`;
     const a = antesDe(r);
-    if (!ehPtax(a)) return `${a ? `taxa fixa R$ ${numBR(a.valor)}` : 'taxa fixa'} → PTAX + spread ${numBR(r.spread)}% + IOF ${numBR(r.iof)}%`;
+    if (!ehPtax(a)) return `${a ? `Taxa fixa R$ ${numBR(a.valor)}` : 'Taxa fixa'} → PTAX + spread ${numBR(r.spread)}% + IOF ${numBR(r.iof)}%`;
     const partes = [
-      a.spread !== r.spread ? `spread ${numBR(a.spread)}% → ${numBR(r.spread)}%` : null,
+      a.spread !== r.spread ? `Spread ${numBR(a.spread)}% → ${numBR(r.spread)}%` : null,
       a.iof !== r.iof ? `IOF ${numBR(a.iof)}% → ${numBR(r.iof)}%` : null,
     ].filter(Boolean);
-    return partes.length ? partes.join(' · ') : `spread ${numBR(r.spread)}% · IOF ${numBR(r.iof)}%`;
+    return partes.length ? partes.join(' · ') : `Spread ${numBR(r.spread)}% · IOF ${numBR(r.iof)}%`;
   };
 
+  // Editor de spread ou IOF: vale a partir do dia escolhido.
+  const [editando, setEditando] = useState<'spread' | 'iof' | null>(null);
+  const [valor, setValor] = useState('');
+  const [desde, setDesde] = useState(p.hoje);
+  const v = lerNum(valor);
+  const max = editando === 'iof' ? 10 : 30;
+  const abrir = (qual: 'spread' | 'iof') => {
+    const atual = ptaxHoje?.[qual];
+    setValor(atual != null ? numBR(atual) : '');
+    setDesde(p.hoje);
+    setEditando((e) => (e === qual ? null : qual));
+  };
+
+  const desdeSpread = desdeDe('spread');
+  const desdeIof = desdeDe('iof');
+  const ptaxAtrasada = Boolean(ptaxHoje && vigente && vigente.data < p.hoje);
+
   return (
-    <div className="mx-4 lg:mx-5 mt-4 mb-4">
-      <div className="text-corpo font-semibold text-tx">Câmbio das contas em dólar</div>
-      <div className="text-legenda text-dim2 mt-0.5">
-        Cada dia guarda o câmbio usado. Mudar spread ou IOF vale da data escolhida em diante; os dias anteriores não
-        mudam.
+    <>
+      {/* A conta de hoje: PTAX + spread + IOF = câmbio efetivo */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 -ml-px -mt-px">
+        <Stat
+          label="PTAX de venda"
+          value={vigente ? `R$ ${numBR(vigente.venda, 4)}` : '—'}
+          sub={
+            vigente
+              ? `${quandoPtax(vigente)}${ptaxAtrasada ? ', a de hoje sai por volta das 13h' : ''}`
+              : p.cambio?.erro
+                ? 'Banco Central sem resposta agora'
+                : undefined
+          }
+        />
+        <Stat
+          label="Spread do banco"
+          value={ptaxHoje ? pctBR(ptaxHoje.spread) : '—'}
+          sub={desdeSpread ? `Desde ${formatData(desdeSpread)}` : undefined}
+        />
+        <Stat label="IOF" value={ptaxHoje ? pctBR(ptaxHoje.iof) : '—'} sub={desdeIof ? `Desde ${formatData(desdeIof)}` : undefined} />
+        <Stat
+          label="Câmbio efetivo hoje"
+          value={p.cambio?.hoje != null ? `R$ ${numBR(p.cambio.hoje, 4)}` : '—'}
+          sub={ptaxHoje ? 'PTAX + spread + IOF' : regraHoje ? 'Taxa fixa' : undefined}
+          tom="marca"
+        />
       </div>
-      <div className="mt-3 rounded-xl border border-line bg-card2 px-4 py-2 divide-y divide-line/70">
-        <div className="py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="text-corpo text-dim">Cotação do dia (PTAX · Banco Central)</span>
-          {vigente ? (
-            <span className="flex items-baseline gap-2">
-              <span className="mono text-corpo font-semibold text-tx">R$ {numBR(vigente.venda, 4)}</span>
-              <span className="text-legenda text-dim2">{quandoPtax(vigente)}</span>
-            </span>
-          ) : (
-            <span className="text-legenda text-yel">{p.cambio?.erro ? 'Banco Central sem resposta agora' : '—'}</span>
-          )}
-        </div>
-        <div>
-          <LinhaCambio
-            rotulo="Spread do banco"
-            valor={ptaxHoje ? pctBR(ptaxHoje.spread) : '—'}
-            desde={desdeDe('spread')}
-            qual="spread"
-            atual={ptaxHoje?.spread}
-            hoje={p.hoje}
-            ocupado={p.ocupado}
-            desabilitado={p.desabilitado}
-            onSalvar={p.onSalvar}
+
+      <div className={`${MARGEM} py-3 border-t border-line flex flex-wrap items-center gap-2`}>
+        <Button pequeno Icon={Pencil} disabled={p.desabilitado || p.ocupado} onClick={() => abrir('spread')} aria-expanded={editando === 'spread'}>
+          Alterar spread
+        </Button>
+        <Button pequeno Icon={Pencil} disabled={p.desabilitado || p.ocupado} onClick={() => abrir('iof')} aria-expanded={editando === 'iof'}>
+          Alterar IOF
+        </Button>
+      </div>
+
+      {editando && (
+        <div className={`${MARGEM} py-3 border-t border-line flex flex-wrap items-center gap-2`}>
+          <span className="text-corpo text-tx">{editando === 'spread' ? 'Novo spread' : 'Novo IOF'}</span>
+          <input
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+            inputMode="decimal"
+            autoFocus
+            aria-label={editando === 'spread' ? 'Novo spread do banco' : 'Novo IOF'}
+            className={`${CAMPO} w-20 mono text-right`}
           />
-          <LinhaCambio
-            rotulo="IOF"
-            valor={ptaxHoje ? pctBR(ptaxHoje.iof) : '—'}
-            desde={desdeDe('iof')}
-            qual="iof"
-            atual={ptaxHoje?.iof}
-            hoje={p.hoje}
-            ocupado={p.ocupado}
-            desabilitado={p.desabilitado}
-            onSalvar={p.onSalvar}
+          <span className="text-corpo text-dim">% a partir de</span>
+          <input
+            type="date"
+            value={desde}
+            max={p.hoje}
+            min={INICIO_INTEGRACAO}
+            onChange={(e) => e.target.value && setDesde(e.target.value)}
+            aria-label="Vale a partir de"
+            className={`${CAMPO} mono`}
           />
+          <Button
+            variante="principal"
+            Icon={Save}
+            carregando={p.ocupado}
+            disabled={p.desabilitado || !(valor.trim() !== '' && v >= 0 && v <= max)}
+            onClick={() => {
+              p.onSalvar(editando, v, desde);
+              setEditando(null);
+            }}
+          >
+            Salvar
+          </Button>
+          <Button variante="discreto" onClick={() => setEditando(null)}>
+            Cancelar
+          </Button>
         </div>
-        <div className="py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="text-corpo text-dim">Câmbio efetivo hoje</span>
-          <span className="mono text-corpo font-semibold text-tx">
-            {p.cambio?.hoje != null ? `R$ ${numBR(p.cambio.hoje, 4)}` : '—'}
-          </span>
-        </div>
-        {regraHoje && !ehPtax(regraHoje) && (
-          <div className="py-3 text-legenda text-dim2 leading-relaxed">
-            Hoje vale a taxa fixa de <b className="text-dim">R$ {numBR(regraHoje.valor)}</b>
-            {regraHoje.desde !== SEMPRE && <> (desde {formatData(regraHoje.desde)})</>}. Ao salvar spread ou IOF, o dólar
-            passa a ser a PTAX do Banco Central + spread + IOF a partir da data escolhida.
-          </div>
-        )}
-        {ptaxHoje && vigente && vigente.data < p.hoje && (
-          <div className="py-3 text-legenda text-dim2 leading-relaxed">
-            A PTAX de hoje sai por volta das 13h; até lá o gasto de hoje usa a de {quandoPtax(vigente)} e troca sozinho na
-            próxima sincronização.
-          </div>
-        )}
-        <details className="py-3 group">
-          <summary className="cursor-pointer list-none text-legenda text-dim hover:text-tx select-none inline-flex items-center gap-1">
-            <ChevronRight size={13} className="transition-transform group-open:rotate-90" />
-            Histórico de alterações
-          </summary>
-          {historico.length === 0 ? (
-            <div className="text-legenda text-dim2 mt-2">Nenhuma alteração ainda.</div>
-          ) : (
-            <div className="mt-2 flex flex-col gap-2">
-              {historico.map((r, i) => (
-                <div key={`${r.desde}-${ehPtax(r) ? r.em ?? i : i}`} className="flex items-start justify-between gap-3 text-legenda">
-                  <span className="text-dim leading-snug">
-                    {ehPtax(r) && (r.por || r.em) && (
-                      <>
-                        {[r.por, quandoSalvo(r.em)].filter(Boolean).join(' · ')} ·{' '}
-                      </>
-                    )}
-                    {deAte(r)} ·{' '}
-                    {r.desde === SEMPRE ? 'antes de tudo' : `vale a partir de ${formatData(r.desde)}`}
-                  </span>
-                  {r.desde !== SEMPRE ? (
-                    <button
-                      onClick={() => p.onRemover(r.desde, r.em)}
-                      disabled={p.ocupado || p.desabilitado}
-                      title="Desfazer esta alteração (os dias voltam para o câmbio de antes)"
-                      className="grid place-items-center w-6 h-6 shrink-0 rounded-lg text-dim2 hover:text-red hover:bg-red/10 disabled:opacity-40"
-                    >
-                      <X size={13} />
-                    </button>
-                  ) : (
-                    <span className="w-6 shrink-0" />
-                  )}
+      )}
+
+      {regraHoje && !ehPtax(regraHoje) && (
+        <Recado>
+          Hoje vale a taxa fixa de R$ {numBR(regraHoje.valor)}
+          {regraHoje.desde !== SEMPRE && <> (desde {formatData(regraHoje.desde)})</>}. Salvar spread ou IOF troca para PTAX
+          + spread + IOF a partir da data escolhida.
+        </Recado>
+      )}
+
+      <details className="group border-t border-line">
+        <summary
+          className={`${MARGEM} py-3 cursor-pointer list-none select-none flex items-center gap-2 text-corpo text-dim hover:text-tx transition-colors`}
+        >
+          <ChevronRight size={14} className="text-dim2 transition-transform group-open:rotate-90" />
+          Histórico de alterações
+        </summary>
+        {historico.length === 0 ? (
+          <div className={`${MARGEM} pb-3 text-corpo text-dim2`}>Nenhuma alteração ainda.</div>
+        ) : (
+          <div className="border-t border-line divide-y divide-line">
+            {historico.map((r, i) => (
+              <div key={`${r.desde}-${ehPtax(r) ? r.em ?? i : i}`} className={`${MARGEM} py-2 flex items-center justify-between gap-3`}>
+                <div className="min-w-0">
+                  <div className="text-corpo text-tx">{deAte(r)}</div>
+                  <div className="text-legenda text-dim2">
+                    {r.desde === SEMPRE ? 'Antes de tudo' : `Vale a partir de ${formatData(r.desde)}`}
+                    {ehPtax(r) && (r.por || r.em) && ` · ${[r.por, quandoSalvo(r.em)].filter(Boolean).join(' · ')}`}
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </details>
-      </div>
-    </div>
+                {r.desde !== SEMPRE && (
+                  <Button
+                    variante="discreto"
+                    pequeno
+                    Icon={Trash2}
+                    disabled={p.ocupado || p.desabilitado}
+                    onClick={() => p.onRemover(r.desde, r.em)}
+                    title="Desfazer esta alteração (os dias voltam para o câmbio de antes)"
+                    aria-label="Desfazer esta alteração"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </details>
+    </>
   );
 }
 
@@ -1272,101 +1221,103 @@ function DolarDoDia(p: {
   const v = lerNum(valor);
   const lista = Object.entries(p.dias).sort((a, b) => b[0].localeCompare(a[0]));
   return (
-    <div className="mx-4 lg:mx-5 mb-4 rounded-xl border border-line bg-card2 px-4 py-4">
-      <div className="text-legenda uppercase tracking-wide font-semibold text-dim2">Dólar de um dia (valor exato do cartão)</div>
-      <div className="flex flex-wrap items-center gap-2 mt-2">
-        <input
-          type="date"
-          value={dia}
-          max={p.hoje}
-          min={INICIO_INTEGRACAO}
-          onChange={(e) => e.target.value && setDia(e.target.value)}
-          aria-label="Dia"
-          disabled={p.desabilitado}
-          className={`text-corpo ${CAMPO_TAXA}`}
-        />
-        <input
-          value={valor}
-          onChange={(e) => setValor(e.target.value)}
-          inputMode="decimal"
-          placeholder={p.dias[dia] ? numBR(p.dias[dia]) : '6,12'}
-          aria-label="Dólar do dia"
-          disabled={p.desabilitado}
-          className={`w-[100px] ${CAMPO_TAXA}`}
-        />
-        <BotaoSalvar
-          onClick={() => {
-            p.onSalvar(dia, v);
-            setValor('');
-          }}
-          desabilitado={p.desabilitado || !(v > 0 && v <= 50)}
-          ocupado={p.ocupado}
-          texto="Salvar dia"
-        />
-      </div>
-      <div className="text-legenda text-dim2 mt-2 leading-snug">
-        Vale só para esse dia e passa na frente do câmbio acima — use para o dólar que o cartão cobrou de verdade.
+    <>
+      <div className={`${MARGEM} py-4 border-t border-line flex flex-wrap items-center justify-between gap-3`}>
+        <div className="min-w-0">
+          <div className="text-corpo font-medium text-tx">Dólar de um dia</div>
+          <div className="mt-1 text-legenda text-dim2">O valor exato que o cartão cobrou. Vale só nesse dia, no lugar do câmbio acima.</div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="date"
+            value={dia}
+            max={p.hoje}
+            min={INICIO_INTEGRACAO}
+            onChange={(e) => e.target.value && setDia(e.target.value)}
+            aria-label="Dia"
+            disabled={p.desabilitado}
+            className={`${CAMPO} mono disabled:opacity-50`}
+          />
+          <input
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+            inputMode="decimal"
+            placeholder={p.dias[dia] ? numBR(p.dias[dia]) : '6,12'}
+            aria-label="Dólar do dia"
+            disabled={p.desabilitado}
+            className={`${CAMPO} w-24 mono text-right disabled:opacity-50`}
+          />
+          <Button
+            Icon={Save}
+            carregando={p.ocupado}
+            disabled={p.desabilitado || !(v > 0 && v <= 50)}
+            onClick={() => {
+              p.onSalvar(dia, v);
+              setValor('');
+            }}
+          >
+            Salvar dia
+          </Button>
+        </div>
       </div>
       {lista.length > 0 && (
-        <div className="mt-3 rounded-lg border border-line bg-card divide-y divide-line/70">
+        <div className="border-t border-line divide-y divide-line">
           {lista.map(([d, valorDia]) => (
-            <div key={d} className="flex items-center justify-between gap-3 px-3 py-2 text-legenda">
-              <span className="text-dim">{formatData(d)}</span>
+            <div key={d} className={`${MARGEM} py-2 flex items-center justify-between gap-3`}>
+              <span className="mono text-corpo text-dim">{formatData(d)}</span>
               <span className="flex items-center gap-2">
-                <span className="mono font-semibold text-tx">R$ {numBR(valorDia)}</span>
-                <button
-                  onClick={() => p.onSalvar(d, null)}
+                <span className="mono text-corpo text-tx whitespace-nowrap">R$ {numBR(valorDia)}</span>
+                <Button
+                  variante="discreto"
+                  pequeno
+                  Icon={Trash2}
                   disabled={p.ocupado || p.desabilitado}
-                  title="Tirar (o dia volta para a taxa de cima)"
-                  className="grid place-items-center w-6 h-6 rounded-lg text-dim2 hover:text-red hover:bg-red/10 disabled:opacity-40"
-                >
-                  <X size={13} />
-                </button>
+                  onClick={() => p.onSalvar(d, null)}
+                  title="Tirar (o dia volta para o câmbio de cima)"
+                  aria-label={`Tirar o dólar de ${formatData(d)}`}
+                />
               </span>
             </div>
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
-/** Resultado de uma sincronização ou comparação com o Meta. */
+/** Resultado de uma sincronização ou comparação com o Meta (linhas do bloco Sincronização). */
 function ResultadoMeta({ r }: { r: RespostaMeta }) {
   if (!r.ok) {
     return (
-      <div className="flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-legenda text-dim leading-relaxed">
-        <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
-        <span>
-          {r.configurado === false ? (
-            <>
-              <b className="text-yel">Falta ligar a dashboard ao Meta.</b> {r.aviso}. Depois de corrigir na Vercel, faça
-              o Redeploy e espere ficar Ready.
-            </>
-          ) : (
-            r.aviso
-          )}
-        </span>
-      </div>
+      <Recado risco>
+        {r.configurado === false ? (
+          <>
+            <span className="font-semibold">Falta ligar a dashboard ao Meta.</span> {r.aviso}. Depois de corrigir na
+            Vercel, faça o Redeploy e espere ficar Ready.
+          </>
+        ) : (
+          r.aviso
+        )}
+      </Recado>
     );
   }
   const brl = (v: number) => formatBRL(reaisToCents(v));
   return (
-    <div className="rounded-xl border border-line overflow-hidden">
-      <div className="px-4 py-3 text-legenda text-dim bg-card2 border-b border-line">
+    <div className="border-t border-line">
+      <div className={`${MARGEM} py-3 text-legenda text-dim`}>
         {r.simulado
-          ? 'Comparação — nada foi gravado. "Na dashboard" é o valor lançado hoje em cada dia.'
+          ? 'Comparação: nada foi gravado. Na dashboard é o valor lançado hoje em cada dia.'
           : 'Sincronizado: estes valores já estão na dashboard.'}
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-legenda min-w-[520px]">
+        <table className="w-full">
           <thead>
-            <tr className="text-dim2 text-legenda uppercase tracking-wide">
-              <th className="text-left font-semibold px-4 py-2">Data</th>
-              <th className="text-right font-semibold px-4 py-2">No Meta</th>
-              <th className="text-right font-semibold px-4 py-2">Em R$</th>
-              <th className="text-right font-semibold px-4 py-2">{r.simulado ? 'Na dashboard' : 'Antes'}</th>
-              <th className="text-right font-semibold px-4 py-2">Diferença</th>
+            <tr>
+              <th className={`${TH} ${COL1}`}>Data</th>
+              <th className={`${TH} px-3 text-right`}>No Meta</th>
+              <th className={`${TH} px-3 text-right`}>Em R$</th>
+              <th className={`${TH} px-3 text-right`}>{r.simulado ? 'Na dashboard' : 'Antes'}</th>
+              <th className={`${TH} ${COLN} text-right`}>Diferença</th>
             </tr>
           </thead>
           <tbody>
@@ -1374,8 +1325,8 @@ function ResultadoMeta({ r }: { r: RespostaMeta }) {
               const dif = Math.round((d.reais - d.na_dashboard) * 100) / 100;
               return (
                 <tr key={d.data} className="border-t border-line">
-                  <td className="px-4 py-2 text-tx">{formatData(d.data)}</td>
-                  <td className="px-4 py-2 text-right mono text-dim">
+                  <td className={`${TD} ${COL1} mono whitespace-nowrap`}>{formatData(d.data)}</td>
+                  <td className={`${tdCor('text-dim')} px-3 text-right mono whitespace-nowrap`}>
                     {d.partes.length === 0
                       ? '—'
                       : d.partes
@@ -1386,9 +1337,12 @@ function ResultadoMeta({ r }: { r: RespostaMeta }) {
                           )
                           .join(' + ')}
                   </td>
-                  <td className="px-4 py-2 text-right mono text-tx font-semibold">{brl(d.reais)}</td>
-                  <td className="px-4 py-2 text-right mono text-dim">{brl(d.na_dashboard)}</td>
-                  <td className={`px-4 py-2 text-right mono ${dif === 0 ? 'text-grn' : 'text-yel'}`}>
+                  <td className={`${TD} px-3 text-right mono font-medium whitespace-nowrap`}>{brl(d.reais)}</td>
+                  <td className={`${tdCor('text-dim')} px-3 text-right mono whitespace-nowrap`}>{brl(d.na_dashboard)}</td>
+                  {/* Âmbar só na comparação, quando não bate (risco). */}
+                  <td
+                    className={`${tdCor(dif === 0 ? 'text-dim' : r.simulado ? 'text-yel' : 'text-tx')} ${COLN} text-right mono whitespace-nowrap`}
+                  >
                     {dif === 0 ? 'igual' : `${dif > 0 ? '+' : ''}${brl(dif)}`}
                   </td>
                 </tr>

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { useData } from '@/store/DataProvider';
 import { PALETA_CATEGORIAS, corDaCategoria } from '@/lib/cores';
+import { Button, CAMPO, Chave } from '@/components/ui';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 
 // Só tons da marca: escala do dourado e neutros quentes.
 const CORES = PALETA_CATEGORIAS;
@@ -32,113 +34,104 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
     setNovoNome('');
   }
 
+  const aExcluir = confirmar ? categorias.find((c) => c.id === confirmar) : undefined;
+  const usosAExcluir = confirmar ? usos(confirmar) : 0;
+
   return (
-    <div
-      className={`fixed inset-0 z-50 transition-opacity ${aberto ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-      onClick={onClose}
-    >
+    <div className={`fixed inset-0 z-50 ${aberto ? '' : 'invisible pointer-events-none'}`} onClick={onClose}>
       <div className="absolute inset-0 bg-black/50" />
       <div
-        className={`absolute top-0 right-0 h-full w-full max-w-[400px] bg-card border-l border-line2 flex flex-col transition-transform ${
-          aberto ? 'translate-x-0' : 'translate-x-full'
+        role="dialog"
+        aria-modal="true"
+        aria-label="Gerenciar categorias"
+        className={`absolute top-0 right-0 h-full w-full max-w-sm bg-card border-l border-line2 flex flex-col shadow-lg ${
+          aberto ? '' : 'translate-x-full'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-line shrink-0">
-          <h3 className="m-0 text-titulo font-semibold">Gerenciar categorias</h3>
-          <button onClick={onClose} className="text-dim2 hover:text-tx">
+          <h3 className="m-0 text-titulo font-semibold text-tx">Gerenciar categorias</h3>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="text-dim2 hover:text-tx transition-colors">
             <X size={18} />
           </button>
         </div>
 
         <div className="p-5 border-b border-line shrink-0">
-          <div className="text-legenda text-dim2 font-medium mb-2 uppercase tracking-wide">Nova categoria</div>
-          <div className="flex gap-2 mb-2">
+          <label htmlFor="nova-categoria" className="block text-legenda font-medium text-dim mb-2">
+            Nova categoria
+          </label>
+          <div className="flex gap-2 mb-3">
             <input
+              id="nova-categoria"
               value={novoNome}
               onChange={(e) => setNovoNome(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && criar()}
               placeholder="Nome da categoria"
-              className="flex-1 bg-card2 border border-line2 rounded-lg px-3 py-2 text-tx text-corpo outline-none focus:border-gold placeholder:text-dim2"
+              className={`${CAMPO} flex-1 min-w-0`}
             />
-            <button
-              onClick={criar}
-              className="inline-flex items-center gap-1 px-3 rounded-lg text-ongold text-corpo font-semibold bg-gold"
-            >
-              <Plus size={15} />
-            </button>
+            <Button variante="principal" Icon={Plus} onClick={criar}>
+              Adicionar
+            </Button>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Cor da nova categoria">
             {CORES.map((c) => (
               <button
                 key={c}
+                type="button"
                 onClick={() => setNovaCor(c)}
-                className={`w-5 h-5 rounded-full transition-transform ${novaCor === c ? 'ring-2 ring-white/70 scale-110' : ''}`}
+                aria-pressed={novaCor === c}
+                aria-label={`Cor ${c}`}
+                className={`w-5 h-5 rounded-full ${novaCor === c ? 'ring-2 ring-tx ring-offset-2 ring-offset-card' : ''}`}
                 style={{ background: c }}
               />
             ))}
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3">
-          {categorias.map((cat) => {
-            const n = usos(cat.id);
-            if (confirmar === cat.id) {
-              return (
-                <div key={cat.id} className="px-3 py-3 rounded-lg border border-red/40 bg-red/10 mb-1">
-                  <div className="text-legenda text-tx font-semibold mb-1">Excluir “{cat.nome}”?</div>
-                  <div className="text-legenda text-dim mb-3">
-                    {n > 0
-                      ? `${n} lançamento${n > 1 ? 's' : ''} ficará${n > 1 ? 'ão' : ''} sem categoria (o valor continua no P&L).`
-                      : 'Nenhum lançamento usa esta categoria.'}
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => excluir(cat.id)}
-                      className="px-3 py-2 rounded-lg text-legenda font-semibold text-white bg-red/80 hover:bg-red"
-                    >
-                      Excluir
-                    </button>
-                    <button
-                      onClick={() => setConfirmar(null)}
-                      className="px-3 py-2 rounded-lg text-legenda font-semibold text-dim border border-line2 hover:text-tx"
-                    >
-                      Cancelar
-                    </button>
-                  </div>
-                </div>
-              );
-            }
-            return (
-              <div key={cat.id} className="group flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-card2">
-                <span className="w-3 h-3 rounded-full shrink-0" style={{ background: corDaCategoria(cat.cor, categorias.indexOf(cat)) }} />
-                <input
-                  value={cat.nome}
-                  onChange={(e) => updateCategoria(cat.id, { nome: e.target.value })}
-                  className={`flex-1 min-w-0 bg-transparent text-corpo outline-none border-b border-transparent focus:border-line2 ${
-                    cat.ativo ? 'text-tx' : 'text-dim2 line-through'
-                  }`}
+        <div className="flex-1 overflow-y-auto py-2">
+          {categorias.map((cat) => (
+            <div key={cat.id} className="flex items-center gap-3 px-5 py-2 hover:bg-hover transition-colors">
+              <span className="w-3 h-3 rounded-full shrink-0" style={{ background: corDaCategoria(cat.cor, categorias.indexOf(cat)) }} />
+              <input
+                value={cat.nome}
+                onChange={(e) => updateCategoria(cat.id, { nome: e.target.value })}
+                aria-label="Nome da categoria"
+                className={`flex-1 min-w-0 bg-transparent text-corpo outline-none border-b border-transparent focus:border-line2 ${
+                  cat.ativo ? 'text-tx' : 'text-dim2 line-through'
+                }`}
+              />
+              <span title={cat.ativo ? 'Ativa' : 'Desativada'} className="shrink-0 inline-flex">
+                <Chave
+                  ligada={cat.ativo}
+                  onChange={(v) => updateCategoria(cat.id, { ativo: v })}
+                  label={<span className="sr-only">{cat.ativo ? 'Ativa' : 'Desativada'}</span>}
                 />
-                <label className="inline-flex items-center cursor-pointer shrink-0" title={cat.ativo ? 'Ativa' : 'Desativada'}>
-                  <input
-                    type="checkbox"
-                    className="peer sr-only"
-                    checked={cat.ativo}
-                    onChange={(e) => updateCategoria(cat.id, { ativo: e.target.checked })}
-                  />
-                  <span className="w-[29px] h-4 rounded-full bg-line2 relative transition-colors peer-checked:bg-grn/70 after:content-[''] after:absolute after:top-[2.5px] after:left-[2.5px] after:w-[11px] after:h-[11px] after:rounded-full after:bg-dim2 after:transition-all peer-checked:after:left-[15px] peer-checked:after:bg-white" />
-                </label>
-                <button
-                  onClick={() => setConfirmar(cat.id)}
-                  title="Excluir categoria"
-                  className="shrink-0 grid place-items-center w-7 h-7 rounded-lg text-dim2 hover:text-red hover:bg-red/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            );
-          })}
+              </span>
+              <button
+                type="button"
+                onClick={() => setConfirmar(cat.id)}
+                title="Excluir categoria"
+                aria-label="Excluir categoria"
+                className="shrink-0 grid place-items-center w-7 h-7 rounded-lg text-dim2 hover:text-tx hover:bg-hover transition-colors"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          ))}
         </div>
+
+        {/* Dentro do painel: o clique no fundo do diálogo não fecha a gaveta. */}
+        <ConfirmDialog
+          aberto={!!aExcluir}
+          titulo={`Excluir "${aExcluir?.nome ?? ''}"?`}
+          mensagem={
+            usosAExcluir > 0
+              ? `${usosAExcluir} lançamento${usosAExcluir > 1 ? 's' : ''} ficará${usosAExcluir > 1 ? 'ão' : ''} sem categoria (o valor continua no P&L).`
+              : 'Nenhum lançamento usa esta categoria.'
+          }
+          onConfirmar={() => confirmar && excluir(confirmar)}
+          onCancelar={() => setConfirmar(null)}
+        />
       </div>
     </div>
   );

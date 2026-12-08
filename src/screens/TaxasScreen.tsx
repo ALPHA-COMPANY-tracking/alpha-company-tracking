@@ -1,13 +1,19 @@
 import { useMemo, useState } from 'react';
-import { Check, Info, Pencil, Receipt, RotateCcw, X, Zap } from 'lucide-react';
+import { Check, Pencil, RotateCcw, X } from 'lucide-react';
 import type { AfterpayDaily, Periodo } from '@/types';
 import { formatBRL, reaisToCents } from '@/lib/money';
-import { diasDaTabelaDeTaxas, pagamentosPorDia } from '@/lib/taxas';
+import { diasDaTabelaDeTaxas, pagamentosPorDia, type TaxaDoDia } from '@/lib/taxas';
 import { ehBoleto, TAXA_BOLETO } from '@/lib/custosConfig';
-import { hojeIso } from '@/lib/dates';
+import { formatPeriodo, hojeIso } from '@/lib/dates';
 import { useData } from '@/store/DataProvider';
-import { Panel } from '@/components/ui';
+import { ComoCalculamos, Faixa, PageTitle, Panel, Stat, TD, TH, Vazio } from '@/components/ui';
 import { MoneyInput } from '@/components/MoneyInput';
+
+/** Célula de tabela: a primeira e a última coluna ficam na margem do bloco. */
+const CEL = 'px-3 first:pl-4 lg:first:pl-5 last:pr-4 lg:last:pr-5';
+
+/** Botão só com ícone, dentro da linha da tabela. */
+const BOTAO_ICONE = 'grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover transition-colors';
 
 /** 'YYYY-MM-DD' → 'DD/MM'. */
 function diaMes(iso: string): string {
@@ -19,6 +25,22 @@ function diaMes(iso: string): string {
 function diaDaSemana(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+}
+
+/**
+ * De onde veio a taxa do dia, em poucas palavras (coluna Origem). Antes era
+ * um raio verde + "veio do BlueSales" repetido em cada um dos 30 dias.
+ */
+function origem(l: TaxaDoDia): string {
+  if (l.fonte === 'pagamento') {
+    // Só mostra a conta quando nem todo pagamento do dia trouxe a taxa.
+    return l.qtd_com_taxa < l.qtd_pagamentos ? `BlueSales · ${l.qtd_com_taxa} de ${l.qtd_pagamentos}` : 'BlueSales';
+  }
+  if (l.fonte === 'regra') {
+    return l.qtd_com_taxa === 0 ? 'Automática · sem boleto' : `Automática · ${l.qtd_com_taxa} boleto${l.qtd_com_taxa === 1 ? '' : 's'}`;
+  }
+  if (l.fonte === 'dia') return 'Lançada à mão';
+  return '—';
 }
 
 function zeroDaily(data: string): AfterpayDaily {
@@ -44,6 +66,7 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
   const total = linhas.reduce((s, l) => s + l.cents, 0);
   const pagamentos = linhas.reduce((s, l) => s + l.qtd_pagamentos, 0);
   const boletos = [...porDia.values()].flat().filter(ehBoleto).length;
+  const taxaBoleto = formatBRL(reaisToCents(TAXA_BOLETO));
 
   function abrir(data: string, cents: number) {
     setEditando(data);
@@ -66,50 +89,47 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
   }
 
   return (
-    <div className="flex flex-col gap-5 w-full">
-      <div>
-        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Taxas de Plataforma</h1>
-        <p className="text-corpo text-dim mt-0.5">
-          O que o BlueSales cobrou sobre os pagamentos — não tem relação com anúncios
-        </p>
-      </div>
+    <div className="flex flex-col gap-4 lg:gap-5">
+      <PageTitle title="Taxas de plataforma" sub={formatPeriodo(periodo.inicio, periodo.fim)} />
 
-      {/* Resumo */}
-      <div className="grid grid-cols-3 gap-2 lg:gap-4">
-        <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Taxa no período</div>
-          <div className="mono text-titulo lg:text-numero font-semibold text-red truncate">{formatBRL(total)}</div>
-          <div className="text-legenda lg:text-legenda text-dim2 mt-1">deduzida da receita</div>
-        </div>
-        <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Pagamentos</div>
-          <div className="mono text-titulo lg:text-numero font-semibold text-grn">{pagamentos}</div>
-          <div className="text-legenda lg:text-legenda text-dim2 mt-1">aprovados no período</div>
-        </div>
-        <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Boletos pagos</div>
-          <div className="mono text-titulo lg:text-numero font-semibold text-gold2">{boletos}</div>
-          <div className="text-legenda lg:text-legenda text-dim2 mt-1">× {formatBRL(reaisToCents(TAXA_BOLETO))} de taxa cada</div>
-        </div>
-      </div>
+      {/* Taxa é custo esperado: fica sem vermelho. O total é o destaque dourado da tela. */}
+      <Faixa cols="grid-cols-1 sm:grid-cols-3">
+        <Stat label="Taxa no período" value={formatBRL(total)} tom="marca" sub="Deduzida da receita" />
+        <Stat label="Pagamentos aprovados" value={pagamentos} />
+        <Stat label="Boletos pagos" value={boletos} sub={`${taxaBoleto} de taxa cada`} />
+      </Faixa>
 
-      <Panel title="Taxa por dia" hint="automática pelos boletos · o lápis corrige um dia">
+      <Panel
+        title="Taxa por dia"
+        info={
+          <>
+            <p className="m-0">
+              Origem: BlueSales quando a taxa veio junto com o pagamento (esse dia não se edita aqui); automática quando é
+              calculada pelos boletos pagos no dia; lançada à mão quando foi corrigida no lápis.
+            </p>
+            <p className="m-0">O lápis corrige a taxa de um dia e a seta volta o dia para o automático.</p>
+          </>
+        }
+      >
         <div className="overflow-x-auto">
-          <table className="w-full text-corpo min-w-[330px] sm:min-w-[640px]">
+          <table className="w-full whitespace-nowrap">
             <thead>
-              <tr className="text-dim2 text-legenda uppercase tracking-wide">
-                <th className="text-left font-semibold px-3 lg:px-5 py-3">Data</th>
-                <th className="text-right font-semibold px-2 sm:px-3 lg:px-5 py-3">Pagamentos</th>
-                <th className="hidden sm:table-cell text-right font-semibold px-3 lg:px-5 py-3">Receita do dia</th>
-                <th className="text-right font-semibold px-3 lg:px-5 py-3">Taxa</th>
-                <th className="text-right font-semibold px-3 lg:px-5 py-3">Ações</th>
+              <tr className="border-b border-line">
+                <th className={`${TH} ${CEL}`}>Data</th>
+                <th className={`${TH} ${CEL} text-right`}>Pagamentos</th>
+                <th className={`${TH} ${CEL} text-right`}>Receita do dia</th>
+                <th className={`${TH} ${CEL} text-right`}>Taxa</th>
+                <th className={`${TH} ${CEL}`}>Origem</th>
+                <th className={`${TH} ${CEL}`}>
+                  <span className="sr-only">Ações</span>
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-line">
               {linhas.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-10 text-center text-dim2">
-                    Nenhum pagamento aprovado neste período.
+                  <td colSpan={6}>
+                    <Vazio>Nenhum pagamento aprovado neste período.</Vazio>
                   </td>
                 </tr>
               ) : (
@@ -120,89 +140,68 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
                   // o valor está preso a cada pagamento.
                   const doBlueSales = l.fonte === 'pagamento';
                   const futuro = l.data > hoje;
+                  const ehHoje = l.data === hoje;
                   // Lançado à mão num dia com pagamento: dá para voltar à regra.
                   const podeVoltar = l.fonte === 'dia' && l.qtd_pagamentos > 0;
                   return (
                     <tr
                       key={l.data}
-                      className={`border-t border-line hover:bg-hover ${futuro ? 'opacity-40' : ''} ${
-                        l.data === hoje ? 'bg-gold/10' : ''
-                      }`}
+                      className={`transition-colors ${futuro ? 'opacity-40' : ''} ${ehHoje ? 'bg-card2' : 'hover:bg-hover'}`}
                     >
-                      <td className="px-3 lg:px-5 py-3 lg:py-4 whitespace-nowrap">
-                        <span className="text-tx font-medium">{diaMes(l.data)}</span>
+                      <td className={`${TD} ${CEL}`}>
+                        <span className="mono">{diaMes(l.data)}</span>
                         <span className="ml-2 text-legenda text-dim2">{diaDaSemana(l.data)}</span>
-                        {l.data === hoje && <span className="ml-2 text-legenda font-semibold text-gold uppercase tracking-wide">hoje</span>}
+                        {ehHoje && <span className="ml-2 text-legenda font-medium text-tx">Hoje</span>}
                       </td>
-                      <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4 text-right text-dim mono">{l.qtd_pagamentos}</td>
-                      <td className="hidden sm:table-cell px-3 lg:px-5 py-4 lg:py-4 text-right text-dim mono">{formatBRL(reaisToCents(receita))}</td>
-                      <td className="px-3 lg:px-5 py-4 lg:py-4 text-right">
+                      <td className={`${TD} ${CEL} mono text-right text-tx2`}>{l.qtd_pagamentos}</td>
+                      <td className={`${TD} ${CEL} mono text-right text-tx2`}>{formatBRL(reaisToCents(receita))}</td>
+                      <td className={`${TD} ${CEL} text-right`}>
                         {emEdicao ? (
-                          <div className="w-[140px] ml-auto">
-                            <MoneyInput cents={rascunho} onChange={setRascunho} autoFocus />
+                          <div className="w-36 ml-auto">
+                            <MoneyInput cents={rascunho} onChange={setRascunho} autoFocus compacto ariaLabel="Taxa do dia" />
                           </div>
                         ) : (
-                          <div>
-                            <span className={`mono font-semibold ${l.fonte === 'ausente' ? 'text-dim2' : 'text-red'}`}>
-                              {futuro ? '—' : formatBRL(l.cents)}
-                            </span>
-                            <div className="text-legenda text-dim2 mt-0.5 flex items-center justify-end gap-1">
-                              {futuro ? (
-                                'ainda não chegou'
-                              ) : doBlueSales ? (
-                                <>
-                                  <Zap size={10} className="text-grn" />
-                                  veio do BlueSales · {l.qtd_com_taxa} de {l.qtd_pagamentos}
-                                </>
-                              ) : l.fonte === 'regra' ? (
-                                <>
-                                  <Zap size={10} className="text-grn" />
-                                  automático · {l.qtd_com_taxa === 0 ? 'nenhum boleto' : `${l.qtd_com_taxa} boleto${l.qtd_com_taxa === 1 ? '' : 's'}`}
-                                </>
-                              ) : l.fonte === 'dia' ? (
-                                'lançado por você'
-                              ) : (
-                                'sem pagamento'
-                              )}
-                            </div>
-                          </div>
+                          <span className={`mono font-medium ${!futuro && l.cents > 0 ? 'text-tx' : 'text-dim2'}`}>
+                            {futuro ? '—' : formatBRL(l.cents)}
+                          </span>
                         )}
                       </td>
-                      <td className="px-3 lg:px-5 py-4 lg:py-4 text-right whitespace-nowrap">
+                      <td className={`${TD} ${CEL} text-legenda text-dim`}>{futuro ? 'Ainda não chegou' : origem(l)}</td>
+                      <td className={`${TD} ${CEL} text-right`}>
                         {emEdicao ? (
                           <div className="inline-flex gap-1">
-                            <button
-                              onClick={() => salvar(l.data)}
-                              title="Salvar"
-                              className="grid place-items-center w-8 h-8 rounded-lg text-grn hover:bg-grn/10"
-                            >
+                            <button type="button" onClick={() => salvar(l.data)} title="Salvar" aria-label="Salvar" className={BOTAO_ICONE}>
                               <Check size={15} />
                             </button>
                             <button
+                              type="button"
                               onClick={() => setEditando(null)}
                               title="Cancelar"
-                              className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover"
+                              aria-label="Cancelar"
+                              className={BOTAO_ICONE}
                             >
                               <X size={15} />
                             </button>
                           </div>
-                        ) : doBlueSales ? (
-                          <span className="hidden sm:inline text-legenda text-dim2">vem do BlueSales</span>
-                        ) : futuro ? null : (
+                        ) : doBlueSales || futuro ? null : (
                           <div className="inline-flex gap-1">
                             {podeVoltar && (
                               <button
+                                type="button"
                                 onClick={() => voltarAoAutomatico(l.data)}
-                                title="Voltar ao automático (R$ 2,50 por boleto)"
-                                className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-gold hover:bg-gold/10"
+                                title={`Voltar ao automático (${taxaBoleto} por boleto)`}
+                                aria-label="Voltar ao automático"
+                                className={BOTAO_ICONE}
                               >
                                 <RotateCcw size={14} />
                               </button>
                             )}
                             <button
+                              type="button"
                               onClick={() => abrir(l.data, l.cents)}
                               title="Corrigir a taxa deste dia"
-                              className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover"
+                              aria-label="Corrigir a taxa deste dia"
+                              className={BOTAO_ICONE}
                             >
                               <Pencil size={14} />
                             </button>
@@ -218,24 +217,16 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
         </div>
       </Panel>
 
-      <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
-        <Info size={16} className="text-gold shrink-0 mt-0.5" />
-        <p className="m-0 text-legenda text-dim leading-relaxed">
-          O BlueSales cobra <b className="text-dim">R$ 2,50 por pagamento no boleto</b> — pix e cartão não pagam. Ele
-          não manda essa taxa para a dashboard, então ela é <b className="text-dim">calculada sozinha</b> pelos boletos
-          pagos em cada dia (<b className="text-dim">automático</b>). Se algum dia o valor do BlueSales for diferente,
-          corrija no lápis; a seta volta o dia para o automático.
+      <ComoCalculamos>
+        <p className="m-0">
+          O BlueSales cobra {taxaBoleto} por pagamento no boleto; pix e cartão não pagam. Quando o pagamento não traz a taxa,
+          ela é calculada pelos boletos pagos em cada dia. Se o valor de um dia estiver diferente, corrija no lápis.
         </p>
-      </div>
-
-      <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
-        <Receipt size={16} className="text-gold shrink-0 mt-0.5" />
-        <p className="m-0 text-legenda text-dim leading-relaxed">
-          Na linha <b className="text-dim">Comissões Vendedor</b> do P&amp;L, cada vendedor desconta a taxa dos{' '}
-          <b className="text-dim">boletos das próprias vendas</b> — igual ao BlueSales. Na comissão que o vendedor
-          recebe, nada é descontado.
+        <p className="m-0">
+          Na linha Comissões dos vendedores da Demonstração de resultados, cada vendedor desconta a taxa dos boletos das
+          próprias vendas. Na comissão que o vendedor recebe, nada é descontado.
         </p>
-      </div>
+      </ComoCalculamos>
     </div>
   );
 }

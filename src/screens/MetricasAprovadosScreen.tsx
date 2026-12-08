@@ -8,18 +8,22 @@
 //   5. Carteira da cobrança hoje (entregues sem pagar, por idade).
 //   6. Conversão por forma de pagamento e por vendedor.
 // Contas em src/lib/metricasAprovados.ts (testes ao lado).
+//
+// Visual (Unslop, 12/2026): um número principal (a projeção do mês) e um
+// destaque dourado (a taxa de conversão, a mesma do BlueSales). A conta
+// do mínimo fica uma vez só, no "Como calculamos" do fim da tela.
 // ─────────────────────────────────────────────────────────────
 
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { MoneyInput } from '@/components/MoneyInput';
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { CircleCheck, Clock, HandCoins, Hourglass, Percent, Truck, Wallet, Zap } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { Periodo } from '@/types';
 import { useData } from '@/store/DataProvider';
-import { KpiCard, Panel } from '@/components/ui';
-import { COR, HEX } from '@/lib/cores';
+import { ComoCalculamos, MARGEM, PageTitle, Panel, Stat, TD, TH, TOOLTIP, Vazio } from '@/components/ui';
+import { HEX } from '@/lib/cores';
 import { formatBRL, reaisToCents } from '@/lib/money';
-import { formatDiaMes, hojeIso, parseYmd, primeiroDiaMes } from '@/lib/dates';
+import { formatDiaMes, formatPeriodo, hojeIso, parseYmd, primeiroDiaMes } from '@/lib/dates';
 import { rotuloMetodo, vendasAprovadasPorDia } from '@/lib/pedidos';
 import { FAIXAS, filaDeCobranca } from '@/lib/cobranca';
 import { nomeDoMes } from '@/lib/metasLucro';
@@ -43,6 +47,18 @@ const pct = (v: number | null | undefined, casas = 1) =>
   ok(v) ? `${(v * 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%` : '—';
 const dias = (v: number | null) => (ok(v) ? `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} dia${v === 1 ? '' : 's'}` : '—');
 const plural = (n: number, um: string, varios: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
+/** "R$ 31,25" a partir da sobra em fração (0,3125). */
+const sobraDe100 = (margem: number) =>
+  `R$ ${(margem * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** Lucro: verde se não for prejuízo, vermelho se for. */
+const tomLucro = (v: number | null): 'neutro' | 'bom' | 'ruim' => (v == null ? 'neutro' : v < 0 ? 'ruim' : 'bom');
+/** "31/12" do último dia do mês. */
+const fimDoMesDe = (eq: EquilibrioMes) => `${eq.diasMes}/${eq.mes.slice(5, 7)}`;
+
+/** Grade de números dentro de um bloco (as linhas finas da Faixa, sem a borda de fora). */
+const GRADE = 'grid -ml-px -mt-px';
+/** Número que ocupa a linha inteira no celular (o grande não cabe em meia largura). */
+const LARGA = 'col-span-2 lg:col-span-1 grid';
 
 export function MetricasAprovadosScreen({ periodo }: { periodo: Periodo }) {
   const { dailies, custos, pedidos } = useData();
@@ -70,313 +86,236 @@ export function MetricasAprovadosScreen({ periodo }: { periodo: Periodo }) {
     });
   }, [pedidos, hoje]);
 
-  const rotuloPeriodo = `${formatDiaMes(periodo.inicio)} a ${formatDiaMes(periodo.fim)}`;
+  const partes = (v: number) => pct(origem.total.valor ? v / origem.total.valor : null);
 
   return (
     <div className="flex flex-col gap-4 lg:gap-5 w-full">
-      <div>
-        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Métricas Aprovados</h1>
-        <p className="text-corpo text-dim mt-0.5">
-          Quanto entra, quanto precisa entrar para a empresa empatar e onde a cobrança trava
-        </p>
-      </div>
+      <PageTitle title="Métricas aprovados" sub={formatPeriodo(periodo.inicio, periodo.fim)} />
 
       <BlocoEquilibrio eq={eq} />
 
       <SairDoNegativo eq={eq} />
 
       <Panel
-        title={`Recebido por dia · ${nomeDoMes(eq.mes)}`}
-        hint={eq.minimoPorDia != null ? `linha: mínimo de ${formatBRL(eq.minimoPorDia)} por dia` : undefined}
+        title="Recebido por dia"
+        hint={`Mês de ${nomeDoMes(eq.mes)}${eq.minimoPorDia != null ? ` · linha: mínimo de ${formatBRL(eq.minimoPorDia)} por dia` : ''}`}
+        info={
+          <p className="m-0">
+            Barra verde: o dia passou do mínimo por dia. Barra dourada: ficou abaixo. O mínimo por dia é o mínimo do mês
+            dividido pelos dias do mês.
+          </p>
+        }
       >
         <GraficoDias dados={porDia} minimoDia={eq.minimoPorDia != null ? eq.minimoPorDia / 100 : null} />
-        <div className="px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
-          Barra verde: o dia passou do mínimo. Barra dourada: ficou abaixo. O mínimo por dia é o mínimo do mês dividido
-          pelos dias do mês.
-        </div>
       </Panel>
 
-      {/* Conversão do período — a mesma "Taxa de conversão" do BlueSales */}
-      <div>
-        <div className="text-legenda uppercase tracking-wide font-semibold text-dim2 mb-2 px-1">
-          Conversão de {rotuloPeriodo} · tudo o que entrou ÷ o que foi agendado (igual ao BlueSales)
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4">
-          <KpiCard
-            Icon={Percent}
-            color={COR.ouro}
-            valueColor={COR.ouroClaro}
+      {/* Conversão do período: a mesma "Taxa de conversão" do BlueSales. */}
+      <Panel
+        title="Conversão do período"
+        info={
+          <>
+            <p className="m-0">
+              Os pagamentos que entraram no período (de pedidos de qualquer dia, pagos na entrega ou pela cobrança)
+              divididos pelos agendamentos do mesmo período.
+            </p>
+            <p className="m-0">
+              A venda antecipada fica de fora porque não foi agendada e aparece à parte. Com ela, o recebido do período soma{' '}
+              <span className="mono text-tx">{brl(conversao.pagos.valor + conversao.antecipado.valor)}</span> (
+              {plural(conversao.pagos.qtd + conversao.antecipado.qtd, 'pagamento', 'pagamentos')}).
+            </p>
+          </>
+        }
+      >
+        <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+          <Stat
             label="Taxa de conversão"
             value={pct(conversao.pct_qtd)}
+            tom="marca"
             sub={`${plural(conversao.pagos.qtd, 'pagamento', 'pagamentos')} ÷ ${plural(conversao.agendados.qtd, 'agendamento', 'agendamentos')}`}
           />
-          <KpiCard
-            Icon={Percent}
-            color={COR.ouro}
-            valueColor={COR.texto}
+          <Stat
             label="Conversão em R$"
             value={pct(conversao.pct_valor)}
             sub={`${brl(conversao.pagos.valor)} ÷ ${brl(conversao.agendados.valor)}`}
           />
-          <KpiCard
-            Icon={Wallet}
-            color={COR.ouro}
-            valueColor={COR.texto}
-            label="Recebido (na entrega + cobrança)"
+          <Stat
+            label="Recebido na entrega e pela cobrança"
             value={brl(conversao.pagos.valor)}
             sub={plural(conversao.pagos.qtd, 'pagamento', 'pagamentos')}
           />
-          <KpiCard
-            Icon={Zap}
-            color={COR.ouro}
-            valueColor={COR.texto}
-            label="Vendas antecipadas (à parte)"
+          <Stat
+            label="Vendas antecipadas"
             value={brl(conversao.antecipado.valor)}
-            sub={`${plural(conversao.antecipado.qtd, 'pagamento', 'pagamentos')} · fora da conversão`}
+            sub={`${plural(conversao.antecipado.qtd, 'pagamento', 'pagamentos')}, fora da conversão`}
           />
         </div>
-        <p className="text-legenda text-dim2 mt-2 px-1 leading-relaxed">
-          É a "Taxa de conversão" do BlueSales: os pagamentos que entraram no período (de pedidos de qualquer dia,
-          pagos na entrega ou pela cobrança) divididos pelos agendamentos do mesmo período. A venda antecipada fica de fora
-          porque não foi agendada — ela aparece à parte. Recebido total do período:{' '}
-          <b className="text-dim">{brl(conversao.pagos.valor + conversao.antecipado.valor)}</b> (
-          {plural(conversao.pagos.qtd + conversao.antecipado.qtd, 'pagamento', 'pagamentos')}).
-        </p>
-      </div>
+      </Panel>
 
-      {/* Conversão da safra (período escolhido) */}
-      <div>
-        <div className="text-legenda uppercase tracking-wide font-semibold text-dim2 mb-2 px-1">
-          Conversão só dos pedidos feitos de {rotuloPeriodo} · quanto deles já pagou
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4">
-          <KpiCard
-            Icon={Percent}
-            color={COR.ouro}
-            valueColor={COR.texto}
-            label="Conversão em R$"
-            value={pct(safra.pct_valor)}
-            sub={`${brl(safra.recebido)} de ${brl(safra.valor)} agendados`}
-          />
-          <KpiCard
-            Icon={CircleCheck}
-            color={COR.ouro}
-            valueColor={COR.texto}
+      {/* Conversão da safra (pedidos feitos no período escolhido) */}
+      <Panel
+        title="Conversão dos pedidos do período"
+        hint="Só o que os pedidos feitos no período já pagaram"
+        info={
+          <>
+            <p className="m-0">
+              Aqui só entram os pedidos feitos no período e o que eles já pagaram; não conta o pagamento de pedido do mês
+              anterior. Por isso fica abaixo da conversão do período: pedido recente ainda não teve tempo de pagar, e a
+              conversão de um período recente sobe com os dias.
+            </p>
+            <p className="m-0">"Dos resolvidos" compara só quem já pagou com quem já frustrou.</p>
+          </>
+        }
+      >
+        <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+          <Stat label="Conversão em R$" value={pct(safra.pct_valor)} sub={`${brl(safra.recebido)} de ${brl(safra.valor)} agendados`} />
+          <Stat
             label="Pedidos que pagaram"
             value={pct(safra.pct_qtd)}
             sub={`${plural(safra.pagos, 'pago', 'pagos')} de ${plural(safra.qtd, 'pedido', 'pedidos')}`}
           />
-          <KpiCard
-            Icon={Percent}
-            color={COR.ouro}
-            valueColor={COR.texto}
+          <Stat
             label="Dos resolvidos, pagaram"
             value={pct(safra.pct_resolvidos)}
-            sub={`${plural(safra.pagos, 'pago', 'pagos')} · ${plural(safra.perdidos, 'frustrado', 'frustrados')}`}
+            sub={`${plural(safra.pagos, 'pago', 'pagos')}, ${plural(safra.perdidos, 'frustrado', 'frustrados')}`}
           />
-          <KpiCard
-            Icon={Hourglass}
-            color={COR.ouro}
-            valueColor={COR.texto}
+          <Stat
             label="Ainda em aberto"
             value={brl(safra.emAberto.valor)}
             sub={`${plural(safra.emAberto.qtd, 'pedido ainda pode', 'pedidos ainda podem')} pagar`}
           />
         </div>
-        <p className="text-legenda text-dim2 mt-2 px-1 leading-relaxed">
-          Aqui só entram os pedidos feitos no período e o que ELES já pagaram — não conta o pagamento de pedido do mês
-          anterior. Por isso é menor que a taxa de cima: pedido recente ainda não teve tempo de pagar, e a conversão de
-          um período recente sobe com os dias. "Dos resolvidos" compara só quem já pagou com quem já frustrou.
-        </p>
-      </div>
+      </Panel>
 
       {/* De onde veio o dinheiro (pagamentos do período) */}
-      <div>
-        <div className="text-legenda uppercase tracking-wide font-semibold text-dim2 mb-2 px-1">
-          Pagamentos de {rotuloPeriodo} · de onde veio o dinheiro
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 lg:gap-4">
-          <KpiCard
-            Icon={Wallet}
-            color={COR.ouro}
-            valueColor={COR.texto}
-            label="Recebido no período"
-            value={brl(origem.total.valor)}
-            sub={plural(origem.total.qtd, 'pagamento', 'pagamentos')}
-          />
-          <KpiCard
-            Icon={Truck}
-            color={COR.ouro}
-            valueColor={COR.texto}
+      <Panel
+        title="De onde veio o dinheiro"
+        hint={
+          origem.semDado.qtd > 0
+            ? `${brl(origem.semDado.valor)} de pedidos sem o dia da entrega ficaram fora da divisão`
+            : undefined
+        }
+        info={
+          <>
+            <p className="m-0">
+              "Pago pela cobrança" é o pedido que chegou a entregue ou cobrado antes de pagar: a cliente não pagou na hora e
+              foi cobrada. "Na entrega" pagou sem passar por essa etapa.
+            </p>
+            <p className="m-0">O recebido do período é o mesmo dos Pagamentos aprovados da Demonstração.</p>
+            {origem.semDado.qtd > 0 && (
+              <p className="m-0">
+                {brl(origem.semDado.valor)} ({plural(origem.semDado.qtd, 'pagamento', 'pagamentos')}) são de pedidos de antes
+                de 28/08, sem o dia da entrega, e ficaram fora dessa divisão.
+              </p>
+            )}
+          </>
+        }
+      >
+        <div className={`${GRADE} grid-cols-2 lg:grid-cols-3`}>
+          <Stat label="Recebido no período" value={brl(origem.total.valor)} sub={plural(origem.total.qtd, 'pagamento', 'pagamentos')} />
+          <Stat
             label="Pago na entrega"
             value={brl(origem.naEntrega.valor)}
-            sub={`${pct(origem.total.valor ? origem.naEntrega.valor / origem.total.valor : null)} · ${plural(origem.naEntrega.qtd, 'pagamento', 'pagamentos')}`}
+            sub={`${partes(origem.naEntrega.valor)} · ${plural(origem.naEntrega.qtd, 'pagamento', 'pagamentos')}`}
           />
-          <KpiCard
-            Icon={HandCoins}
-            color={COR.ouro}
-            valueColor={COR.texto}
+          <Stat
             label="Pago pela cobrança"
             value={brl(origem.cobranca.valor)}
-            sub={`${pct(origem.total.valor ? origem.cobranca.valor / origem.total.valor : null)} · ${plural(origem.cobranca.qtd, 'pagamento', 'pagamentos')}`}
+            sub={`${partes(origem.cobranca.valor)} · ${plural(origem.cobranca.qtd, 'pagamento', 'pagamentos')}`}
           />
-          <KpiCard
-            Icon={Zap}
-            color={COR.ouro}
-            valueColor={COR.texto}
-            label="Venda antecipada"
-            value={brl(origem.antecipado.valor)}
-            sub={plural(origem.antecipado.qtd, 'pagamento', 'pagamentos')}
-          />
-          <KpiCard
-            Icon={Clock}
-            color={COR.ouro}
-            valueColor={COR.texto}
-            label="Do pedido ao pagamento"
-            value={dias(origem.diasAtePagar)}
-            sub="mediana, todos os pagamentos"
-          />
-          <KpiCard
-            Icon={Clock}
-            color={COR.ouro}
-            valueColor={COR.texto}
-            label="Da entrega ao pagamento"
-            value={dias(origem.diasDaEntregaAoPagamento)}
-            sub="mediana, só os pagos pela cobrança"
-          />
+          <Stat label="Venda antecipada" value={brl(origem.antecipado.valor)} sub={plural(origem.antecipado.qtd, 'pagamento', 'pagamentos')} />
+          <Stat label="Do pedido ao pagamento" value={dias(origem.diasAtePagar)} sub="Mediana de todos os pagamentos" />
+          <Stat label="Da entrega ao pagamento" value={dias(origem.diasDaEntregaAoPagamento)} sub="Mediana dos pagos pela cobrança" />
         </div>
-        <p className="text-legenda text-dim2 mt-2 px-1 leading-relaxed">
-          "Pago pela cobrança" é o pedido que chegou a <b className="text-dim">entregue/cobrado</b> antes de pagar — a
-          cliente não pagou na hora e foi cobrada. "Na entrega" pagou sem passar por essa etapa. O recebido do período é o
-          mesmo dos Pagamentos aprovados da Demonstração.
-          {origem.semDado.qtd > 0 &&
-            ` ${brl(origem.semDado.valor)} (${plural(origem.semDado.qtd, 'pagamento', 'pagamentos')}) são de pedidos de antes de 28/08, sem o dia da entrega, e ficaram fora dessa divisão.`}
-        </p>
-      </div>
+      </Panel>
 
       <CarteiraCobranca fila={fila} />
 
       {/* Lado a lado só em tela bem larga: as cinco colunas não cabem em meia tela. */}
       <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4 lg:gap-5">
-        <TabelaConversao titulo="Conversão por forma de pagamento" linhas={porMetodo} total={safra} />
-        <TabelaConversao titulo="Conversão por vendedor" linhas={porVendedor} total={safra} />
+        <TabelaConversao titulo="Conversão por forma de pagamento" coluna="Forma de pagamento" linhas={porMetodo} total={safra} />
+        <TabelaConversao titulo="Conversão por vendedor" coluna="Vendedor" linhas={porVendedor} total={safra} />
       </div>
+
+      <ComoECalculado eq={eq} />
     </div>
   );
 }
 
 // ── 1. O que entra cobre a empresa? ──────────────────────────
 
-function BlocoEquilibrio({ eq }: { eq: ReturnType<typeof equilibrioDoMes> }) {
-  const estilo =
-    eq.cobre == null
-      ? 'border-gold/40 from-gold/[0.07]'
-      : eq.cobre
-        ? 'border-grn/40 from-grn/[0.10]'
-        : 'border-red/40 from-red/[0.10]';
-  const corTitulo = eq.cobre == null ? 'text-gold2' : eq.cobre ? 'text-grn' : 'text-red';
-  const titulo =
+function BlocoEquilibrio({ eq }: { eq: EquilibrioMes }) {
+  const veredito =
     eq.minimo == null
       ? 'Ainda sem base para o mínimo do mês'
       : eq.cobre
         ? 'No ritmo atual, o mês cobre o mínimo'
-        : `No ritmo atual, o mês não cobre o mínimo — faltam ${formatBRL(Math.max(0, eq.minimo - eq.projecao))}`;
+        : `No ritmo atual, o mês não cobre o mínimo: faltam ${formatBRL(Math.max(0, eq.minimo - eq.projecao))}`;
   const progresso = eq.minimo ? Math.min(1, eq.recebido / eq.minimo) : 0;
-  const pctMargem = eq.margem != null ? eq.margem * 100 : null;
   const ritmo =
-    eq.ritmoDe === 'mes_anterior'
-      ? 'no ritmo do mês anterior (o mês ainda tem poucos dias fechados)'
-      : eq.ritmoDe === 'dias_fechados'
-        ? 'no ritmo dos dias já fechados'
-        : 'sem dias fechados ainda';
+    eq.ritmoDe === 'mes_anterior' ? 'No ritmo do mês anterior' : eq.ritmoDe === 'dias_fechados' ? 'No ritmo dos dias já fechados' : 'Sem dias fechados ainda';
 
   return (
-    <section className={`rounded-xl border bg-gradient-to-br to-transparent px-4 lg:px-6 py-4 lg:py-5 ${estilo}`}>
-      <div className={`text-legenda font-semibold tracking-wide uppercase ${corTitulo}`}>
-        {nomeDoMes(eq.mes)} · o que entra cobre a empresa?
-      </div>
-      <div className="text-titulo lg:text-numero font-semibold text-tx mt-1">{titulo}</div>
+    <Panel
+      title="Mínimo do mês"
+      hint={`Mês de ${nomeDoMes(eq.mes)}`}
+      info={
+        <>
+          <p className="m-0">
+            Mínimo é o recebido que deixa o lucro real da Demonstração em zero: os custos do mês que não dependem do
+            recebido divididos pelo que sobra de cada real que entra.
+          </p>
+          <p className="m-0">
+            A projeção é o recebido do mês inteiro no mesmo ritmo dos anúncios. A conta completa está em "Como calculamos",
+            no fim da tela.
+          </p>
+        </>
+      }
+    >
+      <div className={`${MARGEM} py-3 lg:py-4 text-titulo font-medium text-tx`}>{veredito}</div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4 mt-4">
-        <Numero rotulo="Mínimo para empatar" valor={eq.minimo != null ? formatBRL(eq.minimo) : '—'} nota="recebido que zera o Lucro Real do mês" />
-        <Numero
-          rotulo="Projeção do mês"
-          valor={formatBRL(eq.projecao)}
-          nota={`recebido do mês inteiro ${ritmo}`}
-          cor={eq.cobre == null ? undefined : eq.cobre ? 'text-grn' : 'text-red'}
-        />
-        <Numero rotulo="Já entrou" valor={formatBRL(eq.recebido)} nota={`até hoje, dia ${eq.diaHoje} de ${eq.diasMes}`} />
+      <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+        <div className={LARGA}>
+          <Stat label="Projeção do mês" value={formatBRL(eq.projecao)} grande tom={eq.cobre == null ? 'neutro' : eq.cobre ? 'bom' : 'ruim'} sub={ritmo} />
+        </div>
+        <Stat label="Mínimo para empatar" value={eq.minimo != null ? formatBRL(eq.minimo) : '—'} sub="Recebido que zera o lucro real" />
+        <Stat label="Já entrou" value={formatBRL(eq.recebido)} sub={`Até hoje, dia ${eq.diaHoje} de ${eq.diasMes}`} />
+        <div className={LARGA}>
+          {eq.minimo == null ? (
+            <Stat label="Falta para o mínimo" value="—" />
+          ) : eq.falta > 0 ? (
+            <Stat
+              label="Falta para o mínimo"
+              value={formatBRL(eq.falta)}
+              sub={`${formatBRL(eq.faltaPorDia)} por dia nos ${plural(eq.diasRestantes, 'dia que falta', 'dias que faltam')}, hoje incluído`}
+            />
+          ) : (
+            <Stat label="Falta para o mínimo" value={formatBRL(0)} tom="bom" sub="O que já entrou passou do mínimo" />
+          )}
+        </div>
       </div>
 
-      {eq.minimo != null && (
-        <div className="mt-4 flex items-center gap-3">
-          <span className="flex-1 h-[8px] rounded-full bg-trilha overflow-hidden">
-            <span className={`block h-full rounded-full ${progresso >= 1 ? 'bg-grn' : 'bg-gold'}`} style={{ width: `${progresso * 100}%` }} />
-          </span>
-          <span className="mono text-corpo font-semibold text-gold2">{pct(progresso, 0)}</span>
+      {eq.conversaoMinima != null && (
+        <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+          <Stat
+            label="Conversão mínima para empatar"
+            value={pct(eq.conversaoMinima)}
+            sub={`${brl(eq.conversaoMinima * 100)} de cada R$ 100 agendados`}
+          />
+          <Stat label="Agendado do mês no ritmo" value={formatBRL(eq.agendadoProjetado)} sub="Se as vendas seguirem assim" />
+          <Stat label="Conversão do mês anterior" value={pct(eq.conversaoMesAnterior)} />
+          <Stat label="Conversão do mês até agora" value={pct(eq.conversaoMes)} />
         </div>
       )}
 
-      <div className="mt-3 flex flex-col gap-2 text-legenda text-dim leading-relaxed">
-        {eq.minimo != null &&
-          (eq.falta > 0 ? (
-            <span>
-              Para chegar ao mínimo faltam <b className="text-tx">{formatBRL(eq.falta)}</b> —{' '}
-              <b className="text-tx">{formatBRL(eq.faltaPorDia)} por dia</b> nos {plural(eq.diasRestantes, 'dia que falta', 'dias que faltam')}{' '}
-              (contando hoje).
-            </span>
-          ) : (
-            <span className="text-grn">O que já entrou passou do mínimo do mês.</span>
-          ))}
-        {eq.conversaoMinima != null && (
-          <span>
-            Se as vendas seguirem nesse ritmo (agendado do mês ≈ {formatBRL(eq.agendadoProjetado)}), de cada{' '}
-            <b className="text-tx">R$ 100</b> agendados precisam entrar <b className="text-tx">{brl(eq.conversaoMinima * 100)}</b> (
-            {pct(eq.conversaoMinima)}) para empatar. No mês anterior entraram <b className="text-tx">{pct(eq.conversaoMesAnterior)}</b>
-            {eq.conversaoMes != null && <> · neste mês até agora, {pct(eq.conversaoMes)}</>}.
+      {eq.minimo != null && (
+        <div className={`${MARGEM} py-4 border-t border-line flex items-center gap-3`}>
+          <span className="flex-1 h-2 rounded-full bg-trilha overflow-hidden">
+            <span className={`block h-full rounded-full ${progresso >= 1 ? 'bg-grn' : 'bg-gold'}`} style={{ width: `${progresso * 100}%` }} />
           </span>
-        )}
-      </div>
-
-      <details className="mt-3 group">
-        <summary className="cursor-pointer text-legenda font-semibold text-gold2 select-none">Como o mínimo é calculado</summary>
-        <div className="mt-2 rounded-xl border border-line bg-card px-4 py-3 text-legenda text-dim leading-relaxed">
-          <div className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
-            <span>Anúncios do mês inteiro ({ritmo})</span>
-            <span className="mono text-tx text-right">{formatBRL(eq.fixos.anuncios)}</span>
-            <span>Custos variáveis do mês inteiro</span>
-            <span className="mono text-tx text-right">{formatBRL(eq.fixos.custosVariaveis)}</span>
-            <span>Perda com frustração (a maior: mês anterior inteiro ou este mês)</span>
-            <span className="mono text-tx text-right">{formatBRL(eq.fixos.frustracao)}</span>
-            <span className="font-semibold text-tx border-t border-line pt-1">Custos que não dependem do recebido</span>
-            <span className="mono font-semibold text-tx text-right border-t border-line pt-1">{formatBRL(eq.fixos.total)}</span>
-          </div>
-          <p className="m-0 mt-3">
-            De cada R$ 100 recebidos sobram{' '}
-            <b className="text-tx">{pctMargem != null ? `R$ ${pctMargem.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}` : '—'}</b> depois de
-            produto, frete, taxa de boleto e comissões (vendedor e cobrança)
-            {eq.margemDe === 'mes_anterior' ? ' — base: mês anterior, porque este mês ainda não tem pagamento' : ' — base: este mês até hoje'}.
-            Mínimo = custos que não dependem do recebido ÷ essa sobra. É o recebido que deixa o Lucro Real da Demonstração em
-            zero.
-          </p>
-          <p className="m-0 mt-2">
-            O veredito compara o mínimo com a projeção do recebido do mês inteiro, no mesmo ritmo dos anúncios — o mínimo
-            já paga o anúncio dos dias que faltam, então a projeção conta as vendas que esse anúncio traz. O dia de hoje
-            fica de fora do ritmo porque ainda está pela metade.
-          </p>
+          <span className="mono text-legenda text-dim shrink-0">{pct(progresso, 0)} do mínimo</span>
         </div>
-      </details>
-    </section>
-  );
-}
-
-function Numero({ rotulo, valor, nota, cor }: { rotulo: string; valor: string; nota: string; cor?: string }) {
-  return (
-    <div className="min-w-0 rounded-xl border border-line bg-card px-4 py-3">
-      <div className="text-legenda text-dim font-medium">{rotulo}</div>
-      <div className={`mono text-numero lg:text-numero font-semibold tracking-tight truncate ${cor ?? 'text-tx'}`}>{valor}</div>
-      <div className="text-legenda text-dim2 mt-0.5 leading-snug">{nota}</div>
-    </div>
+      )}
+    </Panel>
   );
 }
 
@@ -411,125 +350,162 @@ function SairDoNegativo({ eq }: { eq: EquilibrioMes }) {
   const nomeCategoria = new Map(categorias.map((c) => [c.id, c.nome]));
   const zero = quantoPrecisaEntrar(eq, 0);
   const meta = quantoPrecisaEntrar(eq, alvo);
-  const corLucro = (v: number | null) => (v == null ? 'text-tx' : v < 0 ? 'text-red' : 'text-grn');
-  const sobra = eq.margem != null ? eq.margem * 100 : null;
   const { ateHoje: custosAteHoje, aVencer, contas } = eq.custosDoMes;
-  const fimDoMes = `${eq.diasMes}/${eq.mes.slice(5, 7)}`;
+  const fimDoMes = fimDoMesDe(eq);
 
   return (
-    <Panel title="Sair do negativo · quanto precisa entrar" hint={`${nomeDoMes(eq.mes)} · a partir do Lucro Real da Demonstração`}>
-      <div className="p-4 lg:p-5 flex flex-col gap-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 lg:gap-4">
-          <Numero
-            rotulo="Lucro real até hoje"
-            valor={formatBRL(eq.lucroHoje)}
-            nota="o mesmo da Demonstração em 'Este mês' (já desconta os custos variáveis até hoje)"
-            cor={corLucro(eq.lucroHoje)}
-          />
-          <Numero
-            rotulo="Custos variáveis do mês"
-            valor={formatBRL(custosAteHoje + aVencer)}
-            nota={`${formatBRL(custosAteHoje)} até hoje (o mesmo de Custos Variáveis em 'Este mês') + ${formatBRL(aVencer)} a pagar até ${fimDoMes}`}
-            cor={custosAteHoje + aVencer > 0 ? 'text-red' : undefined}
-          />
-          <Numero
-            rotulo="De cada R$ 100 que entram, sobram"
-            valor={sobra != null ? `R$ ${sobra.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
-            nota="depois de produto, frete, taxa de boleto e comissões"
-          />
-          <Numero
-            rotulo="No ritmo atual, o mês fecha em"
-            valor={eq.lucroProjetado != null ? formatBRL(eq.lucroProjetado) : '—'}
-            nota={`recebido do mês ≈ ${formatBRL(eq.projecao)}, menos anúncio, custos variáveis do mês inteiro e frustração`}
-            cor={corLucro(eq.lucroProjetado)}
+    <Panel
+      title="Sair do negativo"
+      hint={`Mês de ${nomeDoMes(eq.mes)}`}
+      info={
+        <>
+          <p className="m-0">
+            Parte do lucro real da Demonstração em "Este mês", que já desconta os custos variáveis até hoje (os mesmos de
+            Custos Variáveis em "Este mês").
+          </p>
+          <p className="m-0">
+            A conta lançada em Custos Variáveis com data entre amanhã e {fimDoMes} aparece em "Contas a pagar" e entra na
+            conta sozinha; a lançada com data de hoje ou de antes já está no lucro real até hoje.
+          </p>
+          <p className="m-0">
+            "O mês fecha em" é o recebido do mês no ritmo atual, menos anúncio, custos variáveis do mês inteiro e
+            frustração.
+          </p>
+        </>
+      }
+    >
+      <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+        <Stat label="Lucro real até hoje" value={formatBRL(eq.lucroHoje)} tom={tomLucro(eq.lucroHoje)} />
+        <Stat
+          label="Custos variáveis do mês"
+          value={formatBRL(custosAteHoje + aVencer)}
+          sub={`${formatBRL(custosAteHoje)} até hoje + ${formatBRL(aVencer)} até ${fimDoMes}`}
+        />
+        <Stat
+          label="De cada R$ 100 que entram, sobram"
+          value={eq.margem != null ? sobraDe100(eq.margem) : '—'}
+          sub="Depois de produto, frete, taxa e comissões"
+        />
+        <Stat
+          label="No ritmo atual, o mês fecha em"
+          value={eq.lucroProjetado != null ? formatBRL(eq.lucroProjetado) : '—'}
+          tom={tomLucro(eq.lucroProjetado)}
+          sub={`Com ${formatBRL(eq.projecao)} recebidos no mês`}
+        />
+      </div>
+
+      <ContasAPagar contas={contas} total={aVencer} fimDoMes={fimDoMes} nomeCategoria={nomeCategoria} />
+
+      <label className={`${MARGEM} py-4 border-t border-line flex flex-wrap items-center gap-3`}>
+        <span className="text-corpo font-medium text-tx">Lucro desejado no mês</span>
+        <span className="w-44">
+          <MoneyInput cents={alvo} onChange={(c) => setAlvo(c)} compacto ariaLabel="Lucro desejado no mês" />
+        </span>
+      </label>
+
+      {meta.mes == null ? (
+        <div className={`${MARGEM} py-4 border-t border-line text-corpo text-dim`}>
+          Sem pagamento no mês nem no mês anterior: ainda não dá para calcular.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-line">
+          <ColunaMeta titulo="Para sair do negativo (lucro zero)" q={zero} eq={eq} destaque={(zero.agora ?? 0) > 0} />
+          <ColunaMeta
+            titulo={`Para lucro de ${formatBRL(alvo)}`}
+            q={meta}
+            eq={eq}
+            className="border-t md:border-t-0 md:border-l border-line"
           />
         </div>
-
-        <ContasAPagar contas={contas} total={aVencer} fimDoMes={fimDoMes} nomeCategoria={nomeCategoria} />
-
-        <label className="flex flex-wrap items-center gap-3">
-          <span className="text-corpo text-tx font-semibold">Quero fechar o mês com lucro de</span>
-          <span className="w-[170px]">
-            <MoneyInput cents={alvo} onChange={(c) => setAlvo(c)} compacto ariaLabel="Lucro desejado no mês" />
-          </span>
-        </label>
-
-        {meta.mes == null ? (
-          <div className="text-legenda text-dim2">Sem pagamento no mês nem no mês anterior: ainda não dá para calcular.</div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
-            <ColunaMeta titulo="Para sair do negativo (lucro zero)" q={zero} eq={eq} destaque={(zero.agora ?? 0) > 0} />
-            <ColunaMeta titulo={`Para lucro de ${formatBRL(alvo)}`} q={meta} eq={eq} />
-          </div>
-        )}
-
-        {eq.margem != null && eq.margem > 0 && <ComoECalculado eq={eq} fimDoMes={fimDoMes} />}
-      </div>
+      )}
     </Panel>
   );
 }
 
 /**
- * A conta à vista (Jonas, 23/11/2026: "a gente investe todo dia em tráfego,
- * não sabe quanto vai ficar o CPA nem quanto vai investir naquele dia —
- * como é calculado isso?").
+ * A conta à vista, uma vez só, no fim da tela (Jonas, 23/11/2026: "a gente
+ * investe todo dia em tráfego, não sabe quanto vai ficar o CPA nem quanto vai
+ * investir naquele dia — como é calculado isso?"). Junta o que antes aparecia
+ * no bloco do mínimo e no "Sair do negativo".
  */
-function ComoECalculado({ eq, fimDoMes }: { eq: EquilibrioMes; fimDoMes: string }) {
-  const margem = eq.margem!;
-  const sobra = (margem * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fator = `${sobra}%`;
+function ComoECalculado({ eq }: { eq: EquilibrioMes }) {
+  const margem = eq.margem;
+  const temMargem = margem != null && margem > 0;
+  const fator = temMargem ? `${(margem * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : 'essa sobra';
+  const fimDoMes = fimDoMesDe(eq);
   const { diasFechados, gastoFechado, porDia, diasQueFaltam } = eq.anuncio;
   const media =
     eq.ritmoDe === 'mes_anterior'
       ? 'média por dia do mês anterior (este mês ainda tem poucos dias fechados)'
       : `média dos ${plural(diasFechados, 'dia fechado', 'dias fechados')}`;
+  const forte = 'font-medium text-tx';
+  const valor = 'mono text-tx';
+
   return (
-    <div className="rounded-xl border border-line bg-card px-4 py-4 text-legenda text-dim leading-relaxed flex flex-col gap-3">
-      <div className="text-legenda font-semibold text-tx">Como é calculado</div>
+    <ComoCalculamos>
       <p className="m-0">
-        De cada R$ 100 que entram sobram <b className="text-tx">R$ {sobra}</b> (o resto vai para produto, frete, taxa de
-        boleto e comissões). Então, para cobrir um custo, precisa entrar o custo ÷ {fator}.
+        <span className={forte}>Sobra de cada real.</span> De cada R$ 100 recebidos sobram{' '}
+        <span className={valor}>{margem != null ? sobraDe100(margem) : '—'}</span> depois de produto, frete, taxa de boleto e
+        comissões (vendedor e cobrança). Base:{' '}
+        {eq.margemDe === 'mes_anterior' ? 'mês anterior, porque este mês ainda não tem pagamento' : 'este mês até hoje'}.
+        {temMargem && ` Então, para cobrir um custo, precisa entrar o custo ÷ ${fator}.`}
       </p>
-      <p className="m-0">
-        <b className="text-tx">Com o que já foi gasto + as contas do mês</b> = (Lucro real até hoje − contas a pagar até{' '}
-        {fimDoMes}) ÷ {fator}. Supõe que nenhum anúncio novo seja feito — é a foto de agora. Como o tráfego roda todo dia,
-        esse número sobe com o anúncio do dia (na média, uns <b className="text-tx">{formatBRL(Math.round(porDia / margem))}</b>{' '}
-        a mais por dia) e desce com cada pagamento que entra.
-      </p>
+
       <div>
-        <b className="text-tx">Fechando o mês</b> = custos do mês inteiro ÷ {fator}:
+        <div className={forte}>Custos do mês inteiro (não dependem do recebido)</div>
         <div className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
+          <span>Anúncio já gasto ({plural(diasFechados, 'dia fechado', 'dias fechados')}, com as taxas do anúncio)</span>
+          <span className={`${valor} text-right`}>{formatBRL(gastoFechado)}</span>
           <span>
-            Anúncio já gasto ({plural(diasFechados, 'dia fechado', 'dias fechados')}, com as taxas do anúncio)
-          </span>
-          <span className="mono text-tx text-right">{formatBRL(gastoFechado)}</span>
-          <span>
-            Anúncio dos {plural(diasQueFaltam, 'dia que falta', 'dias que faltam')} (hoje incluído): {formatBRL(porDia)} por dia, a{' '}
+            Anúncio dos {plural(diasQueFaltam, 'dia que falta', 'dias que faltam')}, hoje incluído: {formatBRL(porDia)} por dia, a{' '}
             {media}
           </span>
-          <span className="mono text-tx text-right">{formatBRL(eq.fixos.anuncios - gastoFechado)}</span>
-          <span>Custos variáveis do mês inteiro (já lançados + a pagar)</span>
-          <span className="mono text-tx text-right">{formatBRL(eq.fixos.custosVariaveis)}</span>
+          <span className={`${valor} text-right`}>{formatBRL(eq.fixos.anuncios - gastoFechado)}</span>
+          <span>Custos variáveis do mês inteiro (já lançados e a pagar)</span>
+          <span className={`${valor} text-right`}>{formatBRL(eq.fixos.custosVariaveis)}</span>
           <span>Perda com frustração (a maior: mês anterior inteiro ou este mês)</span>
-          <span className="mono text-tx text-right">{formatBRL(eq.fixos.frustracao)}</span>
-          <span className="font-semibold text-tx border-t border-line pt-1">Custos do mês inteiro</span>
-          <span className="mono font-semibold text-tx text-right border-t border-line pt-1">{formatBRL(eq.fixos.total)}</span>
+          <span className={`${valor} text-right`}>{formatBRL(eq.fixos.frustracao)}</span>
+          <span className={`${forte} border-t border-line pt-1`}>Custos do mês inteiro</span>
+          <span className={`${valor} font-semibold text-right border-t border-line pt-1`}>{formatBRL(eq.fixos.total)}</span>
         </div>
-        <div className="mt-1">Para um lucro desejado, soma o lucro ÷ {fator}.</div>
       </div>
+
       <p className="m-0">
-        <b className="text-tx">E se investir mais ou menos que a média?</b> Cada {formatBRL(1000_00)} a mais em anúncio pede{' '}
-        <b className="text-tx">{formatBRL(Math.round(1000_00 / margem))}</b> a mais recebidos; investindo menos, o número desce.
-        A conta se refaz sozinha a cada sincronização do Meta, com o gasto real — no último dia do mês vira o valor exato.
+        <span className={forte}>Mínimo do mês</span> = custos do mês inteiro ÷ {fator}. É o recebido que deixa o lucro real da
+        Demonstração em zero. Para um lucro desejado, soma o lucro ÷ {fator}.
       </p>
+
       <p className="m-0">
-        <b className="text-tx">E o CPA?</b> Ele não muda o quanto precisa entrar: decide quantas vendas o anúncio traz e,
-        com isso, se o mês chega lá. Isso está na Projeção do mês, lá em cima ({formatBRL(eq.projecao)} no ritmo de hoje).
+        <span className={forte}>Projeção do mês.</span> O veredito compara o mínimo com a projeção do recebido do mês
+        inteiro, no mesmo ritmo dos anúncios: o mínimo já paga o anúncio dos dias que faltam, então a projeção conta as
+        vendas que esse anúncio traz. O dia de hoje fica fora do ritmo porque ainda está pela metade.
       </p>
-      <p className="m-0 text-dim2">
-        Lançou, mudou ou apagou um custo em Custos Variáveis? Os números daqui mudam juntos.
+
+      {temMargem && (
+        <>
+          <p className="m-0">
+            <span className={forte}>Com o que já foi gasto e as contas do mês</span> = (lucro real até hoje − contas a pagar
+            até {fimDoMes}) ÷ {fator}. É a foto de agora: supõe que nenhum anúncio novo seja feito. Como o tráfego roda todo
+            dia, esse número sobe com o anúncio do dia (na média, uns{' '}
+            <span className={valor}>{formatBRL(Math.round(porDia / margem))}</span> a mais por dia) e desce com cada pagamento
+            que entra.
+          </p>
+          <p className="m-0">
+            <span className={forte}>E se investir mais ou menos que a média?</span> Cada {formatBRL(1000_00)} a mais em
+            anúncio pede <span className={valor}>{formatBRL(Math.round(1000_00 / margem))}</span> a mais recebidos; investindo
+            menos, o número desce. A conta se refaz a cada sincronização do Meta, com o gasto real, e no último dia do mês
+            vira o valor exato.
+          </p>
+        </>
+      )}
+
+      <p className="m-0">
+        <span className={forte}>E o CPA?</span> Ele não muda o quanto precisa entrar: decide quantas vendas o anúncio traz e,
+        com isso, se o mês chega lá. Isso está na projeção do mês, no bloco "Mínimo do mês" ({formatBRL(eq.projecao)} no
+        ritmo de hoje).
       </p>
-    </div>
+      <p className="m-0 text-dim2">Lançou, mudou ou apagou um custo em Custos Variáveis? Os números desta tela mudam juntos.</p>
+    </ComoCalculamos>
   );
 }
 
@@ -547,20 +523,24 @@ function ContasAPagar({
 }) {
   if (contas.length === 0) {
     return (
-      <div className="rounded-xl border border-line bg-card px-4 py-3 text-legenda text-dim leading-relaxed">
-        <b className="text-tx">Contas a pagar até {fimDoMes}:</b> nenhuma lançada em Custos Variáveis para depois de hoje.
-        Uma dívida ou conta lançada lá com data entre amanhã e {fimDoMes} aparece aqui e entra na conta sozinha; a lançada
-        com data de hoje ou de antes já está no Lucro real até hoje.
+      <div className={`${MARGEM} py-3 border-t border-line text-corpo text-dim`}>
+        Nenhuma conta a pagar até {fimDoMes} lançada em Custos Variáveis.
       </div>
     );
   }
   return (
-    <details className="rounded-xl border border-line bg-card px-4 py-3" open={contas.length <= 6}>
-      <summary className="cursor-pointer select-none text-legenda text-dim">
-        <b className="text-tx">Contas a pagar até {fimDoMes}</b> (Custos Variáveis):{' '}
-        <b className="mono text-red">{formatBRL(total)}</b> · {plural(contas.length, 'conta', 'contas')} — já estão nos números abaixo
+    <details className="group border-t border-line" open={contas.length <= 6}>
+      <summary
+        className={`${MARGEM} py-3 cursor-pointer select-none list-none flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 hover:bg-hover transition-colors`}
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          <ChevronRight size={14} className="text-dim2 shrink-0 self-center group-open:rotate-90" />
+          <span className="text-corpo font-medium text-tx">Contas a pagar até {fimDoMes}</span>
+          <span className="text-legenda text-dim">{plural(contas.length, 'conta', 'contas')}, já nos números abaixo</span>
+        </span>
+        <span className="mono text-corpo font-semibold text-tx whitespace-nowrap">{formatBRL(total)}</span>
       </summary>
-      <div className="mt-2 grid grid-cols-[auto_1fr_auto] gap-x-4 gap-y-1 text-legenda">
+      <div className={`${MARGEM} pb-4 grid grid-cols-[auto_1fr_auto] gap-x-4 gap-y-2 text-corpo`}>
         {contas.map((c) => (
           <Fragment key={`${c.custoId}-${c.dia}`}>
             <span className="mono text-dim">{formatDiaMes(c.dia)}</span>
@@ -568,7 +548,7 @@ function ContasAPagar({
               {c.descricao}
               <span className="block text-legenda text-dim2">{(c.categoria_id && nomeCategoria.get(c.categoria_id)) || 'Sem categoria'}</span>
             </span>
-            <span className="mono text-right text-red">{formatBRL(c.valor)}</span>
+            <span className="mono text-right text-tx whitespace-nowrap">{formatBRL(c.valor)}</span>
           </Fragment>
         ))}
       </div>
@@ -576,36 +556,42 @@ function ContasAPagar({
   );
 }
 
-function ColunaMeta({ titulo, q, eq, destaque }: { titulo: string; q: ReturnType<typeof quantoPrecisaEntrar>; eq: EquilibrioMes; destaque?: boolean }) {
+function ColunaMeta({
+  titulo,
+  q,
+  eq,
+  destaque,
+  className = '',
+}: {
+  titulo: string;
+  q: ReturnType<typeof quantoPrecisaEntrar>;
+  eq: EquilibrioMes;
+  destaque?: boolean;
+  className?: string;
+}) {
   return (
-    <div className={`min-w-0 rounded-xl border px-4 py-4 ${destaque ? 'border-gold/40 bg-gold/10' : 'border-line bg-card'}`}>
+    <div className={`min-w-0 ${MARGEM} py-4 ${destaque ? 'bg-card2' : ''} ${className}`}>
       <div className="text-corpo font-semibold text-tx">{titulo}</div>
-      <div className="mt-3 flex flex-col gap-3">
-        <div>
-          <div className="text-legenda text-dim">Com o que já foi gasto + as contas do mês já lançadas</div>
-          {q.agora === 0 ? (
-            <div className="mono text-titulo font-semibold text-grn">Já chegou</div>
-          ) : (
-            <div className="mono text-titulo font-semibold text-tx">
-              faltam entrar {q.agora != null ? formatBRL(q.agora) : '—'}
-            </div>
-          )}
-        </div>
-        <div className="border-t border-line pt-3">
-          <div className="text-legenda text-dim">Fechando o mês (com o anúncio dos dias que faltam)</div>
-          <div className="mono text-titulo font-semibold text-tx">o mês precisa receber {q.mes != null ? formatBRL(q.mes) : '—'}</div>
-          <div className="text-legenda text-dim mt-0.5">
-            {q.faltaMes === 0 ? (
-              <span className="text-grn">Já entrou o suficiente.</span>
-            ) : (
-              <>
-                faltam <b className="text-tx">{q.faltaMes != null ? formatBRL(q.faltaMes) : '—'}</b> —{' '}
-                <b className="text-tx">{q.porDia != null ? formatBRL(q.porDia) : '—'} por dia</b> nos{' '}
-                {plural(eq.diasRestantes, 'dia que falta', 'dias que faltam')}
-              </>
-            )}
-          </div>
-        </div>
+
+      <div className="mt-3 text-legenda text-dim">Falta entrar, com o que já foi gasto e as contas do mês já lançadas</div>
+      {q.agora === 0 ? (
+        <div className="mono mt-1 text-numero font-semibold text-grn">Já chegou</div>
+      ) : (
+        <div className="mono mt-1 text-numero font-semibold tracking-tight text-tx">{q.agora != null ? formatBRL(q.agora) : '—'}</div>
+      )}
+
+      <div className="mt-3 pt-3 border-t border-line text-legenda text-dim">O mês precisa receber, com o anúncio dos dias que faltam</div>
+      <div className="mono mt-1 text-numero font-semibold tracking-tight text-tx">{q.mes != null ? formatBRL(q.mes) : '—'}</div>
+      <div className="mt-1 text-legenda text-dim2">
+        {q.faltaMes === 0 ? (
+          <span className="text-grn">Já entrou o suficiente</span>
+        ) : (
+          <>
+            Faltam <span className="mono text-tx2">{q.faltaMes != null ? formatBRL(q.faltaMes) : '—'}</span>,{' '}
+            <span className="mono text-tx2">{q.porDia != null ? formatBRL(q.porDia) : '—'}</span> por dia nos{' '}
+            {plural(eq.diasRestantes, 'dia que falta', 'dias que faltam')}
+          </>
+        )}
       </div>
     </div>
   );
@@ -616,27 +602,30 @@ function ColunaMeta({ titulo, q, eq, destaque }: { titulo: string; q: ReturnType
 function GraficoDias({ dados, minimoDia }: { dados: { data: string; rotulo: string; valor: number }[]; minimoDia: number | null }) {
   const compacto = (v: number) => (v >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : `${Math.round(v)}`);
   return (
-    <div className="px-3 lg:px-4 pt-3 pb-2">
+    <div className="px-2 lg:px-3 pt-4 pb-2">
       <ResponsiveContainer width="100%" height={240}>
-        <BarChart data={dados} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+        <BarChart data={dados} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke={HEX.grade} />
           <XAxis dataKey="rotulo" tick={{ fill: HEX.eixo, fontSize: 12 }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
           <YAxis tick={{ fill: HEX.eixo, fontSize: 12 }} tickLine={false} axisLine={false} width={38} tickFormatter={compacto} />
           <Tooltip
-            cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+            cursor={{ fill: HEX.grade }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const d = payload[0].payload as { data: string; valor: number };
               return (
-                <div className="rounded-lg border border-line2 bg-card2 px-3 py-2 shadow-lg">
-                  <div className="text-legenda text-dim2">{formatDiaMes(d.data)}</div>
-                  <div className="mono text-legenda font-semibold text-tx">{brl(d.valor)}</div>
+                <div className={TOOLTIP}>
+                  <div className="text-dim2">{formatDiaMes(d.data)}</div>
+                  <div className="mono font-semibold">{brl(d.valor)}</div>
                 </div>
               );
             }}
           />
           {/* extendDomain: a linha aparece mesmo quando todos os dias ficam abaixo dela. */}
-          {minimoDia != null && <ReferenceLine y={minimoDia} ifOverflow="extendDomain" stroke={HEX.ambar} strokeDasharray="5 4" strokeWidth={1.5} />}
+          {minimoDia != null && (
+            <ReferenceLine y={minimoDia} ifOverflow="extendDomain" stroke={HEX.neutro} strokeDasharray="5 4" strokeWidth={1.5} />
+          )}
+          {/* Verde quando o dia passou do mínimo (cor com significado); dourado quando ficou abaixo. */}
           <Bar dataKey="valor" radius={[4, 4, 0, 0]} isAnimationActive={false}>
             {dados.map((d) => (
               <Cell key={d.data} fill={minimoDia != null && d.valor >= minimoDia ? HEX.verde : HEX.ouro} />
@@ -652,36 +641,41 @@ function GraficoDias({ dados, minimoDia }: { dados: { data: string; rotulo: stri
 
 function CarteiraCobranca({ fila }: { fila: ReturnType<typeof filaDeCobranca> }) {
   return (
-    <Panel title="Carteira da cobrança hoje" hint={`${plural(fila.total.qtd, 'entregue', 'entregues')} sem pagar · ${brl(fila.total.valor)}`}>
-      <div className="p-4 lg:p-5 flex flex-col gap-3">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
-          {FAIXAS.map((f) => {
-            const x = fila.porFaixa[f.id];
-            const velho = f.id === '16+';
-            return (
-              <div key={f.id} className={`min-w-0 rounded-xl border px-3 py-3 ${velho && x.qtd > 0 ? 'border-red/40 bg-red/10' : 'border-line bg-card'}`}>
-                <div className="text-legenda text-dim">{f.rotulo}</div>
-                <div className={`mono text-titulo font-semibold truncate ${velho && x.qtd > 0 ? 'text-red' : 'text-tx'}`}>{brl(x.valor)}</div>
-                <div className="text-legenda text-dim2">{plural(x.qtd, 'pedido', 'pedidos')}</div>
-              </div>
-            );
-          })}
-          <div className="min-w-0 rounded-xl border border-yel/40 bg-yel/10 px-3 py-3">
-            <div className="text-legenda text-dim">Negociação / jurídico</div>
-            <div className="mono text-titulo font-semibold text-yel truncate">{brl(fila.totalNegociacao.valor)}</div>
-            <div className="text-legenda text-dim2">{plural(fila.totalNegociacao.qtd, 'pedido', 'pedidos')}</div>
-          </div>
-          <div className="min-w-0 rounded-xl border border-gold/40 bg-gold/10 px-3 py-3">
-            <div className="text-legenda text-dim">Devem entrar (80%)</div>
-            <div className="mono text-titulo font-semibold text-gold2 truncate">{brl(fila.total.valor * 0.8)}</div>
-            <div className="text-legenda text-dim2">dos entregues sem pagar</div>
-          </div>
-        </div>
-        <p className="m-0 text-legenda text-dim2 leading-relaxed">
-          Pedidos <b className="text-dim">entregues ou em cobrança</b> que ainda não pagaram, por dias desde a entrega
-          {fila.semDiaDaEntrega > 0 && ` (${plural(fila.semDiaDaEntrega, 'conta', 'contam')} do dia do pedido, sem o dia da entrega)`}. Quanto mais
-          velho, mais difícil de receber — acima de 15 dias é o que mais escapa.
-        </p>
+    <Panel
+      title="Carteira da cobrança"
+      hint={`Hoje · ${plural(fila.total.qtd, 'entregue', 'entregues')} sem pagar, ${brl(fila.total.valor)}`}
+      info={
+        <>
+          <p className="m-0">
+            Pedidos entregues ou em cobrança que ainda não pagaram, por dias desde a entrega
+            {fila.semDiaDaEntrega > 0 && ` (${plural(fila.semDiaDaEntrega, 'conta', 'contam')} do dia do pedido, sem o dia da entrega)`}.
+            Quanto mais velho, mais difícil de receber: acima de 15 dias é o que mais escapa.
+          </p>
+          <p className="m-0">"Devem entrar" é 80% do valor dos entregues sem pagar.</p>
+        </>
+      }
+    >
+      <div className={`${GRADE} grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6`}>
+        {FAIXAS.map((f) => {
+          const x = fila.porFaixa[f.id];
+          const velho = f.id === '16+';
+          return (
+            <Stat
+              key={f.id}
+              label={f.rotulo}
+              value={brl(x.valor)}
+              tom={velho && x.qtd > 0 ? 'ruim' : 'neutro'}
+              sub={plural(x.qtd, 'pedido', 'pedidos')}
+            />
+          );
+        })}
+        <Stat
+          label="Negociação ou jurídico"
+          value={brl(fila.totalNegociacao.valor)}
+          tom={fila.totalNegociacao.qtd > 0 ? 'aviso' : 'neutro'}
+          sub={plural(fila.totalNegociacao.qtd, 'pedido', 'pedidos')}
+        />
+        <Stat label="Devem entrar (80%)" value={brl(fila.total.valor * 0.8)} sub="Dos entregues sem pagar" />
       </div>
     </Panel>
   );
@@ -689,38 +683,58 @@ function CarteiraCobranca({ fila }: { fila: ReturnType<typeof filaDeCobranca> })
 
 // ── 6. Conversão por grupo ───────────────────────────────────
 
-function TabelaConversao({ titulo, linhas, total }: { titulo: string; linhas: ConversaoGrupo[]; total: Conversao }) {
+function TabelaConversao({
+  titulo,
+  coluna,
+  linhas,
+  total,
+}: {
+  titulo: string;
+  coluna: string;
+  linhas: ConversaoGrupo[];
+  total: Conversao;
+}) {
   // Pinta a conversão em R$ só com significado: bem abaixo da média vermelho, bem acima verde.
   const corDe = (v: number | null) =>
     v == null || total.pct_valor == null ? 'text-tx' : v < total.pct_valor - 0.05 ? 'text-red' : v > total.pct_valor + 0.05 ? 'text-grn' : 'text-tx';
   return (
-    <Panel title={titulo} hint="pedidos feitos no período">
+    <Panel
+      title={titulo}
+      hint="Pedidos feitos no período"
+      info={
+        <p className="m-0">
+          Conversão = R$ recebido ÷ R$ agendado. Em vermelho, mais de 5 pontos abaixo do total; em verde, mais de 5 acima.
+        </p>
+      }
+    >
       {linhas.length === 0 ? (
-        <div className="px-5 py-10 text-center text-corpo text-dim2">Nenhum pedido no período.</div>
+        <Vazio>Nenhum pedido no período.</Vazio>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-legenda min-w-[460px]">
+          <table className="w-full whitespace-nowrap">
             <thead>
-              <tr className="text-dim2 text-legenda uppercase tracking-wide">
-                <th className="text-left font-semibold px-3 lg:px-5 py-3"></th>
-                <th className="text-right font-semibold px-3 py-3">Agendado</th>
-                <th className="text-right font-semibold px-3 py-3">Recebido</th>
-                <th className="text-right font-semibold px-3 py-3">Conversão</th>
-                <th className="text-right font-semibold px-3 lg:px-5 py-3">Dos resolvidos</th>
+              <tr>
+                <th className={`${TH} ${MARGEM}`}>{coluna}</th>
+                <th className={`${TH} text-right px-3`}>Agendado</th>
+                <th className={`${TH} text-right px-3`}>Recebido</th>
+                <th className={`${TH} text-right px-3`}>Conversão</th>
+                <th className={`${TH} text-right ${MARGEM}`}>Dos resolvidos</th>
               </tr>
             </thead>
             <tbody>
               {linhas.map((l) => (
-                <tr key={l.grupo} className="border-t border-line hover:bg-hover">
-                  <td className="px-3 lg:px-5 py-3 text-tx font-medium truncate max-w-[140px]">{l.grupo}</td>
-                  <td className="px-3 py-3 text-right">
-                    <div className="mono text-tx">{brl(l.valor)}</div>
+                <tr key={l.grupo} className="border-t border-line hover:bg-hover transition-colors">
+                  <td className={`${TD} ${MARGEM} font-medium`}>
+                    <span className="block max-w-40 truncate">{l.grupo}</span>
+                  </td>
+                  <td className={`${TD} px-3 text-right`}>
+                    <div className="mono">{brl(l.valor)}</div>
                     <div className="text-legenda text-dim2">{plural(l.qtd, 'pedido', 'pedidos')}</div>
                   </td>
-                  <td className="px-3 py-3 text-right mono text-tx">{brl(l.recebido)}</td>
-                  <td className={`px-3 py-3 text-right mono font-semibold ${corDe(l.pct_valor)}`}>{pct(l.pct_valor)}</td>
-                  <td className="px-3 lg:px-5 py-3 text-right">
-                    <div className="mono text-tx">{pct(l.pct_resolvidos)}</div>
+                  <td className={`${TD} px-3 text-right mono`}>{brl(l.recebido)}</td>
+                  <td className={`${TD} px-3 text-right mono font-semibold ${corDe(l.pct_valor)}`}>{pct(l.pct_valor)}</td>
+                  <td className={`${TD} ${MARGEM} text-right`}>
+                    <div className="mono">{pct(l.pct_resolvidos)}</div>
                     <div className="text-legenda text-dim2">
                       {l.pagos} pagos · {l.perdidos} frustr.
                     </div>
@@ -728,19 +742,16 @@ function TabelaConversao({ titulo, linhas, total }: { titulo: string; linhas: Co
                 </tr>
               ))}
               <tr className="border-t border-line bg-card2">
-                <td className="px-3 lg:px-5 py-3 text-tx font-semibold">Total</td>
-                <td className="px-3 py-3 text-right mono font-semibold text-tx">{brl(total.valor)}</td>
-                <td className="px-3 py-3 text-right mono font-semibold text-tx">{brl(total.recebido)}</td>
-                <td className="px-3 py-3 text-right mono font-semibold text-gold2">{pct(total.pct_valor)}</td>
-                <td className="px-3 lg:px-5 py-3 text-right mono font-semibold text-tx">{pct(total.pct_resolvidos)}</td>
+                <td className={`${TD} ${MARGEM} font-semibold`}>Total</td>
+                <td className={`${TD} px-3 text-right mono font-semibold`}>{brl(total.valor)}</td>
+                <td className={`${TD} px-3 text-right mono font-semibold`}>{brl(total.recebido)}</td>
+                <td className={`${TD} px-3 text-right mono font-semibold`}>{pct(total.pct_valor)}</td>
+                <td className={`${TD} ${MARGEM} text-right mono font-semibold`}>{pct(total.pct_resolvidos)}</td>
               </tr>
             </tbody>
           </table>
         </div>
       )}
-      <div className="px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
-        Conversão = R$ recebido ÷ R$ agendado. Em vermelho, mais de 5 pontos abaixo do total; em verde, mais de 5 acima.
-      </div>
     </Panel>
   );
 }

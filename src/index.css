@@ -36,7 +36,11 @@
 
     --gold: 212 175 55; /* #d4af37 — o dourado da logo */
     --gold2: 233 201 110; /* #e9c96e — mais claro, para números sobre o preto */
-    --gold3: 168 121 46; /* #a8792e — escuro, para bordas e degradês */
+    --gold3: 168 121 46; /* #a8792e — escuro, para bordas */
+
+    --grn: 52 211 153; /* #34d399 */
+    --red: 251 113 133; /* #fb7185 */
+    --yel: 251 191 36; /* #fbbf24 */
   }
 
   /* Modo claro: mesma estrutura, tons invertidos. O dourado escurece —
@@ -60,6 +64,11 @@
     --gold: 166 124 30; /* #a67c1e */
     --gold2: 138 102 20; /* #8a6614 */
     --gold3: 120 86 22; /* #785616 */
+
+    /* Semânticas mais escuras: legíveis sobre o branco */
+    --grn: 5 150 105; /* #059669 */
+    --red: 225 29 72; /* #e11d48 */
+    --yel: 180 83 9; /* #b45309 */
   }
 
   html,

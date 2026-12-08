@@ -5,24 +5,24 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useMemo, useState } from 'react';
-import { HandCoins } from 'lucide-react';
 import { useData } from '@/store/DataProvider';
-import { Panel } from '@/components/ui';
+import { Faixa, Filtros, MARGEM, PageTitle, Panel, Stat, Status, TD, TH, Vazio } from '@/components/ui';
 import { formatBRL, formatPercent, reaisToCents } from '@/lib/money';
 import { formatDiaMes, hojeIso } from '@/lib/dates';
 import { rotuloMetodo } from '@/lib/pedidos';
 import { FRUSTRACAO_PREVISTA } from '@/lib/previsao';
-import { FAIXAS, type Faixa, type ItemCobranca, filaDeCobranca } from '@/lib/cobranca';
+import { FAIXAS, type Faixa as FaixaDias, type ItemCobranca, filaDeCobranca } from '@/lib/cobranca';
 
 const brl = (n: number) => formatBRL(reaisToCents(n));
 
-/** Cor de cada faixa: quanto mais velho, mais perto da perda. */
-const COR_FAIXA: Record<Faixa, { texto: string; borda: string; fundo: string }> = {
-  '0-3': { texto: 'text-tx', borda: 'border-line2', fundo: 'bg-card' },
-  '4-7': { texto: 'text-yel', borda: 'border-yel/40', fundo: 'bg-yel/10' },
-  '8-15': { texto: 'text-yel', borda: 'border-yel/40', fundo: 'bg-yel/10' },
-  '16+': { texto: 'text-red', borda: 'border-red/40', fundo: 'bg-red/10' },
+/** Cor de cada faixa: quanto mais velho, mais perto da perda (âmbar é risco, vermelho quase perda). */
+const TOM_FAIXA: Record<FaixaDias, 'neutro' | 'aviso' | 'ruim'> = {
+  '0-3': 'neutro',
+  '4-7': 'aviso',
+  '8-15': 'aviso',
+  '16+': 'ruim',
 };
+const COR_TOM = { neutro: 'text-tx', aviso: 'text-yel', ruim: 'text-red' } as const;
 
 /** "cobrados" → "Cobrado"; "entregue" → "Entregue". */
 function etapa(status: string | null): string {
@@ -33,12 +33,13 @@ function etapa(status: string | null): string {
 }
 
 const vendedorDe = (v: string | null | undefined) => v?.trim() || 'Sem vendedor';
+const nPedidos = (n: number) => `${n} ${n === 1 ? 'pedido' : 'pedidos'}`;
 
 export function CobrancaScreen() {
   const { pedidos } = useData();
   const hoje = hojeIso();
   const fila = useMemo(() => filaDeCobranca(pedidos, hoje), [pedidos, hoje]);
-  const [faixa, setFaixa] = useState<Faixa | null>(null);
+  const [faixa, setFaixa] = useState<FaixaDias | null>(null);
   const [vendedor, setVendedor] = useState<string | null>(null);
 
   const vendedores = useMemo(() => {
@@ -57,34 +58,46 @@ export function CobrancaScreen() {
     (i) => (!faixa || i.faixa === faixa) && (!vendedorAtivo || vendedorDe(i.pedido.vendedor) === vendedorAtivo),
   );
 
+  // "Todos" é o id vazio: vendedorDe nunca devolve texto vazio.
+  const opcoesVendedor = [
+    { id: '', label: 'Todos' },
+    ...vendedores.map(([v, a]) => ({
+      id: v,
+      label: (
+        <>
+          {v}
+          <span className="mono text-dim2 font-normal">
+            {a.qtd} · {brl(a.valor)}
+          </span>
+        </>
+      ),
+    })),
+  ];
+
   return (
     <div className="flex flex-col gap-4 lg:gap-5 w-full">
-      <div>
-        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Fila de Cobrança</h1>
-        <p className="text-corpo text-dim mt-0.5">
-          Pedidos entregues que ainda não pagaram, do mais antigo para o mais novo — cada dia sem cobrar aumenta a chance de virar perda
-        </p>
-      </div>
+      <PageTitle title="Fila de cobrança" sub="Pedidos entregues que ainda não pagaram, do mais antigo para o mais novo" />
 
-      {/* Total a receber */}
-      <div className="rounded-xl border border-gold/40 bg-gradient-to-br from-gold/[0.07] to-transparent px-4 lg:px-6 py-4 lg:py-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <HandCoins size={26} className="text-gold shrink-0" />
-          <div>
-            <div className="text-legenda font-semibold tracking-wide uppercase text-gold">Total a receber</div>
-            <div className="text-legenda text-dim leading-snug">
-              {fila.total.qtd} {fila.total.qtd === 1 ? 'pedido entregue' : 'pedidos entregues'} sem pagar · com{' '}
-              {formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração, devem entrar {brl(fila.total.valor * (1 - FRUSTRACAO_PREVISTA))}
-            </div>
-          </div>
+      {/* Total a receber (o destaque dourado da tela) e as faixas de dias
+          desde a entrega. Tocar numa faixa filtra a lista. */}
+      <Faixa cols="grid-cols-2 lg:grid-cols-4">
+        <div className="col-span-2">
+          <Stat
+            grande
+            tom="marca"
+            label="Total a receber"
+            value={brl(fila.total.valor)}
+            sub={`${fila.total.qtd} ${fila.total.qtd === 1 ? 'pedido entregue' : 'pedidos entregues'} sem pagar`}
+          />
         </div>
-        <div className="mono text-destaque lg:text-destaque font-semibold tracking-tight text-tx">{brl(fila.total.valor)}</div>
-      </div>
-
-      {/* Faixas: também filtram a lista */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+        <div className="col-span-2">
+          <Stat
+            label="Devem entrar"
+            value={brl(fila.total.valor * (1 - FRUSTRACAO_PREVISTA))}
+            sub={`Com ${formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração`}
+          />
+        </div>
         {FAIXAS.map((f) => {
-          const c = COR_FAIXA[f.id];
           const t = fila.porFaixa[f.id];
           const ativo = faixa === f.id;
           return (
@@ -92,43 +105,48 @@ export function CobrancaScreen() {
               key={f.id}
               onClick={() => setFaixa(ativo ? null : f.id)}
               aria-pressed={ativo}
-              className={`text-left rounded-xl border px-4 lg:px-4 py-3 transition-colors ${c.fundo} ${
-                ativo ? 'border-gold ring-1 ring-gold/40' : c.borda
-              } hover:border-gold/40`}
+              className={`text-left border-l border-t border-line ${MARGEM} py-3 lg:py-4 min-w-0 transition-colors ${
+                ativo ? 'bg-gold/10' : 'hover:bg-hover'
+              }`}
             >
-              <div className="text-legenda text-dim font-medium">{f.rotulo}</div>
-              <div className={`mono text-numero lg:text-numero font-semibold leading-tight ${t.qtd ? c.texto : 'text-dim2'}`}>{brl(t.valor)}</div>
-              <div className="text-legenda text-dim2">
-                {t.qtd} {t.qtd === 1 ? 'pedido' : 'pedidos'} · {ativo ? 'filtrando' : 'desde a entrega'}
+              <div className={`text-legenda ${ativo ? 'text-gold font-semibold' : 'text-dim'}`}>{f.rotulo} da entrega</div>
+              <div className={`mono mt-1 text-numero font-semibold tracking-tight whitespace-nowrap ${t.qtd ? COR_TOM[TOM_FAIXA[f.id]] : 'text-dim2'}`}>
+                {brl(t.valor)}
+              </div>
+              <div className="mt-1 text-legenda text-dim2">
+                {nPedidos(t.qtd)}
+                {ativo && ', filtrando'}
               </div>
             </button>
           );
         })}
-      </div>
-
-      {vendedores.length > 1 && (
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="w-[72px] shrink-0 text-legenda uppercase tracking-wide font-semibold text-dim2">Vendedor</span>
-          <div className="flex gap-2 overflow-x-auto no-scrollbar min-w-0">
-            <Chip ativo={!vendedorAtivo} onClick={() => setVendedor(null)}>
-              Todos
-            </Chip>
-            {vendedores.map(([v, a]) => (
-              <Chip key={v} ativo={vendedorAtivo === v} onClick={() => setVendedor(vendedorAtivo === v ? null : v)}>
-                {v} <span className="text-dim2 font-normal">· {a.qtd} · {brl(a.valor)}</span>
-              </Chip>
-            ))}
-          </div>
-        </div>
-      )}
+      </Faixa>
 
       <Panel
         title="Quem cobrar primeiro"
-        hint={faixa || vendedorAtivo ? `${lista.length} de ${fila.itens.length} · filtrado` : `${lista.length} ${lista.length === 1 ? 'pedido' : 'pedidos'}`}
+        hint={faixa || vendedorAtivo ? `${lista.length} de ${nPedidos(fila.itens.length)}, filtrado` : nPedidos(lista.length)}
+        info={
+          <>
+            <p className="m-0">Cada dia sem cobrar aumenta a chance de o pedido virar perda. Os dias contam da entrega.</p>
+            <p className="m-0">
+              Para cobrar, procure o #número no BlueSales: o telefone da cliente não fica guardado aqui. O pedido sai da fila sozinho quando
+              o pagamento chega ou quando vira frustração.
+            </p>
+          </>
+        }
+        right={
+          vendedores.length > 1 ? (
+            <Filtros
+              opcoes={opcoesVendedor}
+              valor={vendedorAtivo ?? ''}
+              onChange={(v) => setVendedor(v === '' || v === vendedorAtivo ? null : v)}
+            />
+          ) : undefined
+        }
       >
         <Tabela itens={lista} vazio={fila.itens.length ? 'Nenhum pedido neste filtro.' : 'Nenhum pedido entregue esperando pagamento.'} />
         {fila.semDiaDaEntrega > 0 && (
-          <div className="px-4 lg:px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
+          <div className={`${MARGEM} py-3 border-t border-line text-legenda text-dim2`}>
             * {fila.semDiaDaEntrega} {fila.semDiaDaEntrega === 1 ? 'pedido ainda não tem' : 'pedidos ainda não têm'} o dia da entrega
             registrado: os dias contam do agendamento.
           </div>
@@ -136,72 +154,52 @@ export function CobrancaScreen() {
       </Panel>
 
       {fila.negociacao.length > 0 && (
-        <Panel title="Em negociação / jurídico" hint={`${fila.totalNegociacao.qtd} · ${brl(fila.totalNegociacao.valor)}`}>
+        <Panel title="Em negociação ou jurídico" hint={`${nPedidos(fila.totalNegociacao.qtd)}, ${brl(fila.totalNegociacao.valor)}`}>
           <Tabela itens={fila.negociacao} vazio="" />
         </Panel>
       )}
-
-      <p className="text-legenda text-dim2 leading-relaxed px-1">
-        Para cobrar, procure o #número no BlueSales — o telefone da cliente não fica guardado aqui. O pedido sai da fila sozinho quando o
-        pagamento chega (ou quando vira frustração).
-      </p>
     </div>
   );
 }
 
-function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`shrink-0 px-3 py-2 rounded-lg text-legenda font-semibold border transition-colors ${
-        ativo ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
+/** Tabela larga: no celular ela rola para o lado em vez de esconder colunas. */
 function Tabela({ itens, vazio }: { itens: ItemCobranca[]; vazio: string }) {
-  if (itens.length === 0) return <div className="px-5 py-10 text-center text-corpo text-dim2">{vazio}</div>;
+  if (itens.length === 0) return <Vazio>{vazio}</Vazio>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full table-fixed text-corpo min-w-[335px]">
+      <table className="w-full">
         <thead>
-          <tr className="text-dim2 text-legenda uppercase tracking-wide">
-            <th className="text-left font-semibold px-3 lg:px-5 py-3">Cliente</th>
-            <th className="hidden md:table-cell md:w-[16%] text-left font-semibold px-3 py-3">Vendedor</th>
-            <th className="hidden sm:table-cell sm:w-[14%] text-left font-semibold px-3 py-3">Etapa</th>
-            <th className="w-[92px] sm:w-[15%] text-left font-semibold px-2 lg:px-3 py-3">Há</th>
-            <th className="w-[104px] sm:w-[16%] text-right font-semibold px-3 lg:px-5 py-3">Valor</th>
+          <tr className="border-b border-line">
+            <th className={`${TH} ${MARGEM}`}>Cliente</th>
+            <th className={`${TH} px-3`}>Vendedor</th>
+            <th className={`${TH} px-3`}>Etapa</th>
+            <th className={`${TH} px-3`}>Há</th>
+            <th className={`${TH} ${MARGEM} text-right`}>Valor</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-line">
           {itens.map((i) => {
             const p = i.pedido;
-            const c = COR_FAIXA[i.faixa];
             return (
-              <tr key={p.id} className="border-t border-line hover:bg-hover">
-                <td className="px-3 lg:px-5 py-3">
-                  <div className={`truncate ${p.cliente ? 'text-tx font-medium' : 'text-dim2 italic'}`}>{p.cliente || 'Cliente sem nome'}</div>
-                  <div className="text-legenda mono mt-0.5 truncate">
-                    {p.internal_id != null && <span className="text-dim font-semibold">#{p.internal_id}</span>}
-                    <span className="text-dim2">
-                      {' '}
-                      · agendado {formatDiaMes(p.data)} · {rotuloMetodo(p.metodo_pagamento)}
-                      <span className="md:hidden"> · {vendedorDe(p.vendedor)}</span>
-                    </span>
+              <tr key={p.id} className="hover:bg-hover transition-colors">
+                <td className={`${TD} ${MARGEM}`}>
+                  <div className={`whitespace-nowrap ${p.cliente ? 'font-medium text-tx' : 'text-dim2'}`}>{p.cliente || 'Cliente sem nome'}</div>
+                  <div className="mt-1 text-legenda mono text-dim2 whitespace-nowrap">
+                    {p.internal_id != null && <span className="text-dim font-medium">#{p.internal_id} · </span>}
+                    agendado {formatDiaMes(p.data)} · {rotuloMetodo(p.metodo_pagamento)}
                   </div>
                 </td>
-                <td className="hidden md:table-cell px-3 py-3 text-dim truncate">{vendedorDe(p.vendedor)}</td>
-                <td className="hidden sm:table-cell px-3 py-3 text-dim truncate">{etapa(p.status)}</td>
-                <td className="px-2 lg:px-3 py-3">
-                  <span className={`inline-block mono text-legenda font-semibold border rounded-full px-2 py-0.5 whitespace-nowrap ${c.texto} ${c.borda} ${c.fundo}`}>
-                    {i.dias} {i.dias === 1 ? 'dia' : 'dias'}
-                    {i.desde === 'agendamento' && '*'}
-                  </span>
+                <td className="py-3 px-3 text-corpo text-dim whitespace-nowrap">{vendedorDe(p.vendedor)}</td>
+                <td className="py-3 px-3 text-corpo text-dim whitespace-nowrap">{etapa(p.status)}</td>
+                <td className="py-3 px-3">
+                  <Status tom={TOM_FAIXA[i.faixa]}>
+                    <span className="mono">
+                      {i.dias} {i.dias === 1 ? 'dia' : 'dias'}
+                      {i.desde === 'agendamento' && '*'}
+                    </span>
+                  </Status>
                 </td>
-                <td className="px-3 lg:px-5 py-3 text-right mono font-semibold text-tx whitespace-nowrap">{brl(i.valor)}</td>
+                <td className={`${TD} ${MARGEM} text-right mono font-medium whitespace-nowrap`}>{brl(i.valor)}</td>
               </tr>
             );
           })}

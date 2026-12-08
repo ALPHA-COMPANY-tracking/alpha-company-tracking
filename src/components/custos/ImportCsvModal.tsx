@@ -3,6 +3,7 @@ import { Upload, X } from 'lucide-react';
 import { formatBRL, reaisToCents } from '@/lib/money';
 import { type LinhaImport, parseCsvCustos } from '@/lib/csv';
 import { useData } from '@/store/DataProvider';
+import { Button } from '@/components/ui';
 
 // Usa ';' como separador (padrão do Excel BR) para não conflitar com
 // a vírgula decimal de valores como 60,00.
@@ -40,20 +41,26 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div className="w-full max-w-[560px] bg-card border border-line2 rounded-xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Importar custos (CSV)"
+        className="w-full max-w-xl bg-card border border-line2 rounded-xl overflow-hidden shadow-lg"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-          <h3 className="m-0 text-titulo font-semibold">Importar custos (CSV)</h3>
-          <button onClick={onClose} className="text-dim2 hover:text-tx">
+          <h3 className="m-0 text-titulo font-semibold text-tx">Importar custos (CSV)</h3>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="text-dim2 hover:text-tx transition-colors">
             <X size={18} />
           </button>
         </div>
 
         <div className="p-5 flex flex-col gap-3">
-          <div className="text-legenda text-dim">
-            Colunas: <span className="mono text-gold2">data; categoria; descrição; valor</span>. Separe por
-            <span className="mono"> ;</span> (padrão do Excel BR). Datas em <span className="mono">AAAA-MM-DD</span> ou
+          <p className="m-0 text-legenda text-dim leading-relaxed">
+            Colunas: <span className="mono text-tx">data; categoria; descrição; valor</span>, separadas por
+            <span className="mono text-tx"> ;</span> (padrão do Excel BR). Datas em <span className="mono">AAAA-MM-DD</span> ou
             <span className="mono"> DD/MM/AAAA</span>; valores como <span className="mono">1.234,56</span>.
-          </div>
+          </p>
 
           <input
             ref={fileRef}
@@ -62,19 +69,13 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
             className="hidden"
             onChange={(e) => e.target.files?.[0] && lerArquivo(e.target.files[0])}
           />
-          <div className="flex gap-2">
-            <button
-              onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-2 text-corpo font-semibold text-tx border border-line2 rounded-lg px-3 py-2 hover:border-gold/40"
-            >
-              <Upload size={15} /> Escolher arquivo
-            </button>
-            <button
-              onClick={() => setTexto(EXEMPLO)}
-              className="text-legenda text-dim2 hover:text-dim underline underline-offset-2"
-            >
-              usar exemplo
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button Icon={Upload} onClick={() => fileRef.current?.click()}>
+              Escolher arquivo
+            </Button>
+            <Button variante="discreto" onClick={() => setTexto(EXEMPLO)}>
+              Usar exemplo
+            </Button>
           </div>
 
           <textarea
@@ -82,28 +83,27 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
             onChange={(e) => setTexto(e.target.value)}
             placeholder={EXEMPLO}
             rows={6}
-            className="w-full bg-card2 border border-line2 rounded-lg px-3 py-2 text-tx text-legenda mono outline-none focus:border-gold placeholder:text-dim2 resize-y"
+            aria-label="Conteúdo do CSV"
+            className="w-full px-3 py-2 rounded-lg bg-card2 border border-line2 text-legenda text-tx mono outline-none focus:border-gold/40 placeholder:text-dim2 resize-y"
           />
 
+          {/* Prévia: separada por linha fina, sem caixa dentro da janela. */}
           {linhas.length > 0 && (
-            <div className="rounded-lg border border-line2 overflow-hidden">
-              <div className="px-3 py-2 bg-card2 text-legenda flex gap-4 border-b border-line">
-                <span className="text-grn">{validas.length} válidas</span>
+            <div className="border-t border-line pt-3">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-legenda">
+                <span className="text-tx">
+                  {validas.length} válida{validas.length === 1 ? '' : 's'}
+                </span>
                 {invalidas.length > 0 && <span className="text-red">{invalidas.length} com erro</span>}
-                <span className="text-dim2 ml-auto">
-                  Total: {formatBRL(validas.reduce((a, l) => a + reaisToCents(l.custo!.valor), 0))}
+                <span className="text-dim ml-auto">
+                  Total <span className="mono text-tx">{formatBRL(validas.reduce((a, l) => a + reaisToCents(l.custo!.valor), 0))}</span>
                 </span>
               </div>
-              <div className="max-h-[180px] overflow-y-auto">
+              <div className="mt-2 max-h-48 overflow-y-auto divide-y divide-line">
                 {linhas.map((l, i) => (
-                  <div
-                    key={i}
-                    className={`px-3 py-2 text-legenda flex items-center justify-between border-b border-trilha last:border-b-0 ${
-                      l.ok ? 'text-dim' : 'text-red bg-red/10'
-                    }`}
-                  >
+                  <div key={i} className={`py-2 text-legenda flex items-center justify-between gap-3 ${l.ok ? 'text-dim' : 'text-red'}`}>
                     <span className="truncate mono">{l.ok ? `${l.custo!.data} · ${l.custo!.descricao}` : l.original}</span>
-                    <span className="shrink-0 ml-3 mono">{l.ok ? formatBRL(reaisToCents(l.custo!.valor)) : l.erro}</span>
+                    <span className="shrink-0 mono whitespace-nowrap">{l.ok ? formatBRL(reaisToCents(l.custo!.valor)) : l.erro}</span>
                   </div>
                 ))}
               </div>
@@ -112,16 +112,10 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
         </div>
 
         <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-line">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg text-corpo font-semibold text-dim border border-line2 hover:text-tx">
-            Cancelar
-          </button>
-          <button
-            onClick={importar}
-            disabled={validas.length === 0}
-            className="px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-40 disabled:cursor-not-allowed"
-          >
+          <Button onClick={onClose}>Cancelar</Button>
+          <Button variante="principal" onClick={importar} disabled={validas.length === 0}>
             Importar {validas.length > 0 ? validas.length : ''}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

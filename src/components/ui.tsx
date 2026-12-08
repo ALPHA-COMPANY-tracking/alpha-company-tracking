@@ -16,8 +16,12 @@ export const MARGEM = 'px-4 lg:px-5';
 
 /** Cabeçalho de tabela: a única caixa alta do app. */
 export const TH = 'py-2 text-legenda font-medium uppercase tracking-wide text-dim2 text-left whitespace-nowrap';
-/** Célula de tabela. */
-export const TD = 'py-3 text-corpo text-tx';
+/**
+ * Célula de tabela. Sem cor de propósito: herda o text-tx da página, e
+ * uma cor somada (text-dim, text-grn…) funciona. Com text-tx aqui, a
+ * ordem do CSS do Tailwind faria o text-tx vencer.
+ */
+export const TD = 'py-3 text-corpo';
 
 /** Campo de texto, número e data. */
 export const CAMPO =

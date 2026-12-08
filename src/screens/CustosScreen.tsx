@@ -1,15 +1,22 @@
 import { useMemo, useState } from 'react';
-import { FolderCog, Pencil, Plus, Search, Trash2, Upload, Wallet } from 'lucide-react';
+import { Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import type { CustoVariavel, Periodo } from '@/types';
-import { mesKey, parseYmd } from '@/lib/dates';
+import { formatPeriodo, mesKey, parseYmd } from '@/lib/dates';
 import { type Cents, formatBRL } from '@/lib/money';
 import { cobrancasNoPeriodo } from '@/lib/pnl';
+import { corDaCategoria } from '@/lib/cores';
 import { useData } from '@/store/DataProvider';
 import { CustoModal } from '@/components/CustoModal';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ImportCsvModal } from '@/components/custos/ImportCsvModal';
 import { CategoriasDrawer } from '@/components/custos/CategoriasDrawer';
-import { COR } from '@/lib/cores';
+import { Button, CAMPO, Faixa, MARGEM, PageTitle, Panel, Stat, TD, TH, Vazio } from '@/components/ui';
+
+/** Célula de tabela: a primeira e a última coluna ficam na margem do bloco. */
+const CEL = 'px-3 first:pl-4 lg:first:pl-5 last:pr-4 lg:last:pr-5';
+
+/** Botão só com ícone, dentro da linha da tabela. */
+const BOTAO_ICONE = 'grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover transition-colors';
 
 export function CustosScreen({ periodo }: { periodo: Periodo }) {
   const { custos, categorias, deleteCusto } = useData();
@@ -55,6 +62,13 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
     return true;
   });
 
+  /** Pontinho da categoria (a mesma cor da Demonstração de resultados). */
+  const ponto = (id: string | null) => {
+    const cat = catMap.get(id ?? '');
+    if (!cat) return <span className="w-2 h-2 rounded-full shrink-0 bg-dim2" />;
+    return <span className="w-2 h-2 rounded-full shrink-0" style={{ background: corDaCategoria(cat.cor, categorias.indexOf(cat)) }} />;
+  };
+
   function abrirAdd() {
     setEditar(null);
     setModalAberto(true);
@@ -65,99 +79,88 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Resumo */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <ResumoCard cor={COR.ouro} label="Total do período" valor={formatBRL(total)} sub={`${doPeriodo.length} lançamentos`} />
-        <ResumoCard cor={COR.ouroClaro} label="Maior categoria" valor={maiorNome} sub={maior ? formatBRL(maior[1]) : '—'} texto />
-        <ResumoCard
-          cor="#34d399"
+    <div className="flex flex-col gap-4 lg:gap-5">
+      <PageTitle
+        title="Custos variáveis"
+        sub={formatPeriodo(periodo.inicio, periodo.fim)}
+        right={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={() => setDrawerAberto(true)}>Categorias</Button>
+            <Button Icon={Upload} onClick={() => setImportAberto(true)}>
+              Importar CSV
+            </Button>
+            <Button variante="principal" Icon={Plus} onClick={abrirAdd}>
+              Adicionar custo
+            </Button>
+          </div>
+        }
+      />
+
+      {/* Custo programado é dinheiro saindo como esperado: fica neutro. */}
+      <Faixa cols="grid-cols-1 sm:grid-cols-3">
+        <Stat label="Total do período" value={formatBRL(total)} tom="marca" sub={`${doPeriodo.length} lançamentos`} />
+        <Stat label="Maior categoria" value={maiorNome} sub={maior ? formatBRL(maior[1]) : undefined} />
+        <Stat
           label="Programado por mês"
-          valor={formatBRL(programado)}
+          value={formatBRL(programado)}
           sub={`${mensaisAtivos.length} custo${mensaisAtivos.length === 1 ? '' : 's'} mensa${mensaisAtivos.length === 1 ? 'l' : 'is'}, cada um no seu dia`}
         />
-      </div>
+      </Faixa>
 
-      {/* Toolbar */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <div className="inline-flex items-center gap-2 bg-card border border-line2 rounded-lg px-3 py-2">
-          <Search size={15} className="text-dim2" />
-          <input
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar descrição…"
-            className="bg-transparent text-corpo text-tx outline-none placeholder:text-dim2 w-[150px]"
-          />
-        </div>
-        <select
-          value={filtroCat}
-          onChange={(e) => setFiltroCat(e.target.value)}
-          className="bg-card border border-line2 rounded-lg px-3 py-2 text-corpo text-tx outline-none focus:border-gold"
-        >
-          <option value="">Todas as categorias</option>
-          {categorias.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nome}
-            </option>
-          ))}
-        </select>
-        <div className="flex-1" />
-        <button
-          onClick={() => setDrawerAberto(true)}
-          className="inline-flex items-center gap-2 bg-card border border-line2 text-tx px-3 py-2 rounded-lg text-corpo font-semibold hover:border-gold/40"
-        >
-          <FolderCog size={15} /> Categorias
-        </button>
-        <button
-          onClick={() => setImportAberto(true)}
-          className="inline-flex items-center gap-2 bg-card border border-line2 text-tx px-3 py-2 rounded-lg text-corpo font-semibold hover:border-gold/40"
-        >
-          <Upload size={15} /> Importar CSV
-        </button>
-        <button
-          onClick={abrirAdd}
-          className="inline-flex items-center gap-2 text-ongold px-4 py-2 rounded-lg text-corpo font-semibold bg-gold"
-        >
-          <Plus size={15} /> Adicionar custo
-        </button>
-      </div>
-
-      {/* Tabela / cards */}
-      <div className="bg-card border border-line rounded-xl overflow-hidden">
-        {filtrados.length === 0 ? (
-          <div className="p-10 text-center text-dim">
-            <Wallet size={28} className="mx-auto mb-3 text-dim2" />
-            <div className="text-corpo font-semibold text-tx mb-1">Nenhum custo neste período</div>
-            <div className="text-corpo">Adicione um custo, importe um CSV ou troque o período no topo.</div>
+      <Panel
+        title="Lançamentos"
+        right={
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar descrição"
+              aria-label="Buscar descrição"
+              className={`${CAMPO} w-44`}
+            />
+            <select value={filtroCat} onChange={(e) => setFiltroCat(e.target.value)} aria-label="Categoria" className={CAMPO}>
+              <option value="">Todas as categorias</option>
+              {categorias.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nome}
+                </option>
+              ))}
+            </select>
           </div>
+        }
+      >
+        {filtrados.length === 0 ? (
+          <Vazio>Nenhum custo neste período. Adicione um custo, importe um CSV ou troque o período no topo.</Vazio>
         ) : (
           <>
-            {/* Desktop: tabela */}
-            <table className="w-full text-corpo hidden md:table">
+            {/* Computador: tabela */}
+            <table className="w-full hidden md:table">
               <thead>
-                <tr className="text-legenda tracking-wide uppercase text-dim2">
-                  <th className="text-left font-semibold px-4 py-3 border-b border-line">Data</th>
-                  <th className="text-left font-semibold px-4 py-3 border-b border-line">Categoria</th>
-                  <th className="text-left font-semibold px-4 py-3 border-b border-line w-full">Descrição</th>
-                  <th className="text-right font-semibold px-4 py-3 border-b border-line">Valor</th>
-                  <th className="text-left font-semibold px-4 py-3 border-b border-line">Recorrência</th>
-                  <th className="px-4 py-3 border-b border-line" />
+                <tr className="border-b border-line">
+                  <th className={`${TH} ${CEL}`}>Data</th>
+                  <th className={`${TH} ${CEL}`}>Categoria</th>
+                  <th className={`${TH} ${CEL} w-full`}>Descrição</th>
+                  <th className={`${TH} ${CEL} text-right`}>Valor</th>
+                  <th className={`${TH} ${CEL}`}>Recorrência</th>
+                  <th className={`${TH} ${CEL}`}>
+                    <span className="sr-only">Ações</span>
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-line">
                 {filtrados.map(({ c, valor, dia, cobrancas }) => {
                   const cat = catMap.get(c.categoria_id ?? '');
                   return (
-                    <tr key={c.id} className="hover:bg-card2 group">
-                      <td className="px-4 py-3 border-b border-trilha mono text-dim whitespace-nowrap">{fmtData(dia)}</td>
-                      <td className="px-4 py-3 border-b border-trilha whitespace-nowrap">
-                        <span className="inline-flex items-center gap-2">
-                          <span className="w-[8px] h-[8px] rounded-full" style={{ background: cat?.cor ?? '#6b7280' }} />
-                          <span className="text-tx2">{cat?.nome ?? 'Sem categoria'}</span>
+                    <tr key={c.id} className="align-top hover:bg-hover transition-colors">
+                      <td className={`${TD} ${CEL} mono text-tx2 whitespace-nowrap`}>{fmtData(dia)}</td>
+                      <td className={`${TD} ${CEL} whitespace-nowrap`}>
+                        <span className="inline-flex items-center gap-2 text-tx2">
+                          {ponto(c.categoria_id)}
+                          {cat?.nome ?? 'Sem categoria'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 border-b border-trilha text-tx2">{c.descricao}</td>
-                      <td className="px-4 py-3 border-b border-trilha text-right mono font-semibold text-red whitespace-nowrap">
+                      <td className={`${TD} ${CEL}`}>{c.descricao}</td>
+                      <td className={`${TD} ${CEL} mono font-medium text-right whitespace-nowrap`}>
                         {formatBRL(valor)}
                         {cobrancas.length > 1 && (
                           <div className="text-legenda text-dim2 font-normal">
@@ -165,20 +168,18 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 border-b border-trilha">
-                        {c.recorrencia === 'mensal' ? (
-                          <span className="text-legenda font-semibold rounded-lg px-2 py-1 bg-gold/10 text-gold2 whitespace-nowrap">Mensal · dia {parseYmd(c.data).d}</span>
-                        ) : (
-                          <span className="text-legenda font-semibold rounded-lg px-2 py-1 bg-[#26262f] text-dim">Único</span>
-                        )}
+                      <td className={`${TD} ${CEL} whitespace-nowrap ${c.recorrencia === 'mensal' ? 'text-tx2' : 'text-dim'}`}>
+                        {c.recorrencia === 'mensal' ? `Mensal, dia ${parseYmd(c.data).d}` : 'Único'}
                       </td>
-                      <td className="px-4 py-3 border-b border-trilha text-right whitespace-nowrap">
-                        <button onClick={() => abrirEdit(c)} className="text-dim2 hover:text-gold p-1" title="Editar">
-                          <Pencil size={15} />
-                        </button>
-                        <button onClick={() => setExcluir(c)} className="text-dim2 hover:text-red p-1 ml-1" title="Excluir">
-                          <Trash2 size={15} />
-                        </button>
+                      <td className={`${TD} ${CEL} whitespace-nowrap`}>
+                        <div className="flex justify-end gap-1">
+                          <button type="button" onClick={() => abrirEdit(c)} className={BOTAO_ICONE} title="Editar" aria-label="Editar">
+                            <Pencil size={15} />
+                          </button>
+                          <button type="button" onClick={() => setExcluir(c)} className={BOTAO_ICONE} title="Excluir" aria-label="Excluir">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -186,32 +187,39 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
               </tbody>
             </table>
 
-            {/* Mobile: cards empilhados */}
+            {/* Celular: um lançamento por linha, com tudo o que a tabela mostra */}
             <div className="md:hidden divide-y divide-line">
-              {filtrados.map(({ c, valor, dia }) => {
+              {filtrados.map(({ c, valor, dia, cobrancas }) => {
                 const cat = catMap.get(c.categoria_id ?? '');
                 return (
-                  <div key={c.id} className="p-4">
+                  <div key={c.id} className={`${MARGEM} py-3`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="text-corpo text-tx font-medium truncate">{c.descricao}</div>
+                        <div className="text-corpo text-tx font-medium">{c.descricao}</div>
                         <div className="flex items-center gap-2 mt-1 text-legenda text-dim2">
-                          <span className="w-[8px] h-[8px] rounded-full" style={{ background: cat?.cor ?? '#6b7280' }} />
-                          {cat?.nome ?? 'Sem categoria'} · {fmtData(dia)}
+                          {ponto(c.categoria_id)}
+                          {cat?.nome ?? 'Sem categoria'} · <span className="mono">{fmtData(dia)}</span>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="mono font-semibold text-red">{formatBRL(valor)}</div>
-                        {c.recorrencia === 'mensal' && <div className="text-legenda text-gold2 mt-0.5">Mensal · dia {parseYmd(c.data).d}</div>}
+                        <div className="mono text-corpo font-medium text-tx whitespace-nowrap">{formatBRL(valor)}</div>
+                        {cobrancas.length > 1 && (
+                          <div className="mono text-legenda text-dim2 whitespace-nowrap">
+                            {cobrancas.length}× {formatBRL(Math.round(c.valor * 100))}
+                          </div>
+                        )}
+                        <div className="text-legenda text-dim2">
+                          {c.recorrencia === 'mensal' ? `Mensal, dia ${parseYmd(c.data).d}` : 'Único'}
+                        </div>
                       </div>
                     </div>
                     <div className="flex gap-2 mt-3">
-                      <button onClick={() => abrirEdit(c)} className="flex-1 inline-flex items-center justify-center gap-1 text-legenda text-dim border border-line2 rounded-lg py-2">
-                        <Pencil size={14} /> Editar
-                      </button>
-                      <button onClick={() => setExcluir(c)} className="flex-1 inline-flex items-center justify-center gap-1 text-legenda text-red border border-red/40 rounded-lg py-2">
-                        <Trash2 size={14} /> Excluir
-                      </button>
+                      <Button pequeno Icon={Pencil} onClick={() => abrirEdit(c)} className="flex-1">
+                        Editar
+                      </Button>
+                      <Button pequeno Icon={Trash2} onClick={() => setExcluir(c)} className="flex-1">
+                        Excluir
+                      </Button>
                     </div>
                   </div>
                 );
@@ -219,7 +227,7 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
             </div>
           </>
         )}
-      </div>
+      </Panel>
 
       <CustoModal aberto={modalAberto} onClose={() => setModalAberto(false)} editar={editar} />
       <ImportCsvModal aberto={importAberto} onClose={() => setImportAberto(false)} />
@@ -234,18 +242,6 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
         }}
         onCancelar={() => setExcluir(null)}
       />
-    </div>
-  );
-}
-
-function ResumoCard({ cor, label, valor, sub, texto = false }: { cor: string; label: string; valor: string; sub: string; texto?: boolean }) {
-  return (
-    <div className="bg-card border border-line rounded-xl px-4 py-4">
-      <div className="text-legenda text-dim font-medium mb-2">{label}</div>
-      <div className={`font-semibold tracking-tight ${texto ? 'text-titulo' : 'mono text-numero'}`} style={{ color: cor }}>
-        {valor}
-      </div>
-      <div className="text-legenda text-dim2 mt-1">{sub}</div>
     </div>
   );
 }

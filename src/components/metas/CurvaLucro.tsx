@@ -1,5 +1,6 @@
 import { CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { HEX } from '@/lib/cores';
+import { TOOLTIP } from '@/components/ui';
 
 const pct = (t: number) => `${Math.round(t * 100)}%`;
 const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
@@ -12,6 +13,8 @@ const curto = (v: number) => {
 /**
  * Lucro projetado conforme a taxa de recebimento (30% a 90%): a linha
  * tracejada é o lucro desejado, a cheia o zero, e o ponto é a taxa de hoje.
+ * Linha dourada lisa; o desejado fica neutro (é uma referência, não um
+ * resultado). Verde e vermelho só no tooltip, conforme o sinal do lucro.
  */
 export function CurvaLucro({
   pontos,
@@ -28,22 +31,22 @@ export function CurvaLucro({
 }) {
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pb-2 text-legenda text-dim">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pb-2 text-legenda text-dim">
         <span className="inline-flex items-center gap-2">
-          <span className="w-4 h-[3px] rounded-full" style={{ background: HEX.ouroClaro }} /> Lucro projetado
+          <span className="w-4 h-0.5 rounded-full" style={{ background: HEX.ouro }} /> Lucro projetado
         </span>
         <span className="inline-flex items-center gap-2">
           <svg width="16" height="4" aria-hidden>
-            <line x1="0" y1="2" x2="16" y2="2" stroke={HEX.verde} strokeWidth="2" strokeDasharray="4 3" />
+            <line x1="0" y1="2" x2="16" y2="2" stroke={HEX.neutro} strokeWidth="2" strokeDasharray="4 3" />
           </svg>
           Lucro desejado
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full" style={{ background: HEX.ouro }} /> Taxa atual
+          <span className="w-2 h-2 rounded-full" style={{ background: HEX.ouro }} /> Taxa atual
         </span>
       </div>
       <ResponsiveContainer width="100%" height={altura}>
-        <LineChart data={pontos} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+        <LineChart data={pontos} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke={HEX.grade} />
           <XAxis
             dataKey="taxa"
@@ -57,23 +60,23 @@ export function CurvaLucro({
           />
           <YAxis tickFormatter={curto} tick={{ fill: HEX.eixo, fontSize: 12 }} tickLine={false} axisLine={false} width={44} />
           <ReferenceLine y={0} stroke={HEX.eixo} />
-          <ReferenceLine y={desejado} stroke={HEX.verde} strokeDasharray="5 4" />
+          <ReferenceLine y={desejado} stroke={HEX.neutro} strokeDasharray="5 4" />
           <Tooltip
             cursor={{ stroke: HEX.eixo, strokeDasharray: '3 3' }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const p = payload[0].payload as { taxa: number; lucro: number };
               return (
-                <div className="rounded-lg border border-line2 bg-card2 px-3 py-2 shadow-lg">
-                  <div className="text-legenda text-dim2">taxa de recebimento {pct(p.taxa)}</div>
-                  <div className={`mono text-legenda font-semibold ${p.lucro >= 0 ? 'text-grn' : 'text-red'}`}>{reais(p.lucro)}</div>
+                <div className={TOOLTIP}>
+                  <div className="text-dim2">Taxa de recebimento {pct(p.taxa)}</div>
+                  <div className={`mono font-semibold ${p.lucro >= 0 ? 'text-grn' : 'text-red'}`}>{reais(p.lucro)}</div>
                 </div>
               );
             }}
           />
-          <Line type="monotone" dataKey="lucro" stroke={HEX.ouroClaro} strokeWidth={2} dot={false} isAnimationActive={false} />
+          <Line type="monotone" dataKey="lucro" stroke={HEX.ouro} strokeWidth={2} dot={false} isAnimationActive={false} />
           {lucroAtual != null && taxaAtual >= 0.3 && taxaAtual <= 0.9 && (
-            <ReferenceDot x={taxaAtual} y={lucroAtual} r={5} fill={HEX.ouro} stroke="#000" strokeWidth={1.5} />
+            <ReferenceDot x={taxaAtual} y={lucroAtual} r={5} fill={HEX.ouro} stroke={HEX.vazio} strokeWidth={2} />
           )}
         </LineChart>
       </ResponsiveContainer>

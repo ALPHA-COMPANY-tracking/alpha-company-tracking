@@ -1,5 +1,7 @@
-import { AlertTriangle } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
+import { Button } from '@/components/ui';
 
+/** Confirmação de exclusão (a única do app). */
 export function ConfirmDialog({
   aberto,
   titulo,
@@ -18,29 +20,23 @@ export function ConfirmDialog({
   if (!aberto) return null;
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onClick={onCancelar}>
-      <div className="w-full max-w-[380px] bg-card border border-line2 rounded-xl p-5" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start gap-3 mb-4">
-          <span className="w-9 h-9 rounded-lg bg-red/10 grid place-items-center text-red shrink-0">
-            <AlertTriangle size={18} />
-          </span>
-          <div>
-            <h3 className="m-0 text-titulo font-semibold text-tx">{titulo}</h3>
-            <p className="mt-1 mb-0 text-corpo text-dim leading-relaxed">{mensagem}</p>
-          </div>
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-label={titulo}
+        className="w-full max-w-sm bg-card border border-line2 rounded-xl p-5 shadow-lg"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-2">
+          <TriangleAlert size={16} className="text-red shrink-0" />
+          <h3 className="m-0 text-titulo font-semibold text-tx">{titulo}</h3>
         </div>
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={onCancelar}
-            className="px-4 py-2 rounded-lg text-corpo font-semibold text-dim border border-line2 hover:text-tx"
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={onConfirmar}
-            className="px-4 py-2 rounded-lg text-corpo font-semibold text-white bg-red hover:brightness-110"
-          >
+        <p className="mt-2 mb-0 text-corpo text-dim leading-relaxed">{mensagem}</p>
+        <div className="flex justify-end gap-2 mt-5">
+          <Button onClick={onCancelar}>Cancelar</Button>
+          <Button variante="perigo" onClick={onConfirmar}>
             {confirmarLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

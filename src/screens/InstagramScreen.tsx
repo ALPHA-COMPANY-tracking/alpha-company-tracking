@@ -1,77 +1,17 @@
 import { useMemo } from 'react';
-import { Flame, ShoppingCart, TrendingUp, Wallet, Zap } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import type { Periodo } from '@/types';
 import { formatBRL, formatBRLCompact } from '@/lib/money';
-import { hojeIso } from '@/lib/dates';
+import { formatPeriodo } from '@/lib/dates';
 import { calcularPnl } from '@/lib/pnl';
 import { useData } from '@/store/DataProvider';
-import { LogoMark } from '@/components/Logo';
-import { Panel } from '@/components/ui';
+import { LogoMark, Wordmark } from '@/components/Logo';
+import { Faixa, PageTitle, Panel, Stat, Vazio } from '@/components/ui';
 import { BarsVertical } from '@/components/viz/BarsVertical';
-import { HEX } from '@/lib/cores';
 
-/** 'YYYY-MM-DD' → 'DD/MM'. */
-function diaMes(iso: string): string {
-  const [, m, d] = iso.split('-');
-  return `${d}/${m}`;
-}
-
-/** Como o período aparece ao lado de cada título: "(Hoje)", "(03/09)"... */
-function rotuloPeriodo(p: Periodo): string {
-  const hoje = hojeIso();
-  if (p.inicio === p.fim) return p.inicio === hoje ? 'Hoje' : diaMes(p.inicio);
-  if (p.fim === hoje) return `${diaMes(p.inicio)} a hoje`;
-  return `${diaMes(p.inicio)} a ${diaMes(p.fim)}`;
-}
-
-/** Cartão do print: número grande, borda colorida, nada de operação. */
-function Cartao({
-  Icon,
-  cor,
-  label,
-  valor,
-  destaque = false,
-}: {
-  Icon: LucideIcon;
-  cor: string;
-  label: string;
-  valor: string;
-  destaque?: boolean;
-}) {
-  return (
-    <div
-      className="bg-card border rounded-xl flex items-center gap-3 lg:gap-4"
-      style={{
-        borderColor: `${cor}55`,
-        boxShadow: `inset 0 0 0 1px ${cor}14`,
-        padding: destaque ? '20px 22px' : '15px 18px',
-      }}
-    >
-      <span
-        className="grid place-items-center shrink-0 rounded-xl"
-        style={{
-          background: `${cor}1f`,
-          color: cor,
-          width: destaque ? 52 : 42,
-          height: destaque ? 52 : 42,
-        }}
-      >
-        <Icon size={destaque ? 25 : 20} strokeWidth={2} />
-      </span>
-      <div className="min-w-0">
-        <div className={`text-dim font-medium ${destaque ? 'text-corpo' : 'text-legenda'}`}>{label}</div>
-        <div
-          className="mono font-semibold tracking-tight leading-tight truncate"
-          style={{ color: cor, fontSize: destaque ? 28 : 20 }}
-        >
-          {valor}
-        </div>
-      </div>
-    </div>
-  );
-}
-
+/**
+ * Tela para o print do Instagram: marca, período e os números do período,
+ * sem nada de operação. O faturamento agendado é o único destaque dourado.
+ */
 export function InstagramScreen({ periodo }: { periodo: Periodo }) {
   const { dailies, custos, pedidos } = useData();
 
@@ -79,12 +19,10 @@ export function InstagramScreen({ periodo }: { periodo: Periodo }) {
     () => calcularPnl(dailies, custos, periodo, { descontarFrustrados: 'real' }, pedidos),
     [dailies, custos, periodo, pedidos],
   );
-  // Barras por atendente pela MESMA regra dos cards ao lado (Faturamento
-  // Agendado / Total de Pedidos): somam o que os cards mostram. O Ranking usa a
+  // Barras por atendente pela MESMA regra dos números ao lado (Faturamento
+  // Agendado / Total de Pedidos): somam o que eles mostram. O Ranking usa a
   // regra do Ranking do BlueSales, que conta também o antecipado pago.
   const porAtendente = pnl.comissoes_por_vendedor;
-
-  const quando = rotuloPeriodo(periodo);
 
   const porQtd = porAtendente
     .filter((l) => l.qtd_agendados > 0)
@@ -99,70 +37,46 @@ export function InstagramScreen({ periodo }: { periodo: Periodo }) {
   const semDados = pnl.qtd_agendados === 0;
 
   return (
-    <div className="flex flex-col gap-4 lg:gap-4 w-full">
-      {/* Cabeçalho da postagem: marca + período, e nada mais */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3">
-          <LogoMark size={36} />
-          <div>
-            <div className="text-gold font-semibold text-corpo tracking-wide leading-none">
-              AJ ALPHA COMPANY
-            </div>
-            <div className="text-legenda text-dim2 mt-1">Resultado · {quando}</div>
+    <div className="flex flex-col gap-4 lg:gap-5 w-full">
+      {/* Cabeçalho da postagem: título, período e a marca */}
+      <PageTitle
+        title="Resultado"
+        sub={formatPeriodo(periodo.inicio, periodo.fim)}
+        right={
+          <div className="flex items-center gap-3">
+            <Wordmark sub={false} />
+            <LogoMark size={36} />
           </div>
-        </div>
-        <span className="text-legenda uppercase tracking-wide font-semibold text-grn border border-grn/40 bg-grn/10 rounded-full px-2 py-1">
-          ● Ao vivo
-        </span>
-      </div>
+        }
+      />
 
       {semDados ? (
         <Panel>
-          <div className="p-10 text-center">
-            <div className="text-titulo font-semibold text-tx mb-2">Nenhum agendamento neste período</div>
-            <div className="text-corpo text-dim">Escolha outro período no topo para montar o print.</div>
-          </div>
+          <Vazio>Nenhum agendamento neste período. Escolha outro período no topo para montar o print.</Vazio>
         </Panel>
       ) : (
         <>
-          {/* O número principal */}
-          <Cartao
-            Icon={TrendingUp}
-            cor="#34d399"
-            label={`Faturamento Agendado (${quando})`}
-            valor={formatBRL(pnl.valor_agendado)}
-            destaque
-          />
-
-          {/* Os quatro de apoio */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4">
-            <Cartao
-              Icon={Wallet}
-              cor="#4ade80"
-              label={`Lucro Projetado (${quando})`}
-              valor={formatBRL(pnl.lucro_agendado)}
+          {/* O número principal numa linha só; os quatro de apoio embaixo. */}
+          <Faixa>
+            <div className="col-span-2 lg:col-span-4">
+              <Stat grande tom="marca" label="Faturamento agendado" value={formatBRL(pnl.valor_agendado)} />
+            </div>
+            <Stat
+              label="Lucro projetado"
+              value={formatBRL(pnl.lucro_agendado)}
+              tom={pnl.lucro_agendado < 0 ? 'ruim' : pnl.lucro_agendado > 0 ? 'bom' : 'neutro'}
             />
-            <Cartao
-              Icon={Flame}
-              cor="#fb7185"
-              label={`Tráfego (${quando})`}
-              valor={formatBRL(pnl.investimento_ads)}
-            />
-            <Cartao
-              Icon={ShoppingCart}
-              cor={HEX.ouro}
-              label={`Total de Pedidos (${quando})`}
-              valor={String(pnl.qtd_agendados)}
-            />
-            <Cartao Icon={Zap} cor={HEX.ouroClaro} label={`CPA (${quando})`} valor={formatBRL(pnl.cpa)} />
-          </div>
+            <Stat label="Tráfego" value={formatBRL(pnl.investimento_ads)} />
+            <Stat label="Total de pedidos" value={String(pnl.qtd_agendados)} />
+            <Stat label="CPA" value={formatBRL(pnl.cpa)} />
+          </Faixa>
 
           {/* Os dois gráficos por atendente */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4">
-            <Panel title={`Agendamentos por Atendente (${quando})`}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5">
+            <Panel title="Agendamentos por atendente">
               <BarsVertical data={porQtd} gradId="ig-qtd" altura={230} />
             </Panel>
-            <Panel title={`Valor Agendado por Atendente (${quando})`}>
+            <Panel title="Valor agendado por atendente">
               <BarsVertical data={porValor} gradId="ig-valor" altura={230} />
             </Panel>
           </div>

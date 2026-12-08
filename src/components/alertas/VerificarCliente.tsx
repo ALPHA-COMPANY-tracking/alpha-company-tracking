@@ -1,23 +1,24 @@
 // Antes de agendar: CPF ou WhatsApp → a cliente já tem pedido aqui?
 import { useState } from 'react';
-import { Loader2, Search, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { Search, TriangleAlert } from 'lucide-react';
 import { formatBRL, reaisToCents } from '@/lib/money';
 import { formatDiaMes } from '@/lib/dates';
-import { type NivelAlerta, ROTULO_ALERTA, nivelDoAlerta } from '@/lib/clientes';
+import { type NivelAlerta, nivelDoAlerta } from '@/lib/clientes';
 import { type PedidoVerificado, verificarCliente } from '@/lib/clientesApi';
 import { situacaoDoPedido } from '@/lib/indicadores';
-import { COR_ALERTA, IconeAlerta } from '@/components/alertas/SeloAlerta';
-
-const campo =
-  'w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-corpo text-tx outline-none focus:border-gold/40 placeholder:text-dim2/70';
+import { EtiquetaAlerta } from '@/components/alertas/SeloAlerta';
+import { Button, CAMPO, Status, TD, TH } from '@/components/ui';
 
 const FRASE: Record<NivelAlerta, string> = {
-  roubo: 'Esta cliente já teve pedido ROUBADO. Não agende sem confirmar.',
+  roubo: 'Esta cliente já teve pedido roubado. Não agende sem confirmar.',
   frustracao: 'Esta cliente já frustrou um pedido (devolveu, cancelou ou não pagou). Confirme antes de agendar.',
-  duplicado: 'Esta cliente já tem um pedido EM ABERTO. Pode ser pedido duplicado.',
-  whatsapp: 'Este WhatsApp já foi usado por OUTRA pessoa (outro CPF). Confirme quem é antes de agendar.',
+  duplicado: 'Esta cliente já tem um pedido em aberto. Pode ser pedido duplicado.',
+  whatsapp: 'Este WhatsApp já foi usado por outra pessoa (outro CPF). Confirme quem é antes de agendar.',
   recompra: 'Cliente que já comprou e pagou. Pode agendar.',
 };
+
+/** Célula da tabela de resultado (o bloco em volta já dá a margem). */
+const CEL = 'pr-4 last:pr-0';
 
 /** "saiu_para_entrega" → "Saiu para entrega". */
 function etapa(status: string | null): string {
@@ -48,62 +49,92 @@ export function VerificarCliente() {
     <div className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
         <label className="block">
-          <span className="block text-legenda uppercase tracking-wide font-semibold text-dim2 mb-2">CPF</span>
-          <input value={cpf} onChange={(e) => setCpf(e.target.value)} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" className={`${campo} mono`} />
+          <span className="block text-legenda font-medium text-dim mb-2">CPF</span>
+          <input
+            value={cpf}
+            onChange={(e) => setCpf(e.target.value)}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="000.000.000-00"
+            className={`${CAMPO} w-full mono`}
+          />
         </label>
         <label className="block">
-          <span className="block text-legenda uppercase tracking-wide font-semibold text-dim2 mb-2">WhatsApp</span>
-          <input value={tel} onChange={(e) => setTel(e.target.value)} inputMode="tel" autoComplete="off" placeholder="(11) 99999-9999" className={`${campo} mono`} />
+          <span className="block text-legenda font-medium text-dim mb-2">WhatsApp</span>
+          <input
+            value={tel}
+            onChange={(e) => setTel(e.target.value)}
+            inputMode="tel"
+            autoComplete="off"
+            placeholder="(11) 99999-9999"
+            className={`${CAMPO} w-full mono`}
+          />
         </label>
-        <button
+        <Button
+          variante="principal"
+          Icon={Search}
+          carregando={ocupado}
           onClick={verificar}
-          disabled={ocupado || (!cpf.trim() && !tel.trim())}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-50"
+          disabled={!cpf.trim() && !tel.trim()}
         >
-          {ocupado ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
           Verificar
-        </button>
+        </Button>
       </div>
-      <p className="m-0 text-legenda text-dim2 leading-snug">
-        Preencha um dos dois (ou os dois). O CPF e o WhatsApp não ficam guardados — são comparados por um código.
+      <p className="m-0 text-legenda text-dim2">
+        Preencha um dos dois, ou os dois. O CPF e o WhatsApp não ficam guardados: são comparados por um código.
       </p>
 
       {erro && (
-        <div className="flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-legenda text-dim">
+        <div className="flex items-start gap-2 text-corpo text-tx2">
           <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
           {erro}
         </div>
       )}
 
+      {/* Resultado: separado por linha fina (o bloco em volta já tem borda). */}
       {res && (
-        <div className="rounded-xl border border-line overflow-hidden">
+        <div className="border-t border-line pt-4 flex flex-col gap-3">
           {nivel ? (
-            <div className={`flex items-center gap-2 px-4 py-3 border-b border-line text-corpo font-semibold ${COR_ALERTA[nivel]} border-x-0 border-t-0`}>
-              <IconeAlerta nivel={nivel} size={16} />
-              <span>
-                {ROTULO_ALERTA[nivel]}: {FRASE[nivel]}
-              </span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <EtiquetaAlerta nivel={nivel} />
+              <span className="text-corpo text-tx">{FRASE[nivel]}</span>
             </div>
           ) : (
-            <div className="px-4 py-3 flex items-center gap-2 text-corpo font-semibold text-grn bg-grn/10">
-              <ShieldCheck size={16} /> Nenhum pedido anterior com esse CPF / WhatsApp. Pode agendar.
+            <div className="text-corpo font-medium text-grn">Nenhum pedido anterior com esse CPF ou WhatsApp. Pode agendar.</div>
+          )}
+          {res.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full whitespace-nowrap">
+                <thead>
+                  <tr className="border-b border-line">
+                    <th className={`${TH} ${CEL}`}>Pedido</th>
+                    <th className={`${TH} ${CEL}`}>Data</th>
+                    <th className={`${TH} ${CEL}`}>Etapa</th>
+                    <th className={`${TH} ${CEL}`}>Achado por</th>
+                    <th className={`${TH} ${CEL} text-right`}>Valor</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {res.map((p, i) => {
+                    const s = situacaoDoPedido(p.status);
+                    return (
+                      <tr key={i}>
+                        <td className={`${TD} ${CEL} mono`}>#{p.numero ?? '—'}</td>
+                        <td className={`${TD} ${CEL} mono text-tx2`}>{formatDiaMes(p.data)}</td>
+                        <td className={`${TD} ${CEL}`}>
+                          {/* Vermelho = frustrou, verde = pagou: a cor diz o que houve. */}
+                          <Status tom={s === 'frustracao' ? 'ruim' : s === 'pago' ? 'bom' : 'neutro'}>{etapa(p.status)}</Status>
+                          {p.vendedor && <span className="ml-2 text-legenda text-dim2">{p.vendedor}</span>}
+                        </td>
+                        <td className={`${TD} ${CEL} text-tx2`}>{p.por === 'cpf' ? 'CPF' : 'WhatsApp'}</td>
+                        <td className={`${TD} ${CEL} mono text-right`}>{formatBRL(reaisToCents(p.valor))}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
-          {res.map((p, i) => {
-            const s = situacaoDoPedido(p.status);
-            return (
-              <div key={i} className="flex items-center gap-3 px-4 py-3 border-t border-line first:border-t-0 text-legenda">
-                <span className="mono text-tx font-semibold w-[58px]">#{p.numero ?? '—'}</span>
-                <span className="text-dim w-[48px]">{formatDiaMes(p.data)}</span>
-                <span className={`flex-1 min-w-0 truncate ${s === 'frustracao' ? 'text-red' : s === 'pago' ? 'text-grn' : 'text-tx2'}`}>
-                  {etapa(p.status)}
-                  {p.vendedor && <span className="text-dim2"> · {p.vendedor}</span>}
-                </span>
-                <span className="hidden sm:inline text-legenda text-dim2">{p.por === 'cpf' ? 'CPF' : 'WhatsApp'}</span>
-                <span className="mono text-tx w-[84px] text-right">{formatBRL(reaisToCents(p.valor))}</span>
-              </div>
-            );
-          })}
         </div>
       )}
     </div>

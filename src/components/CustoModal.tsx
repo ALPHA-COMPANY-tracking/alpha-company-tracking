@@ -5,8 +5,16 @@ import { hojeIso } from '@/lib/dates';
 import { reaisToCents } from '@/lib/money';
 import { useData } from '@/store/DataProvider';
 import { MoneyInput } from '@/components/MoneyInput';
+import { Button, Chave } from '@/components/ui';
 
 type Rascunho = Omit<CustoVariavel, 'id'>;
+
+/**
+ * Campo do formulário. Mesma altura do MoneyInput compacto (py-2), que fica
+ * lado a lado com a data; por isso não usa o CAMPO (h-9) de ui.tsx.
+ */
+const CAMPO_FORM =
+  'w-full px-3 py-2 rounded-lg bg-card2 border border-line2 text-corpo text-tx placeholder:text-dim2 outline-none focus:border-gold/40';
 
 function vazio(): { data: string; categoria_id: string; descricao: string; cents: number; mensal: boolean; observacao: string } {
   return { data: hojeIso(), categoria_id: '', descricao: '', cents: 0, mensal: false, observacao: '' };
@@ -77,12 +85,15 @@ export function CustoModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div
-        className="w-full max-w-[440px] bg-card border border-line2 rounded-xl overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label={editar ? 'Editar custo' : 'Adicionar custo'}
+        className="w-full max-w-md bg-card border border-line2 rounded-xl overflow-hidden shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-          <h3 className="m-0 text-titulo font-semibold">{editar ? 'Editar custo' : 'Adicionar custo'}</h3>
-          <button onClick={onClose} className="text-dim2 hover:text-tx">
+          <h3 className="m-0 text-titulo font-semibold text-tx">{editar ? 'Editar custo' : 'Adicionar custo'}</h3>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="text-dim2 hover:text-tx transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -94,11 +105,11 @@ export function CustoModal({
                 type="date"
                 value={form.data}
                 onChange={(e) => setForm({ ...form, data: e.target.value })}
-                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-corpo outline-none focus:border-gold "
+                className={CAMPO_FORM}
               />
             </Campo>
             <Campo label="Valor">
-              <MoneyInput cents={form.cents} onChange={(c) => setForm({ ...form, cents: c })} autoFocus />
+              <MoneyInput cents={form.cents} onChange={(c) => setForm({ ...form, cents: c })} autoFocus compacto />
             </Campo>
           </div>
 
@@ -106,7 +117,7 @@ export function CustoModal({
             <select
               value={form.categoria_id}
               onChange={(e) => setForm({ ...form, categoria_id: e.target.value })}
-              className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-corpo outline-none focus:border-gold"
+              className={CAMPO_FORM}
             >
               {categorias
                 .filter((c) => c.ativo)
@@ -122,48 +133,33 @@ export function CustoModal({
             <input
               value={form.descricao}
               onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-              placeholder="Ex.: Chip novo, UGC criador A…"
-              className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-corpo outline-none focus:border-gold placeholder:text-dim2"
+              placeholder="Ex.: chip novo, UGC criador A"
+              className={CAMPO_FORM}
             />
           </Campo>
 
-          <label className="flex items-center gap-2 text-legenda text-dim cursor-pointer select-none">
-            <input
-              type="checkbox"
-              className="peer sr-only"
-              checked={form.mensal}
-              onChange={(e) => setForm({ ...form, mensal: e.target.checked })}
-            />
-            <span className="w-[29px] h-4 rounded-full bg-line2 relative transition-colors peer-checked:bg-gold3 after:content-[''] after:absolute after:top-[2.5px] after:left-[2.5px] after:w-[11px] after:h-[11px] after:rounded-full after:bg-dim2 after:transition-all peer-checked:after:left-[15px] peer-checked:after:bg-white" />
-            Repete todo mês — cobrado cheio no dia {Number(form.data.slice(8, 10)) || 1} de cada mês
-          </label>
+          <Chave
+            ligada={form.mensal}
+            onChange={(v) => setForm({ ...form, mensal: v })}
+            label={`Repete todo mês, cobrado cheio no dia ${Number(form.data.slice(8, 10)) || 1}`}
+          />
 
           <Campo label="Observação (opcional)">
             <input
               value={form.observacao}
               onChange={(e) => setForm({ ...form, observacao: e.target.value })}
-              className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-corpo outline-none focus:border-gold"
+              className={CAMPO_FORM}
             />
           </Campo>
 
-          {erro && <div className="text-red text-legenda">{erro}</div>}
+          {erro && <div className="text-corpo text-red">{erro}</div>}
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-line">
-          {!editar && (
-            <button
-              onClick={() => salvar(false)}
-              className="px-4 py-2 rounded-lg text-corpo font-semibold text-gold2 border border-line2 hover:bg-gold/10"
-            >
-              Salvar e adicionar outro
-            </button>
-          )}
-          <button
-            onClick={() => salvar(true)}
-            className="px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold"
-          >
+        <div className="flex flex-wrap items-center justify-end gap-2 px-5 py-4 border-t border-line">
+          {!editar && <Button onClick={() => salvar(false)}>Salvar e adicionar outro</Button>}
+          <Button variante="principal" onClick={() => salvar(true)}>
             Salvar
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -173,7 +169,7 @@ export function CustoModal({
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-legenda text-dim2 font-medium mb-2 uppercase tracking-wide">{label}</span>
+      <span className="block text-legenda font-medium text-dim mb-2">{label}</span>
       {children}
     </label>
   );

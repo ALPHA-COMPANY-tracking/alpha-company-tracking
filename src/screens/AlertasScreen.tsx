@@ -4,9 +4,9 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useMemo, useRef, useState } from 'react';
-import { Check, FileUp, Loader2, ShieldAlert, TriangleAlert, X } from 'lucide-react';
+import { FileUp, TriangleAlert, X } from 'lucide-react';
 import { useData } from '@/store/DataProvider';
-import { Panel } from '@/components/ui';
+import { Button, Filtros, MARGEM, PageTitle, Panel, Vazio } from '@/components/ui';
 import { formatBRL, reaisToCents } from '@/lib/money';
 import { formatDiaMes } from '@/lib/dates';
 import { GRAVIDADE, type NivelAlerta, ROTULO_ALERTA, alertasDosPedidos, textoLimpoDoAlerta } from '@/lib/clientes';
@@ -17,6 +17,8 @@ import { pedidosAtivos } from '@/lib/pedidos';
 import { EtiquetaAlerta, SeloAlerta } from '@/components/alertas/SeloAlerta';
 import { VerificarCliente } from '@/components/alertas/VerificarCliente';
 
+/** Filtros da lista de pedidos em aberto. */
+const FILTROS = ['todos', 'roubo', 'frustracao', 'duplicado', 'whatsapp'] as const;
 
 /** "saiu_para_entrega" → "Saiu para entrega". */
 function etapa(status: string | null): string {
@@ -76,53 +78,66 @@ export function AlertasScreen({ registro }: { registro: RegistroAlertas }) {
   }
 
   return (
-    <div className="flex flex-col gap-4 lg:gap-5 w-full">
-      <div>
-        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Alerta de Clientes</h1>
-        <p className="text-corpo text-dim mt-0.5">Pedido duplicado e cliente que já roubou ou frustrou — antes de agendar e de enviar</p>
-      </div>
+    <div className="flex flex-col gap-4 lg:gap-5">
+      <PageTitle title="Alerta de clientes" />
 
-      <Panel title="Verificar cliente antes de agendar" hint="pelo CPF ou WhatsApp">
-        <div className="p-4 lg:p-5">
-          <VerificarCliente />
-        </div>
+      <Panel title="Verificar cliente antes de agendar" padded>
+        <VerificarCliente />
       </Panel>
 
       <Panel
         title="Pedidos em aberto com alerta"
+        info={
+          <>
+            <p className="m-0">
+              Só pedidos ainda em aberto (nem pagos, nem frustrados): dá tempo de confirmar ou cancelar antes de enviar.
+              Pedido excluído da plataforma não conta.
+            </p>
+            <p className="m-0">
+              A mesma cliente é reconhecida pelo código do CPF ou do WhatsApp. "Só pelo nome" é para pedido antigo sem
+              código: confira.
+            </p>
+            <p className="m-0">Descartar tira o pedido desta lista (erro de cadastro, por exemplo); o alerta fica no registro.</p>
+          </>
+        }
         right={
-          <div className="flex flex-wrap gap-1 rounded-lg border border-line2 p-1">
-            {(['todos', 'roubo', 'frustracao', 'duplicado', 'whatsapp'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFiltro(f)}
-                className={`px-3 py-1 rounded-lg text-legenda font-semibold ${filtro === f ? 'bg-chip text-tx' : 'text-dim hover:text-tx'}`}
-              >
-                {f === 'todos' ? 'Todos' : ROTULO_ALERTA[f]}
-                {f !== 'todos' && <span className="text-dim2"> {contagem[f]}</span>}
-              </button>
-            ))}
-          </div>
+          <Filtros
+            opcoes={FILTROS.map((f) => ({
+              id: f,
+              label:
+                f === 'todos' ? (
+                  'Todos'
+                ) : (
+                  <>
+                    {ROTULO_ALERTA[f]}
+                    <span className="mono text-dim2">{contagem[f]}</span>
+                  </>
+                ),
+            }))}
+            valor={filtro}
+            onChange={setFiltro}
+          />
         }
       >
         {lista.length === 0 ? (
-          <div className="px-5 py-10 text-center text-corpo text-dim2">
-            Nenhum pedido em aberto com alerta{filtro === 'todos' ? '' : ` de "${ROTULO_ALERTA[filtro]}"`}.
-          </div>
+          <Vazio>Nenhum pedido em aberto com alerta{filtro === 'todos' ? '' : ` de "${ROTULO_ALERTA[filtro]}"`}.</Vazio>
         ) : (
-          <div>
+          <div className="divide-y divide-line">
             {lista.map((p) => (
-              <div key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 lg:px-5 py-3 border-t border-line first:border-t-0">
-                <div className="min-w-0 flex-1 basis-[220px]">
-                  <div className="text-corpo font-semibold text-tx truncate">{p.cliente || 'Cliente sem nome'}</div>
-                  <div className="text-legenda text-dim2 mono">
-                    #{p.internal_id ?? '—'} · {formatDiaMes(p.data)} · {p.vendedor || 'sem vendedor'} · {etapa(p.status)}
+              <div key={p.id} className={`${MARGEM} py-3 flex flex-wrap items-center gap-x-4 gap-y-2`}>
+                <div className="min-w-0 flex-1 basis-56">
+                  <div className="text-corpo font-medium text-tx truncate">{p.cliente || 'Cliente sem nome'}</div>
+                  <div className="text-legenda text-dim2">
+                    <span className="mono">
+                      #{p.internal_id ?? '—'} · {formatDiaMes(p.data)}
+                    </span>{' '}
+                    · {p.vendedor || 'sem vendedor'} · {etapa(p.status)}
                   </div>
                 </div>
-                <div className="min-w-0 basis-[260px] flex-1">
+                <div className="min-w-0 flex-1 basis-64">
                   <SeloAlerta alerta={alertas.get(p.id)!} detalhe />
                 </div>
-                <span className="mono text-legenda font-semibold text-tx w-[86px] text-right">
+                <span className="mono text-corpo text-tx whitespace-nowrap">
                   {formatBRL(reaisToCents(Number(p.valor_agendado ?? p.valor) || 0))}
                 </span>
                 <BotaoDescartar onDescartar={() => registro.descartar(p, alertas.get(p.id)!, 'Erro de cadastro — descartado na tela')} />
@@ -130,60 +145,58 @@ export function AlertasScreen({ registro }: { registro: RegistroAlertas }) {
             ))}
           </div>
         )}
-        <div className="px-4 lg:px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
-          Só pedidos ainda em aberto (nem pagos, nem frustrados): dá tempo de confirmar ou cancelar antes de enviar. A mesma
-          cliente é reconhecida pelo código do CPF ou do WhatsApp; "só pelo nome" é para pedido antigo sem código — confira.
-          Pedido excluído da plataforma não conta.
-        </div>
       </Panel>
 
       <RegistroDeAlertas registro={registro} />
 
-      <Panel title="Histórico de clientes" hint={semCodigo ? `${semCodigo} pedidos ainda sem código` : 'todos os pedidos com código'}>
-        <div className="p-4 lg:p-5 flex flex-col gap-3">
-          <p className="m-0 text-legenda text-dim leading-relaxed">
-            Para os pedidos que chegaram antes do alerta existir: exporte do BlueSales o CSV de <b className="text-tx">todas as
-            etapas</b> (desde o começo) e carregue aqui <b className="text-tx">uma vez</b>. Do arquivo vão ao servidor só o número
-            do pedido, o CPF e o WhatsApp — lá eles viram código e são descartados. Os pedidos novos já chegam com código.
-          </p>
+      <Panel
+        title="Histórico de clientes"
+        hint={semCodigo ? `${semCodigo} pedidos ainda sem código` : 'Todos os pedidos têm código'}
+        info={
+          <>
+            <p className="m-0">
+              Para os pedidos que chegaram antes do alerta existir: exporte do BlueSales o CSV de todas as etapas (desde o
+              começo) e carregue aqui uma vez. Os pedidos novos já chegam com código.
+            </p>
+            <p className="m-0">
+              Do arquivo vão ao servidor só o número do pedido, o CPF e o WhatsApp. Lá eles viram código e são descartados.
+            </p>
+          </>
+        }
+        padded
+      >
+        <div className="flex flex-col gap-3">
+          <input
+            ref={arquivo}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={(e) => e.target.files?.[0] && carregarHistorico(e.target.files[0])}
+          />
           <div>
-            <input
-              ref={arquivo}
-              type="file"
-              accept=".csv,text/csv"
-              className="hidden"
-              onChange={(e) => e.target.files?.[0] && carregarHistorico(e.target.files[0])}
-            />
-            <button
-              onClick={() => arquivo.current?.click()}
-              disabled={carregando}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold border border-line2 text-tx hover:bg-hover disabled:opacity-60"
-            >
-              {carregando ? <Loader2 size={15} className="animate-spin" /> : <FileUp size={15} />}
-              Carregar histórico (CSV do BlueSales)
-            </button>
+            <Button Icon={FileUp} carregando={carregando} onClick={() => arquivo.current?.click()}>
+              Carregar CSV do BlueSales
+            </Button>
           </div>
-          {aviso && (
-            <div
-              className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-legenda text-dim ${
-                aviso.ok ? 'border-grn/40 bg-grn/10' : 'border-yel/40 bg-yel/10'
-              }`}
-            >
-              {aviso.ok ? <Check size={14} className="text-grn shrink-0 mt-0.5" /> : <TriangleAlert size={14} className="text-yel shrink-0 mt-0.5" />}
-              {aviso.texto}
-            </div>
-          )}
-          <div className="flex items-center gap-2 text-legenda text-dim2">
-            <ShieldAlert size={13} className="text-gold" />
+          {aviso &&
+            (aviso.ok ? (
+              <p className="m-0 text-corpo text-tx2">{aviso.texto}</p>
+            ) : (
+              <div className="flex items-start gap-2 text-corpo text-tx2">
+                <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
+                {aviso.texto}
+              </div>
+            ))}
+          <p className="m-0 text-legenda text-dim2">
             Depois de carregar, apague o CSV do computador: ele tem CPF, telefone e endereço das clientes.
-          </div>
+          </p>
         </div>
       </Panel>
     </div>
   );
 }
 
-/** Todos os alertas gravados no banco — o registro que fica. */
+/** Todos os alertas gravados no banco: o registro que fica. */
 function RegistroDeAlertas({ registro }: { registro: RegistroAlertas }) {
   const { pedidos } = useData();
   const [limite, setLimite] = useState(30);
@@ -193,24 +206,34 @@ function RegistroDeAlertas({ registro }: { registro: RegistroAlertas }) {
     new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
   return (
-    <Panel title="Registro de alertas" hint="gravado sozinho a cada pedido do BlueSales">
+    <Panel
+      title="Registro de alertas"
+      info={
+        <p className="m-0">
+          Gravado sozinho a cada pedido que chega com alerta. Um alerta descartado sai da lista de cima, mas continua
+          aqui.
+        </p>
+      }
+    >
       {!registro.disponivel ? (
-        <div className="m-4 lg:m-5 flex items-start gap-3 rounded-lg border border-yel/40 bg-yel/10 px-4 py-3 text-legenda text-dim">
+        // Sem caixa: o aviso fica como uma linha do próprio bloco.
+        <div className={`${MARGEM} py-4 flex items-start gap-2 text-corpo text-tx2`}>
           <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
           Falta rodar a migração 0024 no Supabase para gravar o registro de alertas.
         </div>
       ) : lista.length === 0 ? (
-        <div className="px-5 py-10 text-center text-corpo text-dim2">Nenhum alerta registrado ainda.</div>
+        <Vazio>Nenhum alerta registrado ainda.</Vazio>
       ) : (
-        <div>
+        <div className="divide-y divide-line">
           {lista.slice(0, limite).map((a) => {
             const p = porId.get(a.pedido_id);
+            const novo = !a.descartado_em && !a.visto_em;
             return (
-              <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 lg:px-5 py-3 border-t border-line first:border-t-0">
-                <span className="mono text-legenda text-dim2 w-[86px] shrink-0">{quando(a.criado_em)}</span>
+              <div key={a.id} className={`${MARGEM} py-3 flex flex-wrap items-center gap-x-4 gap-y-1`}>
+                <span className="mono text-legenda text-dim2 w-24 shrink-0">{quando(a.criado_em)}</span>
                 <EtiquetaAlerta nivel={a.nivel} />
-                <div className="min-w-0 flex-1 basis-[220px]">
-                  <div className="text-corpo font-semibold text-tx truncate">{p?.cliente || `Pedido #${a.pedido_numero ?? '—'}`}</div>
+                <div className="min-w-0 flex-1 basis-56">
+                  <div className="text-corpo font-medium text-tx truncate">{p?.cliente || `Pedido #${a.pedido_numero ?? '—'}`}</div>
                   <div className="text-legenda text-dim2 truncate">
                     #{a.pedido_numero ?? '—'}
                     {p && ` · ${p.vendedor || 'sem vendedor'} · ${etapa(p.status)}`}
@@ -219,17 +242,18 @@ function RegistroDeAlertas({ registro }: { registro: RegistroAlertas }) {
                 </div>
                 <span
                   title={a.motivo_descarte ?? undefined}
-                  className={`text-legenda shrink-0 ${a.descartado_em || a.visto_em ? 'text-dim2' : 'text-gold2 font-semibold'}`}
+                  className={`text-legenda shrink-0 whitespace-nowrap ${novo ? 'text-tx font-medium' : 'text-dim2'}`}
                 >
-                  {a.descartado_em ? `descartado ${quando(a.descartado_em)}` : a.visto_em ? `visto ${quando(a.visto_em)}` : 'novo'}
+                  {a.descartado_em ? `Descartado ${quando(a.descartado_em)}` : a.visto_em ? `Visto ${quando(a.visto_em)}` : 'Novo'}
                 </span>
               </div>
             );
           })}
           {lista.length > limite && (
             <button
+              type="button"
               onClick={() => setLimite((l) => l + 30)}
-              className="w-full py-3 border-t border-line text-legenda font-semibold text-gold2 hover:text-gold"
+              className="w-full py-3 text-corpo font-medium text-dim hover:text-tx hover:bg-hover transition-colors"
             >
               Ver mais {Math.min(30, lista.length - limite)}
             </button>
@@ -245,12 +269,19 @@ function BotaoDescartar({ onDescartar }: { onDescartar: () => Promise<string | n
   const [confirmando, setConfirmando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  if (ocupado) return <Loader2 size={15} className="animate-spin text-dim2" />;
+  if (ocupado) {
+    return (
+      <Button pequeno carregando>
+        Descartar
+      </Button>
+    );
+  }
   if (confirmando) {
     return (
-      <span className="inline-flex items-center gap-2 text-legenda">
-        <span className="text-dim">Erro de cadastro?</span>
-        <button
+      <span className="inline-flex items-center gap-2">
+        <span className="text-legenda text-dim">Erro de cadastro?</span>
+        <Button
+          pequeno
           onClick={async () => {
             setOcupado(true);
             const e = await onDescartar();
@@ -258,26 +289,26 @@ function BotaoDescartar({ onDescartar }: { onDescartar: () => Promise<string | n
             setConfirmando(false);
             setErro(e);
           }}
-          className="font-semibold text-gold2 hover:text-gold"
         >
           Descartar
-        </button>
-        <button onClick={() => setConfirmando(false)} className="text-dim2 hover:text-tx">
+        </Button>
+        <Button pequeno variante="discreto" onClick={() => setConfirmando(false)}>
           Cancelar
-        </button>
+        </Button>
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-2">
       {erro && <span className="text-legenda text-yel">{erro}</span>}
-      <button
+      <Button
+        pequeno
+        Icon={X}
         onClick={() => setConfirmando(true)}
         title="Foi erro (ex.: WhatsApp cadastrado errado): tira da lista, fica no registro"
-        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-legenda font-semibold text-dim hover:text-tx border border-line2"
       >
-        <X size={12} /> Descartar
-      </button>
+        Descartar
+      </Button>
     </span>
   );
 }

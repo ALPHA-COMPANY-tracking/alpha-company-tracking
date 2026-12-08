@@ -1,8 +1,8 @@
-// Metas × operação, gargalo e tratamentos — mês contra mês (tela Indicadores).
+// Metas × operação, gargalo e tratamentos — mês contra mês (tela Visualização).
 import { useMemo, useState } from 'react';
-import { CircleAlert, CircleCheck, Pencil, TriangleAlert } from 'lucide-react';
+import { CircleAlert, Pencil, TriangleAlert } from 'lucide-react';
 import type { Pedido } from '@/types';
-import { Panel } from '@/components/ui';
+import { Button, CAMPO, Filtros, MARGEM, Panel, Stat, TD, TH, Vazio } from '@/components/ui';
 import { MoneyInput } from '@/components/MoneyInput';
 import { type Cents, formatBRL, formatMultiplier, formatPercent } from '@/lib/money';
 import { variacao } from '@/lib/tendencia';
@@ -29,7 +29,8 @@ function corPorMeta(bateMeta: boolean, pagaAConta: boolean): Cor {
 
 interface Linha {
   rotulo: string;
-  nota: string;
+  /** Linha curta embaixo do rótulo, só quando muda a leitura. */
+  nota?: string;
   atual: string;
   anterior: string;
   meta?: string;
@@ -67,7 +68,7 @@ export function PainelMetas({
     },
     {
       rotulo: 'Ticket médio agendado',
-      nota: 'faturamento agendado ÷ agendamentos',
+      nota: 'Faturamento agendado ÷ agendamentos',
       atual: formatBRL(atual.ticket_agendado),
       anterior: formatBRL(anterior.ticket_agendado),
       cor: null,
@@ -85,7 +86,7 @@ export function PainelMetas({
     },
     {
       rotulo: 'Ticket médio recebido',
-      nota: 'recebido ÷ pagamentos',
+      nota: 'Recebido ÷ pagamentos',
       atual: formatBRL(atual.ticket_recebido),
       anterior: formatBRL(anterior.ticket_recebido),
       cor: null,
@@ -94,7 +95,6 @@ export function PainelMetas({
     },
     {
       rotulo: 'Investimento em anúncios',
-      nota: 'no período',
       atual: formatBRL(atual.anuncio),
       anterior: formatBRL(anterior.anuncio),
       cor: null,
@@ -103,7 +103,7 @@ export function PainelMetas({
     },
     {
       rotulo: 'CPA por agendamento',
-      nota: 'anúncio ÷ agendamentos',
+      nota: 'Anúncio ÷ agendamentos',
       atual: formatBRL(atual.cpa_agendamento),
       anterior: formatBRL(anterior.cpa_agendamento),
       meta: `até ${formatBRL(metas.cpa_agendamento)}`,
@@ -114,7 +114,7 @@ export function PainelMetas({
     },
     {
       rotulo: 'ROAS agendado',
-      nota: 'agendado ÷ anúncio',
+      nota: 'Agendado ÷ anúncio',
       atual: formatMultiplier(atual.roas_agendado),
       anterior: formatMultiplier(anterior.roas_agendado),
       meta: `mín. ${formatMultiplier(metas.roas_agendado)}`,
@@ -125,7 +125,7 @@ export function PainelMetas({
     },
     {
       rotulo: 'ROAS aprovado',
-      nota: 'recebido ÷ anúncio',
+      nota: 'Recebido ÷ anúncio',
       atual: formatMultiplier(atual.roas_aprovado),
       anterior: formatMultiplier(anterior.roas_aprovado),
       meta: `mín. ${formatMultiplier(metas.roas_aprovado)}`,
@@ -145,7 +145,7 @@ export function PainelMetas({
     },
     {
       rotulo: 'Frustração',
-      nota: 'devolvido, roubo… dos agendados (sem cancelado)',
+      nota: 'Devolvido, roubo e outros, dos agendados (sem cancelado)',
       atual: formatPercent(atual.pct_frustracao),
       anterior: formatPercent(anterior.pct_frustracao),
       meta: `até ${formatPercent(metas.frustracao, 0)}`,
@@ -155,7 +155,7 @@ export function PainelMetas({
     },
     {
       rotulo: 'Lucro real',
-      nota: `margem ${formatPercent(atual.margem_real)} (antes ${formatPercent(anterior.margem_real)})`,
+      nota: `Margem ${formatPercent(atual.margem_real)} (antes ${formatPercent(anterior.margem_real)})`,
       atual: formatBRL(atual.lucro_real),
       anterior: formatBRL(anterior.lucro_real),
       cor: atual.lucro_real >= 0 ? 'grn' : 'red',
@@ -167,18 +167,23 @@ export function PainelMetas({
   return (
     <Panel
       title="Metas × operação"
+      hint={`${rotuloPeriodo(atual.periodo)} contra ${rotuloPeriodo(anterior.periodo)}`}
+      info={
+        <>
+          <p className="m-0">
+            Empate: com o que a operação converteu, custou e frustrou neste período, até onde o anúncio pode ir sem dar
+            prejuízo (lucro real zero, já com os custos variáveis).
+          </p>
+          <p className="m-0">Verde: na meta. Âmbar: fora da meta, mas ainda no lucro. Vermelho: dando prejuízo.</p>
+          <p className="m-0">
+            Mês em andamento: parte dos pedidos ainda está na rua, então pagamentos e frustração sobem até ele se resolver.
+          </p>
+        </>
+      }
       right={
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="hidden sm:inline text-legenda text-dim2 truncate">
-            {rotuloPeriodo(atual.periodo)} contra {rotuloPeriodo(anterior.periodo)}
-          </span>
-          <button
-            onClick={() => setEditando((v) => !v)}
-            className="shrink-0 inline-flex items-center gap-2 px-3 py-1 rounded-lg text-legenda font-semibold text-gold2 border border-gold/40 hover:bg-gold/10"
-          >
-            <Pencil size={12} /> Editar metas
-          </button>
-        </div>
+        <Button pequeno Icon={Pencil} onClick={() => setEditando((v) => !v)} aria-expanded={editando}>
+          Editar metas
+        </Button>
       }
     >
       {editando && (
@@ -196,14 +201,17 @@ export function PainelMetas({
         />
       )}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[660px] text-legenda">
+        <table className="w-full whitespace-nowrap">
           <thead>
-            <tr className="text-dim2 text-legenda uppercase tracking-wide">
-              <th className="text-left font-semibold px-5 py-3">Indicador</th>
-              <th className="text-right font-semibold px-3 py-3">{rotuloPeriodo(atual.periodo)}</th>
-              <th className="text-right font-semibold px-3 py-3">{rotuloPeriodo(anterior.periodo)}</th>
-              <th className="text-right font-semibold px-3 py-3">Meta</th>
-              <th className="text-right font-semibold px-5 py-3" title="Com a conversão e os custos deste período, o ponto em que o lucro real zera">
+            <tr>
+              <th className={`${TH} ${MARGEM}`}>Indicador</th>
+              <th className={`${TH} px-3 text-right`}>{rotuloPeriodo(atual.periodo)}</th>
+              <th className={`${TH} px-3 text-right`}>{rotuloPeriodo(anterior.periodo)}</th>
+              <th className={`${TH} px-3 text-right`}>Meta</th>
+              <th
+                className={`${TH} ${MARGEM} text-right`}
+                title="Com a conversão e os custos deste período, o ponto em que o lucro real zera"
+              >
                 Empate
               </th>
             </tr>
@@ -211,27 +219,28 @@ export function PainelMetas({
           <tbody>
             {linhas.map((l) => (
               <tr key={l.rotulo} className="border-t border-line">
-                <td className="px-5 py-3">
-                  <div className="text-tx">{l.rotulo}</div>
-                  <div className="text-legenda text-dim2">{l.nota}</div>
+                {/* Só esta coluna quebra linha: o número do mês fica à vista no celular. */}
+                <td className={`${TD} ${MARGEM} whitespace-normal min-w-48`}>
+                  <div>{l.rotulo}</div>
+                  {l.nota && <div className="text-legenda text-dim2">{l.nota}</div>}
                 </td>
-                <td className="px-3 py-3 text-right whitespace-nowrap">
+                <td className={`${TD} px-3 text-right`}>
                   <div className={`mono font-semibold ${l.cor ? COR_TEXTO[l.cor] : 'text-tx'}`}>{l.atual}</div>
                   <Delta valor={l.delta} sobeEhBom={l.sobeEhBom} />
                 </td>
-                <td className="px-3 py-3 text-right mono text-dim whitespace-nowrap">{l.anterior}</td>
-                <td className="px-3 py-3 text-right mono text-dim2 whitespace-nowrap">{l.meta ?? '—'}</td>
-                <td className="px-5 py-3 text-right mono text-dim2 whitespace-nowrap">{l.empate ?? '—'}</td>
+                <td className={`${TD} px-3 text-right mono`}>
+                  <span className="text-dim">{l.anterior}</span>
+                </td>
+                <td className={`${TD} px-3 text-right mono`}>
+                  <span className="text-dim">{l.meta ?? '—'}</span>
+                </td>
+                <td className={`${TD} ${MARGEM} text-right mono`}>
+                  <span className="text-dim">{l.empate ?? '—'}</span>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
-      <div className="px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
-        <b className="text-dim">Empate</b>: com o que a operação converteu, custou e frustrou neste período, até onde o anúncio
-        pode ir sem dar prejuízo (lucro real zero, já com os custos variáveis). Verde = na meta · âmbar = fora da meta, mas
-        ainda no lucro · vermelho = dando prejuízo. Mês em andamento: parte dos pedidos ainda está na rua, então pagamentos e
-        frustração sobem até ele se resolver.
       </div>
     </Panel>
   );
@@ -257,33 +266,37 @@ function EditorMetas({
   const [cpa, setCpa] = useState(metas.cpa_agendamento);
   const [roasAprovado, setRoasAprovado] = useState(decimal(metas.roas_aprovado));
   const [frustracao, setFrustracao] = useState(decimal(metas.frustracao * 100));
-  const campo = 'w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx mono text-titulo outline-none focus:border-gold';
+  const campo = `${CAMPO} w-full mono`;
   return (
-    <div className="px-5 py-4 border-b border-line bg-gold/10">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    // Fundo leve, sem borda: o editor abre dentro do bloco.
+    <div className={`${MARGEM} py-4 border-b border-line bg-card2`}>
+      {/* items-end: rótulo de duas linhas não desalinha os campos. */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 items-end gap-3">
         <label className="flex flex-col gap-1 min-w-0">
           <span className="text-legenda text-dim">ROAS agendado mínimo</span>
           <input inputMode="decimal" value={roasAgendado} onChange={(e) => setRoasAgendado(e.target.value)} className={campo} />
-          <span className="text-legenda text-dim2">padrão {formatMultiplier(METAS.roas_agendado)}</span>
+          <span className="text-legenda text-dim2">Padrão {formatMultiplier(METAS.roas_agendado)}</span>
         </label>
         <label className="flex flex-col gap-1 min-w-0">
           <span className="text-legenda text-dim">CPA por agendamento máximo</span>
-          <MoneyInput cents={cpa} onChange={setCpa} />
-          <span className="text-legenda text-dim2">padrão {formatBRL(METAS.cpa_agendamento)}</span>
+          <MoneyInput cents={cpa} onChange={setCpa} compacto />
+          <span className="text-legenda text-dim2">Padrão {formatBRL(METAS.cpa_agendamento)}</span>
         </label>
         <label className="flex flex-col gap-1 min-w-0">
           <span className="text-legenda text-dim">ROAS aprovado mínimo</span>
           <input inputMode="decimal" value={roasAprovado} onChange={(e) => setRoasAprovado(e.target.value)} className={campo} />
-          <span className="text-legenda text-dim2">padrão {formatMultiplier(METAS.roas_aprovado)}</span>
+          <span className="text-legenda text-dim2">Padrão {formatMultiplier(METAS.roas_aprovado)}</span>
         </label>
         <label className="flex flex-col gap-1 min-w-0">
           <span className="text-legenda text-dim">Frustração máxima (%)</span>
           <input inputMode="decimal" value={frustracao} onChange={(e) => setFrustracao(e.target.value)} className={campo} />
-          <span className="text-legenda text-dim2">padrão {formatPercent(METAS.frustracao, 0)}</span>
+          <span className="text-legenda text-dim2">Padrão {formatPercent(METAS.frustracao, 0)}</span>
         </label>
       </div>
-      <div className="flex flex-wrap items-center gap-2 mt-3">
-        <button
+      <div className="flex flex-wrap items-center gap-2 mt-4">
+        <Button
+          variante="principal"
+          pequeno
           onClick={() =>
             onSalvar({
               roas_agendado: numero(roasAgendado),
@@ -292,18 +305,17 @@ function EditorMetas({
               frustracao: numero(frustracao) / 100,
             })
           }
-          className="px-3 py-2 rounded-lg text-legenda font-semibold bg-gold text-black hover:brightness-110"
         >
           Salvar metas
-        </button>
-        <button onClick={onCancelar} className="px-3 py-2 rounded-lg text-legenda text-dim2 hover:text-tx">
+        </Button>
+        <Button variante="discreto" pequeno onClick={onCancelar}>
           Cancelar
-        </button>
-        <button onClick={onRestaurar} className="ml-auto px-3 py-2 rounded-lg text-legenda text-dim2 hover:text-tx">
+        </Button>
+        <Button variante="discreto" pequeno onClick={onRestaurar} className="ml-auto">
           Voltar ao padrão
-        </button>
+        </Button>
       </div>
-      <div className="text-legenda text-dim2 mt-2">As metas ficam guardadas neste navegador, como a meta diária.</div>
+      <div className="text-legenda text-dim2 mt-2">As metas ficam guardadas neste navegador.</div>
     </div>
   );
 }
@@ -323,21 +335,29 @@ function Delta({ valor, sobeEhBom }: { valor: number | null; sobeEhBom: boolean 
  *  única resposta, não a lista do pior para o melhor). */
 export function PainelGargalo({ diagnosticos, foto, metas }: { diagnosticos: Diagnostico[]; foto: Fotografia; metas: Metas }) {
   const gargalo = diagnosticos.find((d) => d.nivel !== 'ok');
-  const Icone = !gargalo ? CircleCheck : gargalo.nivel === 'ruim' ? TriangleAlert : CircleAlert;
-  const cor = !gargalo ? 'text-grn' : gargalo.nivel === 'ruim' ? 'text-red' : 'text-yel';
-  const fundo = !gargalo ? 'bg-grn/10' : gargalo.nivel === 'ruim' ? 'bg-red/10' : 'bg-yel/10';
+  const ruim = gargalo?.nivel === 'ruim';
+  // Ícone e fundo só quando há risco; tudo na meta fica só no texto verde.
+  const Icone = ruim ? TriangleAlert : CircleAlert;
+  const cor = !gargalo ? 'text-grn' : ruim ? 'text-red' : 'text-yel';
+  const fundo = !gargalo ? '' : ruim ? 'bg-red/10' : 'bg-yel/10';
   return (
-    <Panel title="Onde está o gargalo">
-      <div className={`px-5 py-5 flex items-start gap-3 border-b border-line ${fundo}`}>
-        <Icone size={20} className={`${cor} shrink-0 mt-0.5`} />
+    <Panel
+      title="Onde está o gargalo"
+      info={
+        <p className="m-0">
+          Resolver o problema usa os mesmos {foto.qtd_agendados} agendamentos, a mesma conversão em pagamento e os mesmos custos e
+          frustração do período. Só o custo do anúncio muda.
+        </p>
+      }
+    >
+      <div className={`${MARGEM} py-4 lg:py-5 flex items-start gap-3 ${fundo}`}>
+        {gargalo && <Icone size={16} className={`${cor} shrink-0 mt-0.5`} />}
         <div className="min-w-0">
-          <div className={`text-legenda font-semibold tracking-wide uppercase ${cor}`}>
-            {gargalo ? 'O gargalo agora' : 'Tudo dentro das metas'}
+          <div className={`text-legenda font-medium ${cor}`}>{gargalo ? 'O gargalo agora' : 'Tudo dentro das metas'}</div>
+          <div className="text-titulo font-semibold text-tx mt-1">
+            {gargalo ? gargalo.titulo : 'Nenhuma meta fora do lugar neste período'}
           </div>
-          <div className="text-titulo text-tx font-semibold mt-1">
-            {gargalo ? gargalo.titulo : 'Nenhuma meta fora do lugar neste período.'}
-          </div>
-          {gargalo && <div className="text-legenda text-dim mt-2 leading-relaxed">{gargalo.texto}</div>}
+          {gargalo && <div className="text-corpo text-dim mt-2 leading-relaxed">{gargalo.texto}</div>}
         </div>
       </div>
       <ResolverProblema foto={foto} metas={metas} />
@@ -351,94 +371,88 @@ function ResolverProblema({ foto, metas }: { foto: Fotografia; metas: Metas }) {
   const [cpa, setCpa] = useState(metas.cpa_agendamento);
   const sim = useMemo(() => simularCpa(foto, cpa), [foto, cpa]);
   const semDados = foto.qtd_agendados === 0;
-  const chip = (sel: boolean) =>
-    `px-3 py-1 rounded-lg text-legenda font-semibold border transition-colors ${
-      sel ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
-    }`;
   const atalhos = [
     { rotulo: `Meta ${formatBRL(metas.cpa_agendamento)}`, valor: metas.cpa_agendamento },
     ...(foto.anuncio_empate > 0 ? [{ rotulo: `Empate ${formatBRL(foto.cpa_empate)}`, valor: foto.cpa_empate }] : []),
   ];
-  const corMeta = (bate: boolean) => (bate ? 'text-grn' : 'text-red');
+  // Atalho aceso quando o valor digitado é o dele.
+  const atalhoAtivo = atalhos.find((a) => a.valor === cpa)?.rotulo ?? '';
+  const tomMeta = (bate: boolean): 'bom' | 'ruim' => (bate ? 'bom' : 'ruim');
   return (
-    <div className="px-5 py-4">
-      <div className="text-legenda font-semibold tracking-wide uppercase text-gold2">Resolver o problema</div>
-      <div className="text-legenda text-dim mt-1">E se cada agendamento custasse:</div>
-      <div className="flex flex-wrap items-center gap-2 mt-2">
-        <div className="w-[150px]">
-          <MoneyInput cents={cpa} onChange={setCpa} />
+    <div className="border-t border-line">
+      <div className={`${MARGEM} py-4`}>
+        <div className="text-corpo font-semibold text-tx">Resolver o problema</div>
+        <div className="text-legenda text-dim mt-1">E se cada agendamento custasse:</div>
+        <div className="flex flex-wrap items-center gap-2 mt-3">
+          <div className="w-40">
+            <MoneyInput cents={cpa} onChange={setCpa} compacto ariaLabel="Custo por agendamento simulado" />
+          </div>
+          <Filtros
+            opcoes={atalhos.map((a) => ({ id: a.rotulo, label: a.rotulo }))}
+            valor={atalhoAtivo}
+            onChange={(id) => {
+              const a = atalhos.find((x) => x.rotulo === id);
+              if (a) setCpa(a.valor);
+            }}
+          />
         </div>
-        {atalhos.map((a) => (
-          <button key={a.rotulo} onClick={() => setCpa(a.valor)} className={chip(cpa === a.valor)}>
-            {a.rotulo}
-          </button>
-        ))}
+        {(semDados || cpa <= 0) && (
+          <div className="text-legenda text-dim2 mt-3">{semDados ? 'Sem agendamentos no período para simular.' : 'Digite um valor.'}</div>
+        )}
       </div>
 
-      {semDados || cpa <= 0 ? (
-        <div className="text-legenda text-dim2 mt-3">{semDados ? 'Sem agendamentos no período para simular.' : 'Digite um valor.'}</div>
-      ) : (
+      {!semDados && cpa > 0 && (
         <>
-          <div className="grid grid-cols-2 gap-2 mt-3">
-            <Resultado
-              rotulo="Anúncio no período"
-              valor={formatBRL(sim.anuncio)}
-              cor="text-tx"
-              nota={
+          <div className="grid grid-cols-2 -ml-px">
+            <Stat
+              label="Anúncio no período"
+              value={formatBRL(sim.anuncio)}
+              sub={
                 sim.economia >= 0
                   ? `${formatBRL(sim.economia)} a menos que o real (${formatBRL(foto.anuncio)})`
                   : `${formatBRL(-sim.economia)} a mais que o real (${formatBRL(foto.anuncio)})`
               }
             />
-            <Resultado
-              rotulo="Lucro real"
-              valor={formatBRL(sim.lucro_real)}
-              cor={sim.lucro_real >= 0 ? 'text-grn' : 'text-red'}
-              nota={`margem ${formatPercent(sim.margem)} · hoje ${formatBRL(foto.lucro_real)}`}
+            <Stat
+              label="Lucro real"
+              value={formatBRL(sim.lucro_real)}
+              tom={sim.lucro_real >= 0 ? 'bom' : 'ruim'}
+              sub={`Margem ${formatPercent(sim.margem)} · hoje ${formatBRL(foto.lucro_real)}`}
             />
-            <Resultado
-              rotulo="ROAS agendado"
-              valor={formatMultiplier(sim.roas_agendado)}
-              cor={corMeta(sim.roas_agendado >= metas.roas_agendado)}
-              nota={`meta ${formatMultiplier(metas.roas_agendado)} · hoje ${formatMultiplier(foto.roas_agendado)}`}
+            <Stat
+              label="ROAS agendado"
+              value={formatMultiplier(sim.roas_agendado)}
+              tom={tomMeta(sim.roas_agendado >= metas.roas_agendado)}
+              sub={`Meta ${formatMultiplier(metas.roas_agendado)} · hoje ${formatMultiplier(foto.roas_agendado)}`}
             />
-            <Resultado
-              rotulo="ROAS aprovado"
-              valor={formatMultiplier(sim.roas_aprovado)}
-              cor={corMeta(sim.roas_aprovado >= metas.roas_aprovado)}
-              nota={`meta ${formatMultiplier(metas.roas_aprovado)} · hoje ${formatMultiplier(foto.roas_aprovado)}`}
+            <Stat
+              label="ROAS aprovado"
+              value={formatMultiplier(sim.roas_aprovado)}
+              tom={tomMeta(sim.roas_aprovado >= metas.roas_aprovado)}
+              sub={`Meta ${formatMultiplier(metas.roas_aprovado)} · hoje ${formatMultiplier(foto.roas_aprovado)}`}
             />
           </div>
           {foto.anuncio > 0 && (
-            <div className="text-legenda text-dim mt-3 leading-relaxed">
-              Ou, gastando os mesmos {formatBRL(foto.anuncio)} de anúncio, esse CPA daria{' '}
-              <b className="text-tx">{sim.agendamentos_mesmo_anuncio} agendamentos</b> no período
+            <div className={`${MARGEM} py-3 border-t border-line text-corpo text-dim leading-relaxed`}>
+              Com os mesmos {formatBRL(foto.anuncio)} de anúncio, esse CPA daria{' '}
+              <span className="font-medium text-tx">{sim.agendamentos_mesmo_anuncio} agendamentos</span> no período
               {sim.agendamentos_mesmo_anuncio > foto.qtd_agendados &&
                 ` (${sim.agendamentos_mesmo_anuncio - foto.qtd_agendados} a mais que os ${foto.qtd_agendados} de hoje)`}
               .
             </div>
           )}
-          <div className="text-legenda text-dim2 mt-2 leading-relaxed">
-            Mesmos {foto.qtd_agendados} agendamentos, mesma conversão em pagamento, mesmos custos e frustração do período — só o
-            custo do anúncio muda.
-          </div>
         </>
       )}
     </div>
   );
 }
 
-function Resultado({ rotulo, valor, cor, nota }: { rotulo: string; valor: string; cor: string; nota: string }) {
-  return (
-    <div className="rounded-xl border border-line bg-card2 px-3 py-3 min-w-0">
-      <div className="text-legenda text-dim">{rotulo}</div>
-      <div className={`mono text-titulo lg:text-numero font-semibold tracking-tight leading-tight mt-0.5 ${cor}`}>{valor}</div>
-      <div className="text-legenda text-dim2 leading-snug mt-0.5">{nota}</div>
-    </div>
-  );
-}
-
 type Escolha = 'atual' | 'anterior' | 'faixa';
+const ESCOLHAS: { id: Escolha; label: string }[] = [
+  { id: 'atual', label: 'Mês atual' },
+  { id: 'anterior', label: 'Mês anterior' },
+  { id: 'faixa', label: 'Personalizado' },
+];
 
 /** 'YYYY-MM' do mês anterior a 'YYYY-MM'. */
 function mesAntes(mes: string): string {
@@ -464,34 +478,34 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
   const rotuloAnterior = rotuloPeriodo(periodoAntes);
   const maisVendido = atual.reduce<LinhaTratamento | null>((m, l) => (!m || l.qtd > m.qtd ? l : m), null);
   const pctAntes = (meses: number | null) => anterior.find((l) => l.meses === meses)?.pct ?? 0;
-  const botao = (sel: boolean) =>
-    `px-3 py-1 rounded-lg text-legenda font-semibold border transition-colors ${
-      sel ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
-    }`;
   return (
-    <Panel title="Tratamentos mais vendidos" hint={rotuloPeriodo(periodo)}>
-      <div className="px-5 py-3 border-b border-line flex flex-wrap items-center gap-2">
-        <button onClick={() => setEscolha('atual')} className={botao(escolha === 'atual')}>
-          Mês atual
-        </button>
-        <button onClick={() => setEscolha('anterior')} className={botao(escolha === 'anterior')}>
-          Mês anterior
-        </button>
-        <button onClick={() => setEscolha('faixa')} className={botao(escolha === 'faixa')}>
-          Personalizado
-        </button>
+    <Panel
+      title="Tratamentos mais vendidos"
+      hint={`${rotuloPeriodo(periodo)} contra ${rotuloAnterior}`}
+      info={
+        <>
+          <p className="m-0">Pelos pedidos agendados no período escolhido (os mesmos do Faturamento agendado).</p>
+          <p className="m-0">Já pagos é dos agendados deste período: em mês em andamento ainda sobe.</p>
+          <p className="m-0">
+            A última coluna mostra se o tratamento ganhou ou perdeu espaço no mix, em pontos percentuais.
+          </p>
+        </>
+      }
+    >
+      <div className={`${MARGEM} py-3 border-b border-line flex flex-wrap items-center gap-2`}>
+        <Filtros opcoes={ESCOLHAS} valor={escolha} onChange={setEscolha} />
         {escolha === 'faixa' && (
           // Do dia X ao dia Y — o mesmo jeito do "Custom" do topo.
-          <div className="inline-flex items-center gap-2 bg-card2 border border-line2 rounded-lg px-3 py-1">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               type="date"
               value={faixa.inicio}
               max={faixa.fim}
               onChange={(e) => e.target.value && setFaixa((f) => ({ ...f, inicio: e.target.value }))}
               aria-label="Do dia"
-              className="bg-transparent text-legenda text-tx outline-none"
+              className={CAMPO}
             />
-            <span className="text-dim2 text-legenda">→</span>
+            <span className="text-legenda text-dim2">a</span>
             <input
               type="date"
               value={faixa.fim}
@@ -499,24 +513,23 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
               max={hoje}
               onChange={(e) => e.target.value && setFaixa((f) => ({ ...f, fim: e.target.value }))}
               aria-label="Até o dia"
-              className="bg-transparent text-legenda text-tx outline-none"
+              className={CAMPO}
             />
           </div>
         )}
-        <span className="text-legenda text-dim2 ml-auto">contra {rotuloAnterior}</span>
       </div>
       {atual.length === 0 ? (
-        <div className="px-5 py-10 text-center text-legenda text-dim2">Nenhum agendamento em {rotuloPeriodo(periodo)}.</div>
+        <Vazio>Nenhum agendamento em {rotuloPeriodo(periodo)}.</Vazio>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-legenda">
+          <table className="w-full whitespace-nowrap">
             <thead>
-              <tr className="text-dim2 text-legenda uppercase tracking-wide">
-                <th className="text-left font-semibold px-5 py-3">Tratamento</th>
-                <th className="text-right font-semibold px-3 py-3">Pedidos</th>
-                <th className="text-right font-semibold px-3 py-3">Ticket</th>
-                <th className="text-right font-semibold px-3 py-3">Já pagos</th>
-                <th className="text-right font-semibold px-5 py-3">vs {rotuloAnterior}</th>
+              <tr>
+                <th className={`${TH} ${MARGEM}`}>Tratamento</th>
+                <th className={`${TH} px-3 text-right`}>Pedidos</th>
+                <th className={`${TH} px-3 text-right`}>Ticket</th>
+                <th className={`${TH} px-3 text-right`}>Já pagos</th>
+                <th className={`${TH} ${MARGEM} text-right`}>vs {rotuloAnterior}</th>
               </tr>
             </thead>
             <tbody>
@@ -524,17 +537,13 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
                 const diff = l.pct - pctAntes(l.meses);
                 return (
                   <tr key={String(l.meses)} className="border-t border-line">
-                    <td className="px-5 py-3">
-                      <div className="flex items-center gap-2">
-                        <span className="text-tx font-medium">{l.rotulo}</span>
-                        {l === maisVendido && (
-                          <span className="text-legenda uppercase tracking-wide font-semibold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-2 py-0.5">
-                            mais vendido
-                          </span>
-                        )}
+                    <td className={`${TD} ${MARGEM}`}>
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-medium">{l.rotulo}</span>
+                        {l === maisVendido && <span className="text-legenda text-dim">Mais vendido</span>}
                       </div>
                       {/* Barra: a fatia do tratamento nos agendamentos. */}
-                      <div className="h-[5px] rounded-full bg-trilha mt-2 w-full max-w-[180px] overflow-hidden">
+                      <div className="h-1 rounded-full bg-trilha mt-2 w-full max-w-44 overflow-hidden">
                         <div className="h-full rounded-full bg-gold" style={{ width: `${Math.round(l.pct * 100)}%` }} />
                       </div>
                       <div className="text-legenda text-dim2 mt-1 mono">
@@ -543,20 +552,20 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
                         {l.frustrados > 0 && ` · ${l.frustrados} frustrado${l.frustrados === 1 ? '' : 's'}`}
                       </div>
                     </td>
-                    <td className="px-3 py-3 text-right whitespace-nowrap">
-                      <div className="mono font-semibold text-tx">{l.qtd}</div>
+                    <td className={`${TD} px-3 text-right`}>
+                      <div className="mono font-semibold">{l.qtd}</div>
                       <div className="text-legenda text-dim2 mono">{formatPercent(l.pct)}</div>
                     </td>
-                    <td className="px-3 py-3 text-right mono text-tx whitespace-nowrap">{formatBRL(l.ticket as Cents)}</td>
-                    <td className="px-3 py-3 text-right whitespace-nowrap">
-                      <div className="mono text-tx">{formatPercent(l.pct_pagos)}</div>
+                    <td className={`${TD} px-3 text-right mono`}>{formatBRL(l.ticket as Cents)}</td>
+                    <td className={`${TD} px-3 text-right`}>
+                      <div className="mono">{formatPercent(l.pct_pagos)}</div>
                       <div className="text-legenda text-dim2 mono">{l.pagos} pagos</div>
                     </td>
-                    <td className="px-5 py-3 text-right mono whitespace-nowrap">
+                    <td className={`${TD} ${MARGEM} text-right mono`}>
                       {Math.abs(diff) < 0.005 ? (
                         <span className="text-dim2">igual</span>
                       ) : (
-                        <span className={diff > 0 ? 'text-gold2' : 'text-dim'}>
+                        <span className={diff > 0 ? 'text-tx' : 'text-dim'}>
                           {diff > 0 ? '+' : '−'}
                           {(Math.abs(diff) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} p.p.
                         </span>
@@ -569,10 +578,6 @@ export function PainelTratamentos({ pedidos, hoje }: { pedidos: Pedido[]; hoje: 
           </table>
         </div>
       )}
-      <div className="px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
-        Pelos pedidos agendados no mês escolhido (os mesmos do Faturamento Agendado). "Já pagos" é dos agendados deste período —
-        em mês em andamento ainda sobe. "vs" mostra se o tratamento ganhou ou perdeu espaço no mix (pontos percentuais).
-      </div>
     </Panel>
   );
 }

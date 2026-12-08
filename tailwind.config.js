@@ -38,9 +38,11 @@ export default {
         // Texto escuro sobre o dourado liso (botão principal).
         ongold: '#15120a',
         // Semânticas: só onde a cor tem significado.
-        grn: '#34d399', // entrou / melhorou
-        red: '#fb7185', // saiu / piorou
-        yel: '#fbbf24', // aviso
+        // Semânticas: só onde a cor tem significado. Variáveis CSS para
+        // escurecerem no tema claro (o verde e o âmbar somem no branco).
+        grn: 'rgb(var(--grn) / <alpha-value>)', // entrou / melhorou
+        red: 'rgb(var(--red) / <alpha-value>)', // saiu / piorou
+        yel: 'rgb(var(--yel) / <alpha-value>)', // aviso
         // Roxo, azul, rosa e ciano foram REMOVIDOS de propósito: não são
         // cores da marca. Uma classe text-pur2 esquecida simplesmente não
         // gera CSS — o grep em src/ tem que voltar vazio.

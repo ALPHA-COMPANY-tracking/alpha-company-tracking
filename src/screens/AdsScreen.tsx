@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Loader2, Pencil, Save, Trash2, X, Zap } from 'lucide-react';
+import { Check, Pencil, Save, Trash2, X } from 'lucide-react';
 import type { AfterpayDaily, Periodo } from '@/types';
 import { formatBRL, reaisToCents } from '@/lib/money';
 import { useData } from '@/store/DataProvider';
-import { Panel } from '@/components/ui';
+import { Button, CAMPO, MARGEM, PageTitle, Panel, TD, TH, Vazio } from '@/components/ui';
 import { MoneyInput } from '@/components/MoneyInput';
 import { listarContasMeta, metaDisponivel, salvarConfigMeta, sincronizarMeta } from '@/lib/metaAds';
 
@@ -74,8 +74,8 @@ export function AdsScreen(_props: { periodo: Periodo }) {
     setAvisoDolar(
       s.ok
         ? valor == null
-          ? `${formatData(dia)} voltou para a taxa geral — investimento do dia e total recalculados.`
-          : `Dólar de ${formatData(dia)} agora é R$ ${numBR(valor)} — investimento do dia e total recalculados.`
+          ? `${formatData(dia)} voltou para a taxa geral. Investimento do dia e total recalculados.`
+          : `Dólar de ${formatData(dia)} agora é R$ ${numBR(valor)}. Investimento do dia e total recalculados.`
         : `Dólar salvo, mas a sincronização falhou (${s.aviso}). Toque em Atualizar.`,
     );
   }
@@ -128,101 +128,98 @@ export function AdsScreen(_props: { periodo: Periodo }) {
   const totalMes = dailies.filter((d) => d.data.startsWith(mesAtual)).reduce((s, d) => s + (Number(d.investimento_ads) || 0), 0);
 
   return (
-    <div className="flex flex-col gap-5 w-full">
-      <div>
-        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Marketing</h1>
-        <p className="text-corpo text-dim mt-0.5">
-          O gasto do Meta Ads entra sozinho (contas e taxas em Integração Facebook) · aqui você confere e lança os leads
-        </p>
-      </div>
+    <div className="flex flex-col gap-4 lg:gap-5">
+      {/* Sem período no subtítulo: esta tela não filtra pelo período do topo
+          (o histórico mostra todos os dias e o total é o do mês corrente). */}
+      <PageTitle title="Anúncios (Meta)" />
 
-      <Panel title="Adicionar / Atualizar Métrica">
-        <div className="p-4 lg:p-5">
-          {/* No celular os campos viram grade de 2 colunas; no desktop, uma
-              linha só, como era. */}
-          <div className="grid grid-cols-2 lg:flex lg:flex-wrap lg:items-end gap-3 lg:gap-3">
-            <label className="block col-span-2 lg:col-span-1">
-              <span className="block text-legenda text-dim2 font-medium mb-2">Data</span>
-              <input
-                type="date"
-                value={data}
-                onChange={(e) => selecionarData(e.target.value)}
-                className="w-full lg:w-auto bg-card2 border border-line2 rounded-lg px-3 py-3 text-corpo text-tx outline-none focus:border-gold/40"
-              />
-            </label>
+      <Panel
+        title="Adicionar ou atualizar métrica"
+        hint={metaDisponivel ? 'Desde 15/09 o gasto vem do Meta; use para leads e dias anteriores' : undefined}
+        info={
+          metaDisponivel ? (
+            <>
+              <p className="m-0">
+                Um gasto digitado num dia a partir de 15/09 é trocado pelo do Meta na próxima sincronização. Contas e taxas
+                ficam em Integração Facebook.
+              </p>
+              <p className="m-0">O dólar de cada dia se edita no lápis da coluna Dólar, no histórico.</p>
+            </>
+          ) : (
+            <p className="m-0">Lance o gasto geral de anúncios e os leads de cada dia.</p>
+          )
+        }
+        padded
+      >
+        {/* No celular os campos viram grade de 2 colunas; no computador, uma
+            linha só. */}
+        <div className="grid grid-cols-2 lg:flex lg:flex-wrap lg:items-end gap-3">
+          <label className="block col-span-2 lg:col-span-1">
+            <span className="block text-legenda text-dim mb-1">Data</span>
+            <input
+              type="date"
+              value={data}
+              onChange={(e) => selecionarData(e.target.value)}
+              className={`${CAMPO} w-full lg:w-auto`}
+            />
+          </label>
 
-            <label className="block lg:w-[160px]">
-              <span className="block text-legenda text-dim2 font-medium mb-2">Investimento (R$)</span>
-              <MoneyInput cents={cents} onChange={(c) => { setCents(c); setSalvo(false); }} />
-            </label>
+          <label className="block lg:w-40">
+            <span className="block text-legenda text-dim mb-1">Investimento (R$)</span>
+            <MoneyInput cents={cents} onChange={(c) => { setCents(c); setSalvo(false); }} compacto />
+          </label>
 
-            <label className="block lg:w-[110px]">
-              <span className="block text-legenda text-dim2 font-medium mb-2">Leads</span>
-              <input
-                type="number"
-                min={0}
-                inputMode="numeric"
-                value={leads || ''}
-                placeholder="0"
-                onChange={(e) => { setLeads(Math.max(0, Math.floor(Number(e.target.value) || 0))); setSalvo(false); }}
-                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-corpo text-tx outline-none focus:border-gold/40"
-              />
-            </label>
+          <label className="block lg:w-28">
+            <span className="block text-legenda text-dim mb-1">Leads</span>
+            <input
+              type="number"
+              min={0}
+              inputMode="numeric"
+              value={leads || ''}
+              placeholder="0"
+              onChange={(e) => { setLeads(Math.max(0, Math.floor(Number(e.target.value) || 0))); setSalvo(false); }}
+              className={`${CAMPO} w-full mono`}
+            />
+          </label>
 
-            <button
-              onClick={salvar}
-              className={`col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-corpo font-semibold transition-colors ${
-                salvo ? 'bg-grn/10 text-grn border border-grn/40' : 'bg-white text-bg active:bg-white/90'
-              }`}
-            >
-              {salvo ? <><Check size={16} /> Salvo</> : <><Save size={16} /> Salvar</>}
-            </button>
-          </div>
-
-          <p className="text-legenda text-dim2 mt-4 leading-relaxed">
-            {metaDisponivel ? (
-              <>
-                Desde 15/09 o gasto vem do <b className="text-dim">Meta automaticamente</b> — um valor digitado nesses dias é
-                trocado pelo do Meta na próxima sincronização. Use o formulário para <b className="text-dim">leads</b> e
-                para os dias antes de 15/09. O <b className="text-dim">dólar de cada dia</b> se edita no lápis da coluna
-                Dólar, no histórico abaixo.
-              </>
-            ) : (
-              'Lance o gasto geral de anúncios e os leads de cada dia.'
-            )}
-          </p>
+          <Button
+            variante="principal"
+            Icon={salvo ? Check : Save}
+            onClick={salvar}
+            className="col-span-2 lg:col-span-1"
+          >
+            {salvo ? 'Salvo' : 'Salvar'}
+          </Button>
         </div>
       </Panel>
 
-      <Panel title="Histórico de Métricas" hint={`este mês: ${formatBRL(reaisToCents(totalMes))} em anúncios`}>
-        {avisoDolar && (
-          <div className="mx-3 lg:mx-5 mt-3 rounded-lg border border-line2 bg-card2 px-4 py-3 text-legenda text-dim">{avisoDolar}</div>
-        )}
-        <div className="overflow-x-auto">
-          <table className="w-full text-corpo min-w-[680px]">
-            <thead>
-              <tr className="text-dim2 text-legenda uppercase tracking-wide">
-                <th className="text-left font-semibold px-3 lg:px-5 py-3">Data</th>
-                <th className="text-left font-semibold px-3 lg:px-5 py-3">Origem</th>
-                <th className="text-right font-semibold px-3 lg:px-5 py-3">Dólar</th>
-                <th className="text-right font-semibold px-3 lg:px-5 py-3">Investimento</th>
-                <th className="text-right font-semibold px-3 lg:px-5 py-3">Leads</th>
-                <th className="text-right font-semibold px-3 lg:px-5 py-3">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {historico.length === 0 ? (
+      <Panel title="Histórico de métricas" hint={`Este mês: ${formatBRL(reaisToCents(totalMes))} em anúncios`}>
+        {avisoDolar && <div className={`${MARGEM} py-3 border-b border-line bg-card2 text-corpo text-dim`}>{avisoDolar}</div>}
+        {historico.length === 0 ? (
+          <Vazio>Nenhuma métrica lançada ainda.</Vazio>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full whitespace-nowrap">
+              <thead>
                 <tr>
-                  <td colSpan={6} className="px-5 py-10 text-center text-dim2">Nenhuma métrica lançada ainda.</td>
+                  <th className={`${TH} ${MARGEM}`}>Data</th>
+                  <th className={`${TH} px-3`}>Origem</th>
+                  <th className={`${TH} px-3 text-right`}>Dólar</th>
+                  <th className={`${TH} px-3 text-right`}>Investimento</th>
+                  <th className={`${TH} px-3 text-right`}>Leads</th>
+                  <th className={`${TH} ${MARGEM} text-right`}>
+                    <span className="sr-only">Ações</span>
+                  </th>
                 </tr>
-              ) : (
-                historico.map((d) => (
-                  <tr key={d.data} className="border-t border-line hover:bg-hover">
-                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-tx font-medium">{formatData(d.data)}</td>
-                    <td className="px-3 lg:px-5 py-4 lg:py-4">
+              </thead>
+              <tbody>
+                {historico.map((d) => (
+                  <tr key={d.data} className="border-t border-line hover:bg-hover transition-colors">
+                    <td className={`${TD} ${MARGEM} mono font-medium`}>{formatData(d.data)}</td>
+                    <td className={`${TD} px-3`}>
                       {d.ads_origem === 'meta' ? (
-                        <span className="inline-flex items-center gap-2 text-grn text-legenda">
-                          <Zap size={12} /> Meta Ads · automático
+                        <span className="inline-flex items-baseline gap-2">
+                          <span className="text-tx2">Meta Ads</span>
                           {d.ads_detalhe?.some((p) => p.moeda !== 'BRL') && (
                             <span className="text-dim2 mono text-legenda">
                               {d.ads_detalhe
@@ -236,7 +233,7 @@ export function AdsScreen(_props: { periodo: Periodo }) {
                         <span className="text-dim">{d.ads_origem === 'manual' ? 'Manual' : 'Geral'}</span>
                       )}
                     </td>
-                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-right whitespace-nowrap">
+                    <td className={`${TD} px-3 text-right`}>
                       <CelulaDolar
                         dia={d.data}
                         dolar={d.ads_origem === 'meta' ? dolarDoDia(d) : null}
@@ -254,27 +251,31 @@ export function AdsScreen(_props: { periodo: Periodo }) {
                         onSalvar={(v) => aplicarDolar(d.data, v)}
                       />
                     </td>
-                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-right text-tx mono">{formatBRL(reaisToCents(d.investimento_ads))}</td>
-                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-right text-tx mono">{d.leads ?? 0}</td>
-                    <td className="px-3 lg:px-5 py-4 lg:py-4 text-right">
-                      <button
+                    <td className={`${TD} px-3 text-right mono`}>{formatBRL(reaisToCents(d.investimento_ads))}</td>
+                    <td className={`${TD} px-3 text-right mono`}>{d.leads ?? 0}</td>
+                    <td className={`${TD} ${MARGEM} text-right`}>
+                      <Button
+                        variante="discreto"
+                        pequeno
+                        Icon={Trash2}
                         onClick={() => excluir(d.data)}
-                        className="inline-grid place-items-center w-8 h-8 rounded-lg text-red/80 hover:text-red hover:bg-red/10 transition-colors"
                         title="Excluir lançamento"
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                        aria-label={`Excluir lançamento de ${formatData(d.data)}`}
+                      />
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Panel>
     </div>
   );
 }
+
+/** Botão de ícone dentro da célula do dólar (editar, salvar, cancelar). */
+const BOTAO_ICONE = 'grid place-items-center w-7 h-7 rounded-lg hover:text-tx hover:bg-hover transition-colors disabled:opacity-40';
 
 /**
  * Dólar do dia na tabela: o valor usado, um lápis para trocar e, quando é
@@ -297,11 +298,7 @@ function CelulaDolar(p: {
   const v = Number(p.rascunho.replace(/\s/g, '').replace(',', '.'));
   const valido = v > 0 && v <= 50;
   if (p.gravando) {
-    return (
-      <span className="inline-flex items-center gap-2 text-dim text-legenda">
-        <Loader2 size={13} className="animate-spin" /> refazendo o dia…
-      </span>
-    );
+    return <span className="text-legenda text-dim">Recalculando o dia…</span>;
   }
   if (p.editando) {
     return (
@@ -317,17 +314,18 @@ function CelulaDolar(p: {
           }}
           inputMode="decimal"
           aria-label={`Dólar de ${p.dia}`}
-          className="w-[72px] bg-card2 border border-gold/40 rounded-lg px-2 py-1 text-legenda text-tx mono text-right outline-none"
+          className={`${CAMPO} w-20 mono text-right`}
         />
         <button
           onClick={() => valido && p.onSalvar(v)}
           disabled={!valido}
           title="Salvar o dólar deste dia"
-          className="grid place-items-center w-7 h-7 rounded-lg text-grn hover:bg-grn/10 disabled:opacity-40"
+          aria-label="Salvar o dólar deste dia"
+          className={`${BOTAO_ICONE} text-tx`}
         >
           <Check size={14} />
         </button>
-        <button onClick={p.onCancelar} title="Cancelar" className="grid place-items-center w-7 h-7 rounded-lg text-dim2 hover:text-tx">
+        <button onClick={p.onCancelar} title="Cancelar" aria-label="Cancelar" className={`${BOTAO_ICONE} text-dim2`}>
           <X size={14} />
         </button>
       </span>
@@ -335,17 +333,14 @@ function CelulaDolar(p: {
   }
   return (
     <span className="inline-flex items-center gap-1">
-      {p.doDia && (
-        <span className="text-legenda uppercase tracking-wide font-semibold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-2 py-0.5">
-          do dia
-        </span>
-      )}
-      <span className="mono text-tx2 text-legenda">R$ {numBR(p.dolar)}</span>
+      {p.doDia && <span className="text-legenda text-dim mr-1">do dia</span>}
+      <span className="mono text-tx">R$ {numBR(p.dolar)}</span>
       <button
         onClick={() => p.onEditar(p.dolar!)}
         disabled={!p.livre}
         title="Trocar o dólar deste dia (o valor exato do cartão)"
-        className="grid place-items-center w-7 h-7 rounded-lg text-dim2 hover:text-gold hover:bg-gold/10 disabled:opacity-40"
+        aria-label="Trocar o dólar deste dia"
+        className={`${BOTAO_ICONE} text-dim2`}
       >
         <Pencil size={13} />
       </button>
@@ -354,7 +349,8 @@ function CelulaDolar(p: {
           onClick={() => p.onSalvar(null)}
           disabled={!p.livre}
           title="Voltar para a taxa geral"
-          className="grid place-items-center w-7 h-7 rounded-lg text-dim2 hover:text-red hover:bg-red/10 disabled:opacity-40"
+          aria-label="Voltar para a taxa geral"
+          className={`${BOTAO_ICONE} text-dim2`}
         >
           <X size={13} />
         </button>

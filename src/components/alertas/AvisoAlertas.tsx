@@ -90,7 +90,7 @@ export function AvisoAlertas({
         ))}
         {novos.length > limite && (
           <button onClick={onVerTodos} className="w-full py-3 border-t border-line text-legenda font-semibold text-dim hover:text-tx">
-            Mais {novos.length - MAX} na tela Alerta de Clientes
+            Mais {novos.length - MAX} na tela Alerta de clientes
           </button>
         )}
       </div>

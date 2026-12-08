@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Logo } from '@/components/Logo';
+import { Button, CAMPO } from '@/components/ui';
 
 export function LoginScreen() {
   const [modo, setModo] = useState<'entrar' | 'cadastrar'>('entrar');
@@ -24,7 +24,7 @@ export function LoginScreen() {
       } else {
         const { data, error } = await supabase.auth.signUp({ email, password: senha });
         if (error) throw error;
-        if (!data.session) setAviso('Conta criada! Confira seu e-mail para confirmar e depois entre.');
+        if (!data.session) setAviso('Conta criada. Confira seu e-mail para confirmar e depois entre.');
       }
     } catch (err) {
       setErro(traduzErro(err));
@@ -34,67 +34,45 @@ export function LoginScreen() {
   }
 
   return (
-    <div className="relative min-h-screen grid place-items-center bg-bg px-4 overflow-hidden">
-      {/* brilho dourado de fundo */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(560px 420px at 50% 26%, rgba(212,175,55,0.14), transparent 70%), radial-gradient(700px 500px at 50% 120%, rgba(168,121,46,0.08), transparent 70%)',
-        }}
-      />
-      <div className="relative w-full max-w-[400px]">
-        {/* Logo */}
-        <div className="flex flex-col items-center mb-7">
-          <Logo width={230} className="drop-shadow-[0_10px_40px_rgba(212,175,55,0.18)]" />
-        </div>
+    <div className="min-h-screen grid place-items-center bg-bg px-4 py-8">
+      <div className="w-full max-w-sm flex flex-col items-center gap-6">
+        <Logo width={200} className="rounded-xl" />
 
-        <div className="bg-card border border-gold/40 rounded-xl p-6 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)]">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/40" />
-            <h1 className="m-0 text-corpo font-semibold text-gold2 tracking-wide uppercase">
-              {modo === 'entrar' ? 'Entrar' : 'Criar conta'}
-            </h1>
-            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/40" />
-          </div>
-          <p className="mt-0 mb-5 text-legenda text-dim text-center">
+        <div className="w-full bg-card border border-line rounded-xl p-6">
+          <h1 className="m-0 text-titulo font-semibold text-tx">{modo === 'entrar' ? 'Entrar' : 'Criar conta'}</h1>
+          <p className="m-0 mt-1 mb-5 text-corpo text-dim">
             {modo === 'entrar' ? 'Acesse seu P&L na nuvem.' : 'Crie sua conta para salvar na nuvem.'}
           </p>
 
-          <form onSubmit={enviar} className="flex flex-col gap-3">
+          <form onSubmit={enviar} className="flex flex-col gap-4">
             <label className="block">
-              <span className="block text-legenda text-dim2 font-medium mb-2 uppercase tracking-wide">E-mail</span>
+              <span className="block text-legenda font-medium text-dim mb-2">E-mail</span>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-corpo outline-none focus:border-gold/40 transition-colors"
+                className={`${CAMPO} w-full`}
               />
             </label>
             <label className="block">
-              <span className="block text-legenda text-dim2 font-medium mb-2 uppercase tracking-wide">Senha</span>
+              <span className="block text-legenda font-medium text-dim mb-2">Senha</span>
               <input
                 type="password"
                 required
                 minLength={6}
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
-                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-corpo outline-none focus:border-gold/40 transition-colors"
+                className={`${CAMPO} w-full`}
               />
             </label>
 
             {erro && <div className="text-red text-legenda">{erro}</div>}
-            {aviso && <div className="text-grn text-legenda">{aviso}</div>}
+            {aviso && <div className="text-tx text-legenda">{aviso}</div>}
 
-            <button
-              type="submit"
-              disabled={carregando}
-              className="mt-1 inline-flex items-center justify-center gap-2 bg-gold text-ongold px-4 py-3 rounded-lg text-corpo font-semibold tracking-wide disabled:opacity-60 hover:brightness-105 shadow-[0_8px_24px_-8px_rgba(212,175,55,0.5)] transition"
-            >
-              {carregando && <Loader2 size={16} className="animate-spin" />}
-              {modo === 'entrar' ? 'ENTRAR' : 'CRIAR CONTA'}
-            </button>
+            <Button type="submit" variante="principal" carregando={carregando} className="w-full mt-1">
+              {modo === 'entrar' ? 'Entrar' : 'Criar conta'}
+            </Button>
           </form>
 
           <button
@@ -103,19 +81,16 @@ export function LoginScreen() {
               setErro('');
               setAviso('');
             }}
-            className="w-full text-center mt-4 text-legenda text-dim2 hover:text-gold2 transition-colors"
+            className="w-full text-center mt-4 text-corpo text-dim hover:text-tx transition-colors"
           >
             {modo === 'entrar' ? 'Não tem conta? Criar agora' : 'Já tem conta? Entrar'}
           </button>
         </div>
-
-        <p className="text-center text-legenda text-dim2 tracking-wide mt-5 uppercase">
-          AJ Alpha Company · After Pay
-        </p>
       </div>
     </div>
   );
 }
+
 
 function traduzErro(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err);

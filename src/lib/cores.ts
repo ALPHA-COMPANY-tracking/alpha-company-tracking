@@ -18,9 +18,9 @@ export const COR = {
   ouroEscuro: 'rgb(var(--gold3))',
   texto: 'rgb(var(--tx))',
   apagado: 'rgb(var(--dim))',
-  verde: '#34d399',
-  vermelho: '#fb7185',
-  ambar: '#fbbf24',
+  verde: 'rgb(var(--grn))',
+  vermelho: 'rgb(var(--red))',
+  ambar: 'rgb(var(--yel))',
 } as const;
 
 /** HEX fixos, para gráficos (atributos SVG não resolvem var()). */
