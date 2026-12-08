@@ -5,18 +5,27 @@
 // ─────────────────────────────────────────────────────────────
 
 import { Fragment, useMemo, useState } from 'react';
-import { Check, CheckCircle2, Pencil, Receipt, Trash2, Wallet, X } from 'lucide-react';
+import { Check, Pencil, Trash2, X } from 'lucide-react';
 import type { Periodo } from '@/types';
 import { useData } from '@/store/DataProvider';
-import { KpiCard, Panel } from '@/components/ui';
+import { Button, Faixa, Filtros, PageTitle, Panel, Stat, TD, TH, Vazio } from '@/components/ui';
 import { MoneyInput } from '@/components/MoneyInput';
-import { COR } from '@/lib/cores';
+import { formatPeriodo } from '@/lib/dates';
 import { formatBRL, reaisToCents } from '@/lib/money';
 import { rotuloMetodo, vendasAprovadasPorDia } from '@/lib/pedidos';
 
 const brl = (n: number) => formatBRL(reaisToCents(n));
 const diaMes = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const atendenteDe = (v: string | null | undefined) => v?.trim() || 'Sem atendente';
+
+// Margem das colunas: a primeira e a última alinham com o título do bloco.
+const PRIMEIRA = 'pl-4 lg:pl-5 pr-3';
+const MEIO = 'px-3';
+const ULTIMA = 'pl-3 pr-4 lg:pr-5';
+const COLUNAS = 4;
+
+/** Opção "todos" dos filtros: nome vazio não existe (vira "Sem atendente" / "Não informado"). */
+const TODOS = '';
 
 /** '2026-10-03' → 'Sexta-feira, 03/10'. */
 function diaDaSemana(iso: string): string {
@@ -72,29 +81,21 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
   );
   const total = filtrados.reduce((s, d) => s + d.total, 0);
   const qtd = filtrados.reduce((s, d) => s + d.pagamentos.length, 0);
+  // Com filtro ligado, o total é só de parte das vendas: o "sub" diz de quais.
+  const filtro = [atendenteAtivo, formaAtiva].filter(Boolean).join(' · ');
 
   return (
-    <div className="flex flex-col gap-4 lg:gap-5 w-full">
-      <div>
-        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Vendas Aprovadas</h1>
-        <p className="text-corpo text-dim mt-0.5">
-          Tudo que foi pago no período, dia a dia: valor pago, dia do pagamento, forma de pagamento e atendente
-        </p>
-      </div>
+    <div className="flex flex-col gap-4 lg:gap-5">
+      <PageTitle title="Vendas aprovadas" sub={formatPeriodo(periodo.inicio, periodo.fim)} />
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:gap-4">
-        <div className="col-span-2 sm:col-span-1 grid">
-          <KpiCard Icon={Wallet} color={COR.ouro} valueColor={COR.texto} label="Total recebido" value={brl(total)} sub={`${qtd} ${qtd === 1 ? 'venda paga' : 'vendas pagas'}`} />
+      {/* Dinheiro que entrou: verde, como os pagamentos aprovados do P&L. */}
+      <Faixa cols="grid-cols-2 lg:grid-cols-3">
+        <div className="col-span-2 lg:col-span-1 grid">
+          <Stat label="Total recebido" value={brl(total)} sub={filtro ? `Só ${filtro}` : undefined} tom={total > 0 ? 'bom' : 'neutro'} />
         </div>
-        <KpiCard
-          Icon={CheckCircle2}
-          color={COR.verde}
-          label="Vendas pagas"
-          value={String(qtd)}
-          sub={`em ${filtrados.length} ${filtrados.length === 1 ? 'dia' : 'dias'}`}
-        />
-        <KpiCard Icon={Receipt} color={COR.ouro} valueColor={COR.texto} label="Ticket médio" value={qtd ? brl(total / qtd) : '—'} sub="por venda paga" />
-      </div>
+        <Stat label="Vendas pagas" value={String(qtd)} sub={`Em ${filtrados.length} ${filtrados.length === 1 ? 'dia' : 'dias'}`} />
+        <Stat label="Ticket médio" value={qtd ? brl(total / qtd) : '—'} />
+      </Faixa>
 
       {todos.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -103,166 +104,189 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
         </div>
       )}
 
-      {filtrados.length === 0 ? (
-        <Panel>
-          <div className="px-5 py-12 text-center text-corpo text-dim2">Nenhuma venda paga neste período.</div>
-        </Panel>
-      ) : (
-        filtrados.map((d) => (
-          <Panel key={d.data} title={diaDaSemana(d.data)} hint={`${d.pagamentos.length} ${d.pagamentos.length === 1 ? 'venda' : 'vendas'} · ${brl(d.total)}`}>
-            <div className="overflow-x-auto">
-              {/* Largura fixa: as colunas ficam alinhadas de um dia para o outro. */}
-              <table className="w-full table-fixed text-corpo min-w-[335px]">
-                <thead>
-                  <tr className="text-dim2 text-legenda uppercase tracking-wide">
-                    <th className="text-left font-semibold px-3 lg:px-5 py-3">Cliente</th>
-                    <th className="w-[96px] sm:w-[19%] text-left font-semibold px-2 lg:px-3 py-3">Atendente</th>
-                    <th className="hidden sm:table-cell sm:w-[14%] text-left font-semibold px-3 py-3">Forma</th>
-                    <th className="hidden sm:table-cell sm:w-[12%] text-left font-semibold px-3 py-3">Pago em</th>
-                    <th className="w-[112px] sm:w-[19%] text-right font-semibold px-3 lg:px-5 py-3">Valor pago</th>
-                    <th className="w-[76px] lg:w-[84px]" aria-label="Corrigir ou tirar pagamento" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.pagamentos.map((pg) => {
-                    const p = pg.pedido;
-                    const valor = pg.valor;
-                    const agendado = Number(p.valor_agendado ?? p.valor) || 0;
-                    const chave = `${p.id}:${pg.data}:${pg.parcela?.n ?? 1}`;
-                    return (
-                      <Fragment key={chave}>
-                        <tr className="border-t border-line hover:bg-hover">
-                          <td className="px-3 lg:px-5 py-3">
-                            <div className={`truncate ${p.cliente ? 'text-tx font-medium' : 'text-dim2 italic'}`}>
-                              {p.cliente || 'Cliente sem nome'}
-                            </div>
-                            <div className="text-legenda mono mt-0.5">
-                              {p.internal_id != null && <span className="text-dim font-semibold">#{p.internal_id}</span>}
-                              {/* No celular a forma vai aqui embaixo (a coluna some). */}
-                              <span className="sm:hidden text-dim2"> · {rotuloMetodo(p.metodo_pagamento)}</span>
-                            </div>
-                          </td>
-                          <td className="px-2 lg:px-3 py-3 text-dim truncate">{atendenteDe(p.vendedor)}</td>
-                          <td className="hidden sm:table-cell px-3 py-3 text-dim whitespace-nowrap">{rotuloMetodo(p.metodo_pagamento)}</td>
-                          <td className="hidden sm:table-cell px-3 py-3 text-dim mono whitespace-nowrap">{diaMes(pg.data)}</td>
-                          <td className="px-3 lg:px-5 py-3 text-right whitespace-nowrap">
-                            {editando === chave ? (
-                              <div className="w-[124px] ml-auto">
-                                <MoneyInput cents={rascunho} onChange={setRascunho} autoFocus />
+      <Panel
+        title="Pagamentos por dia"
+        info={
+          <>
+            <p className="m-0">
+              Conta pela data do pagamento, a mesma regra da Receita aprovada da Demonstração de resultados: os totais batem. O
+              valor pago já vem com as correções da planilha de pagamentos. Venda excluída da plataforma não entra.
+            </p>
+            <p className="m-0">
+              Entrou valor diferente (boleto com juros, cartão parcelado)? O lápis corrige o valor pago, e o aviso do BlueSales
+              não desfaz. Baixa dada sem querer: a lixeira tira o pagamento e o pedido volta para a etapa de antes.
+            </p>
+            <p className="m-0">Pedido pago em partes aparece no dia de cada parcela e é acertado pela planilha.</p>
+          </>
+        }
+      >
+        {filtrados.length === 0 ? (
+          <Vazio>Nenhuma venda paga neste período.</Vazio>
+        ) : (
+          <div className="overflow-x-auto">
+            {/* Uma tabela só; cada dia abre com uma linha de subtítulo (data e
+                total). O valor vem logo depois do cliente, com o lápis e a
+                lixeira ao lado: no celular ele aparece sem rolar a tabela. */}
+            <table className="w-full">
+              <thead>
+                <tr>
+                  <th className={`${TH} ${PRIMEIRA}`}>Cliente</th>
+                  <th className={`${TH} ${MEIO} text-right`}>Valor pago</th>
+                  <th className={`${TH} ${MEIO}`}>Atendente</th>
+                  <th className={`${TH} ${ULTIMA}`}>Forma</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtrados.map((d) => (
+                  <Fragment key={d.data}>
+                    <tr className="border-t border-line bg-card2">
+                      <td className={`${PRIMEIRA} py-2 text-corpo font-medium whitespace-nowrap`}>{diaDaSemana(d.data)}</td>
+                      <td className={`${MEIO} py-2 text-right mono text-corpo font-medium whitespace-nowrap`}>{brl(d.total)}</td>
+                      <td colSpan={2} className={`${ULTIMA} py-2 text-legenda text-dim whitespace-nowrap`}>
+                        {d.pagamentos.length} {d.pagamentos.length === 1 ? 'venda' : 'vendas'}
+                      </td>
+                    </tr>
+                    {d.pagamentos.map((pg) => {
+                      const p = pg.pedido;
+                      const valor = pg.valor;
+                      const agendado = Number(p.valor_agendado ?? p.valor) || 0;
+                      const chave = `${p.id}:${pg.data}:${pg.parcela?.n ?? 1}`;
+                      return (
+                        <Fragment key={chave}>
+                          <tr className="border-t border-line hover:bg-hover">
+                            <td className={`${TD} ${PRIMEIRA}`}>
+                              <div
+                                className={`truncate max-w-32 sm:max-w-56 lg:max-w-80 ${p.cliente ? 'font-medium' : 'text-dim2 italic'}`}
+                              >
+                                {p.cliente || 'Cliente sem nome'}
                               </div>
-                            ) : (
-                              <div className="mono font-semibold text-grn">{brl(valor)}</div>
-                            )}
-                            {pg.parcela ? (
-                              // Pagamento em partes: qual parcela e o total do pedido.
-                              <div className="text-legenda text-dim2 mono">
-                                parcela {pg.parcela.n} de {pg.parcela.de} · total {brl(Number(p.valor) || 0)}
-                              </div>
-                            ) : (
-                              /* Pagou diferente do agendado (desconto, juros, acerto da planilha). */
-                              Math.abs(agendado - valor) >= 0.01 && (
-                                <div className="text-legenda text-dim2 mono">
-                                  agendado {brl(agendado)}
-                                  {p.valor_manual && ' · corrigido'}
-                                </div>
-                              )
-                            )}
-                          </td>
-                          <td className="pr-2 lg:pr-3 py-3 text-right">
-                            {/* Pago em partes: acerto pela planilha, não pelo lápis nem pela lixeira. */}
-                            {!pg.parcela && editando === chave && (
-                              <div className="inline-flex">
-                                <button
-                                  onClick={() => {
-                                    if (rascunho > 0) definirValorPago(p.id, rascunho / 100);
-                                    setEditando(null);
-                                  }}
-                                  title="Salvar o valor pago"
-                                  className="grid place-items-center w-8 h-8 rounded-lg text-grn hover:bg-grn/10"
-                                >
-                                  <Check size={15} />
-                                </button>
-                                <button
-                                  onClick={() => setEditando(null)}
-                                  title="Cancelar"
-                                  className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover"
-                                >
-                                  <X size={15} />
-                                </button>
-                              </div>
-                            )}
-                            {!pg.parcela && editando !== chave && (
-                              <div className="inline-flex">
-                                <button
-                                  onClick={() => {
-                                    setEditando(chave);
-                                    setRascunho(reaisToCents(valor));
-                                    setConfirmando(null);
-                                  }}
-                                  title="Corrigir o valor pago (ex.: boleto com juros)"
-                                  className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-gold2 hover:bg-gold/10"
-                                >
-                                  <Pencil size={14} />
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    setConfirmando(confirmando === chave ? null : chave);
-                                    setEditando(null);
-                                  }}
-                                  title="Tirar este pagamento (baixa dada sem querer)"
-                                  className="grid place-items-center w-8 h-8 rounded-lg text-red/70 hover:text-red hover:bg-red/10"
-                                >
-                                  <Trash2 size={15} />
-                                </button>
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                        {confirmando === chave && (
-                          <tr className="bg-red/10">
-                            <td colSpan={6} className="px-3 lg:px-5 py-3">
-                              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                                <span className="text-legenda text-tx flex-1 min-w-[220px]">
-                                  Tirar o pagamento de <b>{p.internal_id != null ? `#${p.internal_id}` : 'esta venda'}</b> ({brl(valor)})? Ele sai dos
-                                  pagamentos e o pedido volta para a etapa de antes — a venda continua agendada.
-                                </span>
-                                <button
-                                  onClick={() => {
-                                    desfazerPagamento(p.id);
-                                    setConfirmando(null);
-                                  }}
-                                  className="px-3 py-1 rounded-lg text-legenda font-semibold text-red border border-red/40 bg-red/10 hover:bg-red/10"
-                                >
-                                  Tirar pagamento
-                                </button>
-                                <button onClick={() => setConfirmando(null)} className="px-3 py-1 rounded-lg text-legenda text-dim2 hover:text-tx">
-                                  Não
-                                </button>
-                              </div>
+                              {p.internal_id != null && <div className="text-legenda mono text-dim">#{p.internal_id}</div>}
                             </td>
+                            <td className={`${TD} ${MEIO} text-right whitespace-nowrap`}>
+                              <div className="flex items-center justify-end gap-1">
+                                {/* Pago em partes: acerto pela planilha, não pelo lápis nem pela lixeira. */}
+                                {!pg.parcela && editando === chave && (
+                                  <>
+                                    <button
+                                      onClick={() => {
+                                        if (rascunho > 0) definirValorPago(p.id, rascunho / 100);
+                                        setEditando(null);
+                                      }}
+                                      title="Salvar o valor pago"
+                                      aria-label="Salvar o valor pago"
+                                      className="grid place-items-center w-8 h-8 rounded-lg hover:bg-hover transition-colors"
+                                    >
+                                      <Check size={15} />
+                                    </button>
+                                    <button
+                                      onClick={() => setEditando(null)}
+                                      title="Cancelar"
+                                      aria-label="Cancelar"
+                                      className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover transition-colors"
+                                    >
+                                      <X size={15} />
+                                    </button>
+                                  </>
+                                )}
+                                {!pg.parcela && editando !== chave && (
+                                  <>
+                                    <button
+                                      onClick={() => {
+                                        setEditando(chave);
+                                        setRascunho(reaisToCents(valor));
+                                        setConfirmando(null);
+                                      }}
+                                      title="Corrigir o valor pago (ex.: boleto com juros)"
+                                      aria-label="Corrigir o valor pago"
+                                      className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover transition-colors"
+                                    >
+                                      <Pencil size={14} />
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        setConfirmando(confirmando === chave ? null : chave);
+                                        setEditando(null);
+                                      }}
+                                      title="Tirar este pagamento (baixa dada sem querer)"
+                                      aria-label="Tirar este pagamento"
+                                      className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover transition-colors"
+                                    >
+                                      <Trash2 size={15} />
+                                    </button>
+                                  </>
+                                )}
+                                {editando === chave ? (
+                                  <div className="w-32">
+                                    <MoneyInput cents={rascunho} onChange={setRascunho} autoFocus compacto ariaLabel="Valor pago" />
+                                  </div>
+                                ) : (
+                                  <span className="mono font-medium">{brl(valor)}</span>
+                                )}
+                              </div>
+                              {pg.parcela ? (
+                                // Pagamento em partes: qual parcela e o total do pedido.
+                                <div className="text-legenda text-dim2 mono">
+                                  Parcela {pg.parcela.n} de {pg.parcela.de} · total {brl(Number(p.valor) || 0)}
+                                </div>
+                              ) : (
+                                /* Pagou diferente do agendado (desconto, juros, acerto da planilha). */
+                                Math.abs(agendado - valor) >= 0.01 && (
+                                  <div className="text-legenda text-dim2 mono">
+                                    Agendado {brl(agendado)}
+                                    {p.valor_manual && ' · corrigido'}
+                                  </div>
+                                )
+                              )}
+                            </td>
+                            <td className={`${TD} ${MEIO} text-tx2 whitespace-nowrap`}>{atendenteDe(p.vendedor)}</td>
+                            <td className={`${TD} ${ULTIMA} text-tx2 whitespace-nowrap`}>{rotuloMetodo(p.metodo_pagamento)}</td>
                           </tr>
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </Panel>
-        ))
-      )}
-
-      <p className="text-legenda text-dim2 leading-relaxed px-1">
-        Conta pela data do pagamento — a mesma regra da Receita Aprovada da Demonstração de Resultados, então os totais batem.
-        O valor pago já vem com as correções da planilha de pagamentos. Venda excluída da plataforma não entra. Entrou valor
-        diferente (boleto com juros, cartão parcelado)? O lápis corrige o valor pago, e o aviso do BlueSales não desfaz. Baixa
-        dada sem querer: a lixeira tira o pagamento e o pedido volta para a etapa de antes.
-      </p>
+                          {confirmando === chave && (
+                            <tr className="bg-red/10">
+                              {/* Só embaixo do cliente e do valor: no celular a pergunta e os
+                                  botões ficam na parte da tabela que aparece sem rolar. */}
+                              <td colSpan={2} className={`${PRIMEIRA} py-3`}>
+                                <div className="flex flex-col items-start gap-2">
+                                  <span className="text-corpo whitespace-normal">
+                                    Tirar o pagamento de{' '}
+                                    <span className="font-semibold">{p.internal_id != null ? `#${p.internal_id}` : 'esta venda'}</span> ({brl(valor)})?
+                                    Ele sai dos pagamentos e o pedido volta para a etapa de antes. A venda continua agendada.
+                                  </span>
+                                  <div className="flex items-center gap-2">
+                                    <Button
+                                      variante="perigo"
+                                      pequeno
+                                      onClick={() => {
+                                        desfazerPagamento(p.id);
+                                        setConfirmando(null);
+                                      }}
+                                    >
+                                      Tirar pagamento
+                                    </Button>
+                                    <Button variante="discreto" pequeno onClick={() => setConfirmando(null)}>
+                                      Não
+                                    </Button>
+                                  </div>
+                                </div>
+                              </td>
+                              <td colSpan={COLUNAS - 2} />
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
     </div>
   );
 }
 
-/** Linha de botões que filtra a lista e mostra o total de cada um. */
+/** Linha de opções que filtra a lista e mostra o total de cada uma. */
 function Filtro({
   titulo,
   itens,
@@ -276,23 +300,30 @@ function Filtro({
   onEscolher: (v: string | null) => void;
   todos: string;
 }) {
-  const classe = (sel: boolean) =>
-    `shrink-0 px-3 py-2 rounded-lg text-legenda font-semibold border transition-colors ${
-      sel ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
-    }`;
+  const opcoes = [
+    { id: TODOS, label: todos },
+    ...itens.map((i) => ({
+      id: i.nome,
+      label: (
+        <>
+          {i.nome}
+          <span className="mono text-dim2 font-normal">
+            {i.qtd} · {brl(i.total)}
+          </span>
+        </>
+      ),
+    })),
+  ];
   return (
-    <div className="flex items-center gap-2 min-w-0">
-      <span className="w-[68px] shrink-0 text-legenda uppercase tracking-wide font-semibold text-dim2">{titulo}</span>
-      <div className="flex gap-2 overflow-x-auto no-scrollbar min-w-0">
-        <button onClick={() => onEscolher(null)} className={classe(ativo == null)}>
-          {todos}
-        </button>
-        {itens.map((i) => (
-          <button key={i.nome} onClick={() => onEscolher(ativo === i.nome ? null : i.nome)} className={classe(ativo === i.nome)}>
-            {i.nome} <span className="text-dim2 font-normal">· {i.qtd} · {brl(i.total)}</span>
-          </button>
-        ))}
-      </div>
+    <div className="flex items-center gap-3 min-w-0">
+      <span className="w-16 shrink-0 text-legenda text-dim">{titulo}</span>
+      {/* Tocar de novo no escolhido desliga o filtro. */}
+      <Filtros
+        opcoes={opcoes}
+        valor={ativo ?? TODOS}
+        onChange={(v) => onEscolher(v === TODOS || v === ativo ? null : v)}
+        className="min-w-0"
+      />
     </div>
   );
 }

@@ -242,16 +242,32 @@ function ResultadoDoMes({ res, p, lucroAnterior }: { res: Resultado | null; p: P
 
 // ── 2. Premissas ────────────────────────────────────────────
 
-function Campo({ rotulo, nota, extra, children }: { rotulo: string; nota?: string; extra?: React.ReactNode; children: React.ReactNode }) {
+function Campo({
+  rotulo,
+  nota,
+  extra,
+  grupo = false,
+  className = '',
+  children,
+}: {
+  rotulo: string;
+  nota?: string;
+  extra?: React.ReactNode;
+  /** Grupo de botões (Filtros): <div>, para o clique no rótulo não acionar o primeiro botão. */
+  grupo?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const Tag = grupo ? 'div' : 'label';
   return (
-    <label className="flex flex-col gap-1 min-w-0">
+    <Tag className={`flex flex-col gap-1 min-w-0 ${className}`}>
       <span className="flex items-center gap-2 text-legenda text-dim">
         {rotulo}
         {extra}
       </span>
       {children}
       {nota && <span className="text-legenda text-dim2">{nota}</span>}
-    </label>
+    </Tag>
   );
 }
 
@@ -442,7 +458,7 @@ function FormPremissas({
               <Inteiro valor={p.cobradores} onChange={(v) => set({ cobradores: v })} />
             </Campo>
           </div>
-          <Campo rotulo="Bônus do vendedor sobre">
+          <Campo rotulo="Bônus do vendedor sobre" grupo className="sm:col-span-2">
             <Filtros
               valor={p.base_vendedor}
               opcoes={[
@@ -452,7 +468,7 @@ function FormPremissas({
               onChange={(v) => set({ base_vendedor: v })}
             />
           </Campo>
-          <Campo rotulo="Bônus da meta empresarial">
+          <Campo rotulo="Bônus da meta empresarial" grupo className="sm:col-span-2">
             <Filtros
               valor={p.modo_bonus_empresa}
               opcoes={[

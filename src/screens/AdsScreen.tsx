@@ -198,7 +198,7 @@ export function AdsScreen(_props: { periodo: Periodo }) {
         {historico.length === 0 ? (
           <Vazio>Nenhuma métrica lançada ainda.</Vazio>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full whitespace-nowrap">
               <thead>
                 <tr>

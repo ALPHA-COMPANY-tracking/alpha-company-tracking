@@ -4,13 +4,17 @@
 // (pedido apagado, valor, etapa). Regras em src/lib/conferenciaExport.ts.
 // O arquivo é lido NESTE navegador e descartado: nenhum dado de cliente
 // vai para o banco.
+//
+// Fica dentro do bloco "Conferir com o BlueSales" da tela Vendas
+// agendadas: sem caixa própria, separado por linhas finas.
 // ─────────────────────────────────────────────────────────────
 
 import { useRef, useState } from 'react';
-import { CheckCircle2, FileUp, Loader2, RotateCcw, TriangleAlert } from 'lucide-react';
+import { FileUp, RotateCcw } from 'lucide-react';
 import type { Pedido } from '@/types';
 import { formatBRL, reaisToCents } from '@/lib/money';
 import { useData } from '@/store/DataProvider';
+import { Button, MARGEM, Stat } from '@/components/ui';
 import {
   type Aviso,
   type Conferencia,
@@ -25,6 +29,7 @@ const brl = (v: number) => formatBRL(reaisToCents(v));
 const diaMes = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const numero = (p: { internal_id?: number | null; id: string }) => (p.internal_id != null ? `#${p.internal_id}` : p.id);
 const etapaAqui = (s: string | null | undefined) => (s ?? '—').replace(/_/g, ' ');
+const vendas = (qtd: number) => `${qtd} venda${qtd === 1 ? '' : 's'}`;
 
 type Estado =
   | { fase: 'vazio' }
@@ -65,7 +70,7 @@ export function ConferenciaExport() {
       await aplicarConferencia(estado.conf.mudancas);
       setEstado({ fase: 'feito', conf: estado.conf, arquivo: estado.arquivo });
     } catch (e) {
-      setEstado({ fase: 'erro', texto: `Não gravou tudo (${String((e as Error)?.message ?? e)}). A tela voltou ao que está no banco — tente de novo.` });
+      setEstado({ fase: 'erro', texto: `Não gravou tudo (${String((e as Error)?.message ?? e)}). A tela voltou ao que está no banco. Tente de novo.` });
     }
   }
 
@@ -84,43 +89,36 @@ export function ConferenciaExport() {
   );
 
   if (estado.fase === 'vazio' || estado.fase === 'lendo' || estado.fase === 'erro') {
+    const lendo = estado.fase === 'lendo';
     return (
-      <div className="flex flex-col gap-2">
+      // A faixa inteira recebe o arquivo arrastado; o botão abre o seletor.
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setArrastando(true);
+        }}
+        onDragLeave={() => setArrastando(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setArrastando(false);
+          const f = e.dataTransfer.files?.[0];
+          if (f && !lendo) ler(f);
+        }}
+        className={`${MARGEM} py-4 transition-colors ${arrastando ? 'bg-hover' : ''}`}
+      >
         {escolher}
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setArrastando(true);
-          }}
-          onDragLeave={() => setArrastando(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setArrastando(false);
-            const f = e.dataTransfer.files?.[0];
-            if (f) ler(f);
-          }}
-          disabled={estado.fase === 'lendo'}
-          className={`w-full rounded-xl border border-dashed px-4 py-4 text-left transition-colors ${
-            arrastando ? 'border-gold bg-gold/10' : 'border-gold/40 bg-gold/10 hover:bg-gold/10'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            {estado.fase === 'lendo' ? <Loader2 size={18} className="text-gold animate-spin shrink-0" /> : <FileUp size={18} className="text-gold shrink-0" />}
-            <div className="min-w-0">
-              <div className="text-corpo font-semibold text-tx">
-                {estado.fase === 'lendo' ? 'Conferindo pedido por pedido…' : 'Conferir com o export do BlueSales'}
-              </div>
-              <div className="text-legenda text-dim mt-0.5 leading-relaxed">
-                No BlueSales: <b className="text-tx2">Pedidos → exportar "todas as etapas"</b> do período. Arraste o arquivo aqui
-                ou clique para escolher. A dashboard mostra o que está diferente e acerta com um clique. O arquivo é lido só
-                neste navegador — nenhum dado de cliente é gravado.
-              </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-corpo font-medium text-tx">{lendo ? 'Conferindo pedido por pedido…' : 'Export do BlueSales'}</div>
+            <div className="text-legenda text-dim mt-1">
+              Pedidos → exportar &quot;todas as etapas&quot; do período. Arraste o arquivo aqui ou escolha.
             </div>
           </div>
-        </button>
-        {estado.fase === 'erro' && <div className="text-legenda text-red">{estado.texto}</div>}
+          <Button Icon={FileUp} carregando={lendo} onClick={() => input.current?.click()}>
+            Escolher arquivo
+          </Button>
+        </div>
+        {estado.fase === 'erro' && <p className="m-0 mt-2 text-legenda text-red">{estado.texto}</p>}
       </div>
     );
   }
@@ -130,57 +128,49 @@ export function ConferenciaExport() {
   const bate = conf.depois.qtd === conf.blueSales.qtd && reaisToCents(conf.depois.valor) === reaisToCents(conf.blueSales.valor);
 
   return (
-    <div className="rounded-xl border border-line2 bg-card2 overflow-hidden">
+    <div>
       {escolher}
-      <div className="px-4 py-3 border-b border-line flex flex-wrap items-center justify-between gap-2">
+      <div className={`${MARGEM} py-4 flex flex-wrap items-center justify-between gap-3`}>
         <div className="min-w-0">
-          <div className="text-corpo font-semibold text-tx">
-            Export do BlueSales · {diaMes(conf.periodo.inicio)} a {diaMes(conf.periodo.fim)}
+          <div className="text-corpo font-medium text-tx">
+            Export de {diaMes(conf.periodo.inicio)} a {diaMes(conf.periodo.fim)}
           </div>
           <div className="text-legenda text-dim2 truncate">{estado.arquivo}</div>
         </div>
-        <button
-          type="button"
-          onClick={() => setEstado({ fase: 'vazio' })}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-legenda font-semibold text-dim border border-line2 hover:text-tx"
-        >
-          <RotateCcw size={12} /> Outro arquivo
-        </button>
+        <Button variante="discreto" pequeno Icon={RotateCcw} onClick={() => setEstado({ fase: 'vazio' })}>
+          Outro arquivo
+        </Button>
       </div>
 
-      {/* Antes × depois × BlueSales */}
-      <div className="grid grid-cols-3 divide-x divide-line border-b border-line">
-        <Total rotulo="Dashboard agora" t={conf.antes} />
-        <Total rotulo={estado.fase === 'feito' ? 'Dashboard corrigida' : 'Depois de corrigir'} t={conf.depois} destaque />
-        <Total rotulo="BlueSales (export)" t={conf.blueSales} />
+      {/* Antes × depois × BlueSales. O "depois" fica verde se vai bater
+          com o export e âmbar se ainda sobra diferença. */}
+      <div className="border-t border-line overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-3 -ml-px -mt-px">
+          <Stat label="Dashboard agora" value={brl(conf.antes.valor)} sub={vendas(conf.antes.qtd)} />
+          <Stat
+            label={estado.fase === 'feito' ? 'Dashboard corrigida' : 'Depois de corrigir'}
+            value={brl(conf.depois.valor)}
+            sub={vendas(conf.depois.qtd)}
+            tom={bate ? 'bom' : 'aviso'}
+          />
+          <Stat label="BlueSales (export)" value={brl(conf.blueSales.valor)} sub={vendas(conf.blueSales.qtd)} />
+        </div>
       </div>
 
-      <div className="p-4 flex flex-col gap-3">
+      <div className={`${MARGEM} py-4 border-t border-line flex flex-col gap-4`}>
         {estado.fase === 'feito' ? (
-          <div className="flex items-start gap-2 text-legenda text-grn">
-            <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
-            <span>
-              Pronto: {n} correç{n === 1 ? 'ão gravada' : 'ões gravadas'}.{' '}
-              {bate ? 'O agendado do período bate com o export.' : 'Veja os avisos abaixo: o que sobra não dá para acertar sozinho.'}
-            </span>
-          </div>
+          <p className="m-0 text-corpo text-tx">
+            Pronto: {n} correç{n === 1 ? 'ão gravada' : 'ões gravadas'}.{' '}
+            {bate ? 'O agendado do período bate com o export.' : 'O que sobra está na lista abaixo: não dá para acertar sozinho.'}
+          </p>
         ) : n === 0 ? (
-          <div className="flex items-start gap-2 text-legenda text-grn">
-            <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
-            <span>Nada para corrigir: os pedidos do período estão iguais ao export.</span>
-          </div>
+          <p className="m-0 text-corpo text-tx">Nada para corrigir: os pedidos do período estão iguais ao export.</p>
         ) : (
           <>
             <ListaMudancas mudancas={conf.mudancas} />
-            <button
-              type="button"
-              onClick={aplicar}
-              disabled={estado.fase === 'aplicando'}
-              className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-60"
-            >
-              {estado.fase === 'aplicando' && <Loader2 size={14} className="animate-spin" />}
+            <Button variante="principal" carregando={estado.fase === 'aplicando'} onClick={aplicar} className="self-start">
               Corrigir {n} pedido{n === 1 ? '' : 's'}
-            </button>
+            </Button>
           </>
         )}
 
@@ -190,31 +180,20 @@ export function ConferenciaExport() {
   );
 }
 
-function Total({ rotulo, t, destaque }: { rotulo: string; t: { qtd: number; valor: number }; destaque?: boolean }) {
-  return (
-    <div className="px-3 py-3 min-w-0">
-      <div className="text-legenda text-dim font-medium leading-tight">{rotulo}</div>
-      <div className={`mono text-corpo lg:text-titulo font-semibold truncate ${destaque ? 'text-gold2' : 'text-tx'}`}>{brl(t.valor)}</div>
-      <div className="text-legenda text-dim2">
-        {t.qtd} venda{t.qtd === 1 ? '' : 's'}
-      </div>
-    </div>
-  );
-}
-
+/** Um grupo de pedidos: título com a contagem, uma linha de explicação e a lista (sem caixa). */
 function Grupo({ titulo, nota, itens }: { titulo: string; nota: string; itens: { chave: string; esquerda: string; direita: string }[] }) {
   if (!itens.length) return null;
   return (
     <div>
-      <div className="text-legenda font-semibold text-tx">
+      <div className="text-corpo font-medium text-tx">
         {titulo} <span className="text-dim2 font-normal">· {itens.length}</span>
       </div>
-      <div className="text-legenda text-dim2 mb-1">{nota}</div>
-      <div className="flex flex-col divide-y divide-line/70 rounded-lg border border-line bg-card">
+      <div className="text-legenda text-dim mt-1">{nota}</div>
+      <div className="mt-2 border-t border-line divide-y divide-line">
         {itens.map((i) => (
-          <div key={i.chave} className="flex items-center justify-between gap-3 px-3 py-2 text-legenda">
-            <span className="mono text-tx2 min-w-0 truncate">{i.esquerda}</span>
-            <span className="mono text-dim shrink-0">{i.direita}</span>
+          <div key={i.chave} className="flex items-baseline justify-between gap-3 py-2 text-legenda">
+            <span className="mono text-tx whitespace-nowrap">{i.esquerda}</span>
+            <span className="mono text-tx2 text-right min-w-0">{i.direita}</span>
           </div>
         ))}
       </div>
@@ -226,10 +205,10 @@ function ListaMudancas({ mudancas }: { mudancas: Mudanca[] }) {
   const de = <T extends Mudanca['tipo']>(tipo: T) => mudancas.filter((m): m is Extract<Mudanca, { tipo: T }> => m.tipo === tipo);
   const linha = (p: Pedido, direita: string) => ({ chave: p.id, esquerda: `${numero(p)} · ${diaMes(p.data)}`, direita });
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Grupo
         titulo="Vão para a lixeira"
-        nota="Não existem mais no BlueSales (apagados lá, sem aviso). Ficam na lista de excluídas e podem voltar."
+        nota="Apagados no BlueSales, sem aviso. Vão para Excluídas e podem voltar."
         itens={de('lixeira').map((m) => linha(m.pedido, `${etapaAqui(m.pedido.status)} · ${brl(Number(m.pedido.valor_agendado ?? m.pedido.valor) || 0)}`))}
       />
       <Grupo
@@ -239,12 +218,12 @@ function ListaMudancas({ mudancas }: { mudancas: Mudanca[] }) {
       />
       <Grupo
         titulo="Valor corrigido"
-        nota="O valor de lá (valor − desconto) — plano trocado ou desconto dado depois."
+        nota="O valor de lá, já sem o desconto: plano trocado ou desconto dado depois."
         itens={de('valor').map((m) => linha(m.pedido, `${brl(m.de)} → ${brl(m.para)}`))}
       />
       <Grupo
         titulo="Etapa corrigida"
-        nota="Recusado, aguardando pagamento e cancelado não contam como venda (como no BlueSales); o cancelado aparece no card Cancelados."
+        nota="Recusado, aguardando pagamento e cancelado não contam como venda. O cancelado aparece em Cancelados, na Demonstração de resultados."
         itens={de('etapa').map((m) => linha(m.pedido, `${etapaAqui(m.de)} → ${m.etapa}`))}
       />
     </div>
@@ -256,9 +235,10 @@ function ListaAvisos({ avisos }: { avisos: Aviso[] }) {
   const doExport = (l: PedidoDoExport, direita: string) => ({ chave: l.codigo, esquerda: `#${l.numero} · ${diaMes(l.data)}`, direita });
   const daqui = (p: Pedido, direita: string) => ({ chave: p.id, esquerda: `${numero(p)} · ${diaMes(p.data)}`, direita });
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-yel/40 bg-yel/10 p-3">
-      <div className="flex items-center gap-2 text-legenda font-semibold text-yel">
-        <TriangleAlert size={14} /> Não mexi — confira se precisar
+    <div className="flex flex-col gap-4 pt-4 border-t border-line">
+      <div>
+        <div className="text-corpo font-semibold text-tx">Para conferir à mão</div>
+        <div className="text-legenda text-dim mt-1">A dashboard não corrige estes sozinha.</div>
       </div>
       <Grupo
         titulo="Pagos aqui, mas fora do export"
@@ -267,17 +247,17 @@ function ListaAvisos({ avisos }: { avisos: Aviso[] }) {
       />
       <Grupo
         titulo="Chegaram depois do export"
-        nota="Pedidos novos que o arquivo ainda não tinha — estão certos."
+        nota="Pedidos novos que o arquivo ainda não tinha. Estão certos."
         itens={de('chegou_depois').map((a) => daqui(a.pedido, brl(Number(a.pedido.valor_agendado ?? a.pedido.valor) || 0)))}
       />
       <Grupo
         titulo="No BlueSales, sem aviso aqui"
-        nota="O BlueSales ainda não mandou o aviso de pedido criado (ele só conta a venda depois de confirmada). Chega sozinho."
+        nota="O aviso de pedido criado ainda não chegou (o BlueSales só manda depois de confirmada). Chega sozinho."
         itens={de('falta_aqui').map((a) => doExport(a.linha, `${a.linha.etapa} · ${brl(a.linha.valor)}`))}
       />
       <Grupo
         titulo="Etapa que a dashboard não conhece"
-        nota="Etapa nova do BlueSales: me avise para entrar na regra."
+        nota="Etapa nova do BlueSales: precisa entrar na regra."
         itens={de('etapa_desconhecida').map((a) => daqui(a.pedido, `${etapaAqui(a.pedido.status)} · lá: ${a.etapa}`))}
       />
       <Grupo
@@ -287,7 +267,7 @@ function ListaAvisos({ avisos }: { avisos: Aviso[] }) {
       />
       <Grupo
         titulo="Pago aqui, não no BlueSales"
-        nota="Se a baixa foi dada sem querer, desfaça na tela Vendas Aprovadas (lixeira do pagamento)."
+        nota="Se a baixa foi dada sem querer, desfaça em Vendas aprovadas (lixeira do pagamento)."
         itens={de('pago_aqui').map((a) => daqui(a.pedido, `lá: ${a.linha.etapa} · ${brl(a.pedido.valor)}`))}
       />
     </div>

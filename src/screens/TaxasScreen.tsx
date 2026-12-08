@@ -111,7 +111,7 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
           </>
         }
       >
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full whitespace-nowrap">
             <thead>
               <tr className="border-b border-line">

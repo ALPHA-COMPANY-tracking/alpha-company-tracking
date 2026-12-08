@@ -154,7 +154,7 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
           </>
         }
       >
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full whitespace-nowrap">
             <thead>
               <tr className="border-b border-line">
@@ -281,7 +281,7 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
 
       {semCustoLista.length > 0 && (
         <Panel title="Não entram no P&L" hint="Não geraram custo">
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full whitespace-nowrap">
               <thead>
                 <tr className="border-b border-line">

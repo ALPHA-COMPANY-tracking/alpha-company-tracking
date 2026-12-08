@@ -357,7 +357,7 @@ export function FacebookScreen() {
             {cadastro ? 'Nenhuma conta cadastrada. Importe uma BM em Cadastro de contas, abaixo.' : 'Nenhuma conta liberada para o token.'}
           </Vazio>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr>
@@ -892,7 +892,7 @@ function CadastroContas({
             <Vazio>Nenhuma conta cadastrada ainda.</Vazio>
           </div>
         ) : (
-          <div className="overflow-x-auto border-t border-line">
+          <div className="relative overflow-x-auto border-t border-line">
             <table className="w-full">
               <thead>
                 <tr>
