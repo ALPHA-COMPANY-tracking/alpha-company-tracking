@@ -134,7 +134,7 @@ function abaInicial(): Tab {
   return 'pnl';
 }
 
-export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => void; email?: string; socio?: boolean }) {
+export function AppShell({ onLogout, email }: { onLogout?: () => void; email?: string; /** Sócio vendo a conta do dono (hoje sem diferença na tela). */ socio?: boolean }) {
   const { preset, periodo, selecionarPreset, definirPersonalizado } = usePeriodo();
   const [tab, setTab] = useState<Tab>(abaInicial);
   const [gruposAbertos, setGruposAbertos] = useState<string[]>(gruposIniciais);
@@ -251,8 +251,6 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
   }
 
   const nome = email ? email.split('@')[0] : 'Jonas';
-  // O dono é o Jonas; um sócio é chamado pelo começo do e-mail.
-  const primeiroNome = socio && email ? nome.charAt(0).toUpperCase() + nome.slice(1).split(/[._-]/)[0] : 'Jonas';
 
   return (
     <div className="min-h-screen w-full lg:flex">
@@ -392,7 +390,6 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
         </div>
 
         {tab === 'pnl' && <PnlScreen
-            nome={primeiroNome}
             periodo={periodo}
             onAddCusto={() => setModal(true)}
             onLancarManual={() => setTab('ads')}
@@ -420,7 +417,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
 
       {/* ───────── Barra de navegação inferior (celular) ───────── */}
       {/* Quatro atalhos fixos e o "Mais", que abre as outras telas. */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card border-t border-line2 pb-[env(safe-area-inset-bottom)]">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-card border-t border-line2 pb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-5">
           {ATALHOS.map(abaPorId).map(({ id, curto, Icon }) => (
             <BotaoBarra key={id} Icon={Icon} rotulo={curto} ativo={tab === id && !mais} onClick={() => irPara(id)} />
@@ -436,7 +433,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
       </nav>
 
       {mais && (
-        <div className="lg:hidden fixed inset-0 z-30" onClick={() => setMais(false)}>
+        <div className="lg:hidden fixed inset-0 z-[45]" onClick={() => setMais(false)}>
           <div className="absolute inset-0 bg-black/50" />
           <div
             role="dialog"

@@ -113,9 +113,9 @@ export function BotaoNotificacoes({
     );
   }
 
-  // ── Botão redondo (celular e menu recolhido) ──
+  // ── Botão quadrado (celular e menu recolhido) ──
   if (compacto) {
-    const flutua = lado === 'direita' ? 'left-[48px] bottom-0' : 'right-0 top-[46px]';
+    const flutua = lado === 'direita' ? 'left-11 bottom-0' : 'right-0 top-11';
     return (
       <div className="relative" ref={caixa}>
         <button
@@ -123,8 +123,8 @@ export function BotaoNotificacoes({
           disabled={ocupado || bloqueado}
           title={titulo}
           aria-label={titulo}
-          className={`grid place-items-center w-10 h-10 rounded-full border active:bg-hover disabled:opacity-60 ${
-            ligado ? 'border-gold/40 text-gold' : 'border-line2 text-dim2'
+          className={`grid place-items-center w-9 h-9 rounded-lg border hover:bg-hover active:bg-hover disabled:opacity-60 ${
+            ligado ? 'border-line2 text-tx' : 'border-line2 text-dim2'
           }`}
         >
           <Icone size={16} className={ocupado ? 'animate-spin' : ''} />
@@ -137,7 +137,7 @@ export function BotaoNotificacoes({
               disabled={ocupado}
               className="w-full flex items-center gap-3 px-4 py-3 text-corpo text-tx active:bg-hover disabled:opacity-60"
             >
-              <Send size={15} className="text-gold" /> Notificação teste
+              <Send size={15} className="text-dim" /> Notificação teste
             </button>
             <button
               onClick={alternar}

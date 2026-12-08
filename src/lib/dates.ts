@@ -95,6 +95,11 @@ export function formatDiaMes(iso: IsoDate): string {
   return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
 }
 
+/** Período para o subtítulo das telas: '07/12' ou '01/12 a 07/12'. */
+export function formatPeriodo(inicio: IsoDate, fim: IsoDate): string {
+  return inicio === fim ? formatDiaMes(inicio) : `${formatDiaMes(inicio)} a ${formatDiaMes(fim)}`;
+}
+
 /** Lista de todos os dias (ISO) entre inicio e fim, inclusivo. */
 export function diasDoPeriodo(inicio: IsoDate, fim: IsoDate): IsoDate[] {
   const out: IsoDate[] = [];

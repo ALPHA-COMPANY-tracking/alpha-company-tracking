@@ -37,7 +37,6 @@ export function RodapeConta({
           className="relative grid place-items-center w-10 h-10 rounded-full bg-chip border border-line2 text-legenda font-semibold text-dim"
         >
           {iniciais(nome)}
-          <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-bg ${nuvem ? 'bg-grn' : 'bg-dim2'}`} />
         </span>
         <BotaoTemaCompacto />
         <BotaoNotificacoes compacto lado="direita" />
@@ -46,7 +45,7 @@ export function RodapeConta({
             onClick={onLogout}
             title="Sair"
             aria-label="Sair"
-            className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-dim2 hover:text-red"
+            className="grid place-items-center w-9 h-9 rounded-lg border border-line2 text-dim2 hover:text-tx hover:bg-hover"
           >
             <LogOut size={15} />
           </button>
@@ -64,17 +63,14 @@ export function RodapeConta({
         </span>
         <span className="min-w-0">
           <span className="block text-corpo font-semibold text-tx truncate">{nome}</span>
-          <span className="block text-legenda text-dim2 flex items-center gap-2">
-            <span className={`w-1.5 h-1.5 rounded-full ${nuvem ? 'bg-grn' : 'bg-dim2'}`} />
-            {nuvem ? 'Administrador' : 'Modo local'}
-          </span>
+          <span className="block text-legenda text-dim2">{nuvem ? 'Administrador' : 'Modo local'}</span>
         </span>
       </div>
 
       <div className="flex flex-col">
         <ItemMenu
           Icon={claro ? Moon : Sun}
-          rotulo={claro ? 'Modo Escuro' : 'Modo Claro'}
+          rotulo={claro ? 'Modo escuro' : 'Modo claro'}
           onClick={alternar}
         />
         <BotaoNotificacoes formato="menu" />
@@ -84,7 +80,7 @@ export function RodapeConta({
   );
 }
 
-/** Botão redondo de tema para o cabeçalho do celular. */
+/** Botão de tema para o cabeçalho do celular. */
 export function BotaoTemaCompacto() {
   const { claro, alternar } = useTema();
   const Icone = claro ? Moon : Sun;
@@ -93,7 +89,7 @@ export function BotaoTemaCompacto() {
       onClick={alternar}
       aria-label={claro ? 'Modo escuro' : 'Modo claro'}
       title={claro ? 'Modo escuro' : 'Modo claro'}
-      className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-dim2 active:bg-hover"
+      className="grid place-items-center w-9 h-9 rounded-lg border border-line2 text-dim2 hover:text-tx active:bg-hover"
     >
       <Icone size={16} />
     </button>
@@ -124,7 +120,7 @@ export function ItemMenu({
       disabled={desabilitado}
       className={`flex items-center gap-3 px-1 py-2 rounded-lg text-legenda text-left transition-colors disabled:opacity-50 ${
         perigo
-          ? 'text-dim2 hover:text-red'
+          ? 'text-dim hover:text-tx'
           : ativo
             ? 'text-gold'
             : 'text-dim hover:text-tx'

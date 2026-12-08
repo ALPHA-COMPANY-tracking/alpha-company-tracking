@@ -130,6 +130,18 @@ export function motivoDoAlerta(a: AlertaCliente): string {
   return `${ref}${ref ? ' · ' : ''}${POR_ONDE[a.por]}`;
 }
 
+/**
+ * Texto do alerta como vai para a tela. Os alertas gravados antes de
+ * 12/2026 começam com emoji (🚨, ⚠️) e têm travessão: limpa os dois.
+ */
+export function textoLimpoDoAlerta(texto: string): string {
+  return texto
+    .replace(/^[^\p{L}\p{N}#]+/u, '')
+    .replace(/\s+—\s+(\p{L})/gu, (_m, l: string) => `. ${l.toUpperCase()}`)
+    .replace(/\bROUBO\b/g, 'roubo')
+    .replace(/\bDUPLICADO\b/g, 'duplicado');
+}
+
 /** Mais grave primeiro — o mesmo critério do registro no banco. */
 export const GRAVIDADE: Record<NivelAlerta, number> = { roubo: 0, frustracao: 1, duplicado: 2, whatsapp: 3, recompra: 4 };
 

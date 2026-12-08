@@ -205,3 +205,16 @@ describe('histórico pelo CSV', () => {
     expect(JSON.stringify(r)).not.toMatch(/Maria|m@x\.com|Rua A|Campinas/);
   });
 });
+
+describe('textoLimpoDoAlerta', () => {
+  it('tira o emoji e o travessão dos alertas gravados antes', async () => {
+    const { textoLimpoDoAlerta } = await import('@/lib/clientes');
+    expect(textoLimpoDoAlerta('🚨 Cliente com ROUBO no #1296 (16/09) — confirme antes de enviar.')).toBe(
+      'Cliente com roubo no #1296 (16/09). Confirme antes de enviar.',
+    );
+    expect(textoLimpoDoAlerta('⚠️ Possível pedido DUPLICADO: a cliente já tem pedido em aberto.')).toBe(
+      'Possível pedido duplicado: a cliente já tem pedido em aberto.',
+    );
+    expect(textoLimpoDoAlerta('Cliente já frustrou. Confirme antes de enviar.')).toBe('Cliente já frustrou. Confirme antes de enviar.');
+  });
+});

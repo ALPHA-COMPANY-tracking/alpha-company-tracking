@@ -4,7 +4,7 @@
 import { Check, ChevronRight, ShieldAlert } from 'lucide-react';
 import type { Pedido } from '@/types';
 import { formatDiaMes } from '@/lib/dates';
-import { GRAVIDADE, pedidoEmAberto } from '@/lib/clientes';
+import { GRAVIDADE, pedidoEmAberto, textoLimpoDoAlerta } from '@/lib/clientes';
 import type { AlertaRegistrado } from '@/lib/alertasRegistro';
 import { EtiquetaAlerta } from '@/components/alertas/SeloAlerta';
 
@@ -48,20 +48,20 @@ export function AvisoAlertas({
             <div className="text-corpo font-semibold text-tx">
               {novos.length} {novos.length === 1 ? 'pedido com alerta de cliente' : 'pedidos com alerta de cliente'}
             </div>
-            <div className="text-legenda text-dim">Conferido sozinho quando o pedido chegou do BlueSales — confirme antes de enviar</div>
+            <div className="text-legenda text-dim">Conferido quando o pedido chegou do BlueSales. Confirme antes de enviar.</div>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => onVisto(novos.map(({ a }) => a.id))}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-legenda font-semibold text-dim hover:text-tx border border-line2"
+            className="inline-flex items-center gap-2 h-8 px-3 rounded-lg text-legenda font-semibold text-tx bg-card border border-line2 hover:bg-hover"
           >
-            <Check size={13} /> Marcar todos como vistos
+            <Check size={14} /> Marcar todos como vistos
           </button>
           {onVerTodos && (
             <button
               onClick={onVerTodos}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-legenda font-semibold text-gold2 hover:text-gold"
+              className="inline-flex items-center gap-1 h-8 px-3 rounded-lg text-legenda font-semibold text-dim hover:text-tx"
             >
               Ver todos <ChevronRight size={14} />
             </button>
@@ -73,23 +73,23 @@ export function AvisoAlertas({
           <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 lg:px-5 py-3 border-t border-line first:border-t-0">
             <EtiquetaAlerta nivel={a.nivel} />
             <div className="min-w-0 flex-1 basis-[240px]">
-              <div className="text-corpo font-semibold text-tx truncate">{p?.cliente || `Pedido #${a.pedido_numero ?? '—'}`}</div>
+              <div className="text-corpo font-semibold text-tx">{p?.cliente || `Pedido #${a.pedido_numero ?? '—'}`}</div>
               <div className="text-legenda text-dim2 leading-snug">
                 #{a.pedido_numero ?? '—'}
                 {p && ` · ${formatDiaMes(p.data)} · ${p.vendedor || 'sem vendedor'}`}
-                {a.texto && ` · ${a.texto}`}
+                {a.texto && ` · ${textoLimpoDoAlerta(a.texto)}`}
               </div>
             </div>
             <button
               onClick={() => onVisto([a.id])}
-              className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-lg text-legenda font-semibold text-dim hover:text-tx border border-line2"
+              className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-lg text-legenda font-semibold text-tx bg-card border border-line2 hover:bg-hover"
             >
-              <Check size={12} /> Visto
+              <Check size={14} /> Visto
             </button>
           </div>
         ))}
         {novos.length > limite && (
-          <button onClick={onVerTodos} className="w-full py-3 border-t border-line text-legenda font-semibold text-gold2 hover:text-gold">
+          <button onClick={onVerTodos} className="w-full py-3 border-t border-line text-legenda font-semibold text-dim hover:text-tx">
             Mais {novos.length - MAX} na tela Alerta de Clientes
           </button>
         )}

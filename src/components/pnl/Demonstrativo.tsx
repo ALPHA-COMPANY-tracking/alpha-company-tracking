@@ -1,39 +1,22 @@
 import { useMemo, useState } from 'react';
-import {
-  ChevronDown,
-  ChevronRight,
-  Coins,
-  type LucideIcon,
-  Megaphone,
-  Package,
-  Plus,
-  Receipt,
-  TriangleAlert,
-  Users,
-  Wallet,
-} from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import type { CategoriaCusto, CustoVariavel, Periodo } from '@/types';
 import type { Cents } from '@/lib/money';
 import { formatBRL, formatPercent, safeDiv } from '@/lib/money';
 import { type PnlResult, custoNoPeriodo } from '@/lib/pnl';
 import { COMISSAO_COBRANCA, RESPONSAVEL_COBRANCA } from '@/lib/custosConfig';
 import { COR_GRUPO, type DegrauCascata, type GrupoDRE, degrausCascata, montarDRE } from '@/lib/dre';
-import { alfa, corDaCategoria } from '@/lib/cores';
-import { hojeIso } from '@/lib/dates';
-import { seloPeriodo } from '@/lib/tendencia';
+import { corDaCategoria } from '@/lib/cores';
+import { Ajuda, MARGEM } from '@/components/ui';
 
 /** "− R$ 322,50" para custo; "R$ 0,00" quando zerado. */
 function saida(cents: Cents): string {
   return cents > 0 ? `− ${formatBRL(cents)}` : formatBRL(0);
 }
 
-/** Selo de percentual (comissão do vendedor, cobrança). */
-function SeloPct({ pct }: { pct: number }) {
-  return (
-    <span className="mono text-legenda font-semibold text-gold border border-gold/40 bg-gold/10 rounded-full px-2 py-0.5 shrink-0">
-      {formatPercent(pct)}
-    </span>
-  );
+/** Percentual da comissão, ao lado do nome (texto, sem pílula). */
+function Pct({ pct }: { pct: number }) {
+  return <span className="mono text-legenda text-dim2 shrink-0">{formatPercent(pct)}</span>;
 }
 
 // ─────────────────────────────── Cascata ───────────────────────────────
@@ -46,12 +29,12 @@ function Cascata({ degraus, receita }: { degraus: DegrauCascata[]; receita: Cent
   const pct = (d: DegrauCascata) => formatPercent(safeDiv(Math.abs(d.valor), receita));
   const valor = (d: DegrauCascata) => (d.tipo === 'saida' ? saida(d.valor) : formatBRL(d.valor));
   const corValor = (d: DegrauCascata) =>
-    d.id === 'receita' ? 'text-gold2' : d.id === 'lucro' ? (d.valor >= 0 ? 'text-grn' : 'text-red') : d.valor > 0 ? 'text-tx' : 'text-dim2';
+    d.id === 'receita' ? 'text-tx' : d.id === 'lucro' ? (d.valor >= 0 ? 'text-grn' : 'text-red') : d.valor > 0 ? 'text-tx' : 'text-dim2';
 
   return (
     <>
       {/* Computador */}
-      <div className="hidden md:grid gap-0" style={{ gridTemplateColumns: `repeat(${degraus.length}, minmax(0, 1fr))` }}>
+      <div className="hidden xl:grid gap-0" style={{ gridTemplateColumns: `repeat(${degraus.length}, minmax(0, 1fr))` }}>
         {degraus.map((d, i) => {
           // Nível onde a próxima barra começa: topo da receita, ou o que
           // sobrou depois de uma saída.
@@ -61,15 +44,11 @@ function Cascata({ degraus, receita }: { degraus: DegrauCascata[]; receita: Cent
               <div className="relative h-[170px]">
                 <div className="absolute inset-x-0 bottom-0 border-b border-line2" />
                 <div
-                  className="absolute left-[16%] right-[16%] rounded-lg"
+                  className="absolute left-[16%] right-[16%] rounded"
                   style={{
                     bottom: `${d.base * 100}%`,
                     height: `${Math.max(d.altura * 100, d.valor !== 0 ? 1.4 : 0)}%`,
-                    background:
-                      d.tipo === 'total'
-                        ? `linear-gradient(180deg, ${d.cor} 0%, ${alfa(d.cor, 45)} 100%)`
-                        : `linear-gradient(180deg, ${alfa(d.cor, 95)} 0%, ${alfa(d.cor, 60)} 100%)`,
-                    boxShadow: d.tipo === 'total' ? `0 0 24px ${alfa(d.cor, 18)}` : undefined,
+                    background: d.cor,
                   }}
                 />
                 {i < degraus.length - 1 && (
@@ -80,9 +59,9 @@ function Cascata({ degraus, receita }: { degraus: DegrauCascata[]; receita: Cent
                 )}
               </div>
               <div className="mt-3 text-center">
-                <div className="text-legenda uppercase tracking-wide font-semibold text-dim truncate">{d.nome}</div>
-                <div className={`mono text-legenda 2xl:text-corpo font-semibold mt-1 truncate ${corValor(d)}`}>{valor(d)}</div>
-                <div className="mono text-legenda text-dim2 mt-0.5">{pct(d)}</div>
+                <div className="text-legenda text-dim leading-snug">{d.nome}</div>
+                <div className={`mono text-legenda 2xl:text-corpo font-semibold mt-1 ${corValor(d)}`}>{valor(d)}</div>
+                <div className="mono text-legenda text-dim2">{pct(d)}</div>
               </div>
             </div>
           );
@@ -90,20 +69,20 @@ function Cascata({ degraus, receita }: { degraus: DegrauCascata[]; receita: Cent
       </div>
 
       {/* Celular: cascata deitada */}
-      <div className="md:hidden flex flex-col gap-3">
+      <div className="xl:hidden flex flex-col gap-3">
         {degraus.map((d) => (
           <div key={d.id}>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-legenda text-tx2">
+              <span className="text-corpo text-tx2">
                 {d.tipo === 'saida' ? '− ' : d.id === 'lucro' ? '= ' : ''}
                 {d.nome}
               </span>
               <span className="flex items-baseline gap-2">
-                <span className={`mono text-legenda font-semibold ${corValor(d)}`}>{valor(d)}</span>
-                <span className="mono text-legenda text-dim2 w-[42px] text-right">{pct(d)}</span>
+                <span className={`mono text-corpo font-semibold whitespace-nowrap ${corValor(d)}`}>{valor(d)}</span>
+                <span className="mono text-legenda text-dim2 w-12 text-right">{pct(d)}</span>
               </span>
             </div>
-            <div className="relative h-[7px] mt-1 rounded-full bg-trilha overflow-hidden">
+            <div className="relative h-2 mt-1 rounded-full bg-trilha overflow-hidden">
               <div
                 className="absolute top-0 bottom-0 rounded-full"
                 style={{
@@ -125,46 +104,39 @@ function Cascata({ degraus, receita }: { degraus: DegrauCascata[]; receita: Cent
 /** Um grupo de custo: cabeçalho com total e peso, e as linhas embaixo. */
 function Bloco({
   grupo,
-  Icon,
   descricao,
   totalRotulo,
+  info,
   children,
   rodape,
 }: {
   grupo: GrupoDRE;
-  Icon: LucideIcon;
   descricao: string;
   /** Troca o total do cabeçalho (ex.: perdas mostradas, mas não descontadas). */
   totalRotulo?: React.ReactNode;
+  /** Regra do grupo: abre no "?" ao lado do nome. */
+  info?: React.ReactNode;
   children: React.ReactNode;
   rodape?: React.ReactNode;
 }) {
   return (
     <div className="bg-card2 border border-line rounded-xl overflow-hidden">
-      <div className="relative px-4 pt-4 pb-4">
-        <span className="absolute left-0 top-4 bottom-4 w-[3px] rounded-r-full" style={{ background: grupo.cor }} />
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            {/* Ícone no dourado do tema (legível no claro); a cor do grupo fica na faixa lateral. */}
-            <span className="w-[36px] h-[36px] rounded-xl grid place-items-center shrink-0 border text-gold bg-gold/10 border-gold/40">
-              <Icon size={16} strokeWidth={2} />
-            </span>
-            <div className="min-w-0">
-              {/* Quebra linha em vez de cortar: no celular o total divide a largura. */}
-              <div className="text-legenda font-semibold tracking-wide sm:tracking-wide uppercase text-tx2 leading-snug">{grupo.nome}</div>
-              <div className="text-legenda text-dim2 leading-snug mt-0.5">{descricao}</div>
-            </div>
+      <div className="px-4 py-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2">
+            {/* Quebra linha em vez de cortar: no celular o total divide a largura. */}
+            <span className="text-corpo font-semibold text-tx leading-snug">{grupo.nome}</span>
+            {info && <Ajuda>{info}</Ajuda>}
           </div>
-          <div className="text-right shrink-0">
-            {totalRotulo ?? (
-              <>
-                <div className={`mono text-titulo font-semibold leading-tight ${grupo.total > 0 ? 'text-red' : 'text-dim2'}`}>
-                  {saida(grupo.total)}
-                </div>
-                <div className="mono text-legenda text-dim2 mt-0.5">{formatPercent(grupo.pctReceita)} da receita</div>
-              </>
-            )}
-          </div>
+          <div className="text-legenda text-dim2 leading-snug mt-1">{descricao}</div>
+        </div>
+        <div className="text-right shrink-0">
+          {totalRotulo ?? (
+            <>
+              <div className={`mono text-titulo font-semibold ${grupo.total > 0 ? 'text-tx' : 'text-dim2'}`}>{saida(grupo.total)}</div>
+              <div className="mono text-legenda text-dim2">{formatPercent(grupo.pctReceita)} da receita</div>
+            </>
+          )}
         </div>
       </div>
       <div className="border-t border-line divide-y divide-line">{children}</div>
@@ -195,27 +167,27 @@ function Linha({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className={`text-corpo ${cents > 0 ? 'text-tx' : 'text-dim'}`}>{rotulo}</div>
-          {nota && <div className="text-legenda text-dim2 mt-0.5">{nota}</div>}
+          {nota && <div className="text-legenda text-dim2 mt-1">{nota}</div>}
         </div>
         <div className={`mono text-corpo font-semibold shrink-0 ${cents > 0 ? 'text-tx' : 'text-dim2'}`}>{saida(cents)}</div>
       </div>
       <div className="flex items-center gap-3 mt-2">
-        <div className="flex-1 h-[4px] rounded-full bg-trilha overflow-hidden">
+        <div className="flex-1 h-1 rounded-full bg-trilha overflow-hidden">
           <div
             className="h-full rounded-full"
             style={{ width: `${cents > 0 ? Math.max(1.5, Math.min(100, pct * 100)) : 0}%`, background: cor }}
           />
         </div>
-        <span className="mono text-legenda text-dim2 w-[56px] text-right shrink-0">{formatPercent(pct)}</span>
+        <span className="mono text-legenda text-dim2 w-14 text-right shrink-0">{formatPercent(pct)}</span>
       </div>
       {children}
     </div>
   );
 }
 
-/** Quadro interno com a quebra por pessoa. */
+/** Quebra por pessoa: recuada com um fio à esquerda (sem caixa). */
 function Quebra({ children }: { children: React.ReactNode }) {
-  return <div className="mt-3 rounded-lg bg-card3 border border-line divide-y divide-line">{children}</div>;
+  return <div className="mt-3 ml-1 pl-3 border-l border-line2 flex flex-col gap-3">{children}</div>;
 }
 
 // ─────────────────────────────── Principal ───────────────────────────────
@@ -269,38 +241,28 @@ export function Demonstrativo({
   return (
     <section className="bg-card border border-line rounded-xl overflow-hidden">
       {/* Cabeçalho */}
-      <header className="flex items-start justify-between gap-3 px-4 lg:px-6 py-4 lg:py-5 border-b border-line">
-        <div className="min-w-0">
-          <h2 className="m-0 text-titulo lg:text-titulo font-semibold text-tx tracking-tight">Demonstrativo de Resultados</h2>
-          <p className="m-0 text-legenda text-dim mt-0.5">Da receita ao lucro, etapa por etapa</p>
-        </div>
-        <span className="text-legenda font-semibold text-tx2 border border-line2 bg-card2 rounded-full px-3 py-1 whitespace-nowrap">
-          {seloPeriodo(periodo, hojeIso())}
-        </span>
+      <header className={`${MARGEM} py-3 lg:py-4 border-b border-line`}>
+        <h2 className="m-0 text-titulo font-semibold text-tx">Demonstrativo de resultados</h2>
+        <p className="m-0 text-legenda text-dim mt-1">Da receita ao lucro, etapa por etapa</p>
       </header>
 
       {/* 1 · Cascata + subtotais */}
-      <div className="px-4 lg:px-6 pt-5 pb-5 border-b border-line">
+      <div className={`${MARGEM} py-4 lg:py-5 border-b border-line`}>
         <Cascata degraus={degraus} receita={receita} />
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3 mt-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
           {[dre.receitaLiquida, dre.margemContribuicao, dre.resultadoOperacional, dre.lucroReal].map((s, i, arr) => {
             const final = i === arr.length - 1;
             const cor = final ? (s.valor >= 0 ? 'text-grn' : 'text-red') : 'text-tx';
             return (
-              <div
-                key={s.nome}
-                className={`rounded-xl border px-4 py-3 ${
-                  final ? (s.valor >= 0 ? 'border-grn/40 bg-grn/10' : 'border-red/40 bg-red/10') : 'border-line bg-card2'
-                }`}
-              >
-                <div className="text-legenda uppercase tracking-wide sm:tracking-wide font-semibold text-dim leading-[13px] min-h-[26px] sm:min-h-0">
+              <div key={s.nome} className="rounded-lg bg-card2 px-4 py-3 min-w-0">
+                <div className="text-legenda text-dim leading-snug">
                   <span className="text-dim2 mr-1">=</span>
                   {s.nome}
                 </div>
-                <div className={`mono text-titulo lg:text-numero font-semibold mt-1 truncate ${cor}`}>{formatBRL(s.valor)}</div>
+                <div className={`mono text-titulo lg:text-numero font-semibold mt-1 whitespace-nowrap ${cor}`}>{formatBRL(s.valor)}</div>
                 <div className="flex items-center gap-2 mt-2">
-                  <div className="flex-1 h-[3px] rounded-full bg-trilha overflow-hidden">
+                  <div className="flex-1 h-1 rounded-full bg-trilha overflow-hidden">
                     <div
                       className={`h-full rounded-full ${final ? (s.valor >= 0 ? 'bg-grn' : 'bg-red') : 'bg-gold'}`}
                       style={{ width: `${Math.max(0, Math.min(100, s.pctReceita * 100))}%` }}
@@ -314,43 +276,36 @@ export function Demonstrativo({
         </div>
       </div>
 
-      {/* Receita */}
-      <div className="px-4 lg:px-6 pt-5">
-        <div className="rounded-xl border border-gold/40 bg-gradient-to-r from-gold/[0.09] via-gold/[0.03] to-transparent px-4 lg:px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="w-[40px] h-[40px] rounded-xl grid place-items-center shrink-0 text-gold bg-gold/10 border border-gold/40">
-              <Coins size={18} strokeWidth={2} />
-            </span>
-            <div className="min-w-0">
-              <div className="text-legenda font-semibold tracking-wide uppercase text-tx2">Receita aprovada</div>
-              <div className="text-legenda text-dim2">
-                {pnl.qtd_pagamentos} pagamento{pnl.qtd_pagamentos === 1 ? '' : 's'} confirmado{pnl.qtd_pagamentos === 1 ? '' : 's'}
-              </div>
-            </div>
+      {/* Receita: o ponto de partida dos blocos */}
+      <div className={`${MARGEM} py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line`}>
+        <div className="min-w-0">
+          <div className="text-corpo font-semibold text-tx">Receita aprovada</div>
+          <div className="text-legenda text-dim2">
+            {pnl.qtd_pagamentos} pagamento{pnl.qtd_pagamentos === 1 ? '' : 's'} confirmado{pnl.qtd_pagamentos === 1 ? '' : 's'}
           </div>
-          <div className="mono text-numero lg:text-destaque font-semibold text-gold2 tracking-tight shrink-0">{formatBRL(receita)}</div>
         </div>
+        <div className="mono text-numero font-semibold text-tx tracking-tight whitespace-nowrap">{formatBRL(receita)}</div>
       </div>
 
       {/* 2 · Blocos: à esquerda o que vai até a margem de contribuição,
             à direita o que vem depois dela. */}
-      <div className="px-4 lg:px-6 py-5 grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+      <div className={`${MARGEM} py-4 lg:py-5 grid grid-cols-1 xl:grid-cols-2 gap-4 items-start`}>
         <div className="flex flex-col gap-4">
-          <Bloco grupo={grupos.deducoes} Icon={Receipt} descricao="Cobrado pelo BlueSales sobre os pagamentos">
-            <Linha rotulo="Taxas de Plataforma" cents={pnl.taxas_plataforma} receita={receita} cor={grupos.deducoes.cor} />
+          <Bloco grupo={grupos.deducoes} descricao="Cobrado pelo BlueSales sobre os pagamentos">
+            <Linha rotulo="Taxas de plataforma" cents={pnl.taxas_plataforma} receita={receita} cor={grupos.deducoes.cor} />
           </Bloco>
 
-          <Bloco grupo={grupos.operacao} Icon={Package} descricao="Produto e frete dos pedidos pagos">
-            <Linha rotulo="Custo dos Produtos" cents={pnl.custo_produtos} receita={receita} cor={grupos.operacao.cor} />
+          <Bloco grupo={grupos.operacao} descricao="Produto e frete dos pedidos pagos">
+            <Linha rotulo="Custo dos produtos" cents={pnl.custo_produtos} receita={receita} cor={grupos.operacao.cor} />
             <Linha rotulo="Frete" cents={pnl.frete} receita={receita} cor={grupos.operacao.cor} />
           </Bloco>
 
-          <Bloco grupo={grupos.comissoes} Icon={Users} descricao="Vendedores e cobrança">
+          <Bloco grupo={grupos.comissoes} descricao="Vendedores e cobrança">
             <Linha
-              rotulo="Comissões Vendedor"
+              rotulo="Comissões dos vendedores"
               // Na linha do P&L o BlueSales tira a taxa de plataforma antes de
               // comissionar. Mostrar a base deixa qualquer divergência visível.
-              nota={`no P&L: sobre ${formatBRL(receita - pnl.taxas_plataforma)} (receita − taxas de plataforma)`}
+              nota={`Sobre ${formatBRL(receita - pnl.taxas_plataforma)} (receita menos taxas de plataforma)`}
               cents={pnl.comissoes_vendedor}
               receita={receita}
               cor={grupos.comissoes.cor}
@@ -358,29 +313,29 @@ export function Demonstrativo({
               {pnl.comissoes_por_vendedor.length > 0 && (
                 <Quebra>
                   {pnl.comissoes_por_vendedor.map((v) => (
-                    <div key={v.nome} className="px-3 py-3 flex items-center justify-between gap-3">
+                    <div key={v.nome} className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-legenda font-semibold text-tx2 truncate">{v.nome}</span>
-                          <SeloPct pct={v.pct} />
+                          <span className="text-legenda font-medium text-tx2">{v.nome}</span>
+                          <Pct pct={v.pct} />
                         </div>
                         {/* Agendado explica o "R$ 0,00": vendeu, mas ainda não
-                            recebeu — a comissão só entra com o pagamento. */}
-                        <div className="text-legenda text-dim2 mt-0.5">
-                          agendou {formatBRL(v.agendado)}
+                            recebeu; a comissão só entra com o pagamento. */}
+                        <div className="text-legenda text-dim2">
+                          Agendou {formatBRL(v.agendado)}
                           {v.qtd_agendados > 0 && ` (${v.qtd_agendados})`} · aprovado {formatBRL(v.receita)}
                         </div>
                       </div>
                       <div className="mono text-legenda font-semibold text-tx2 shrink-0">{formatBRL(v.comissao)}</div>
                     </div>
                   ))}
-                  {/* O vendedor recebe o valor cheio (como no BlueSales); a linha
-                      do P&L tira a parte da taxa. Esta linha fecha a conta. */}
+                  {/* O vendedor recebe o valor cheio; a linha do P&L tira a
+                      parte da taxa. Esta linha fecha a conta. */}
                   {taxaNasComissoes > 0 && (
-                    <div className="px-3 py-3 flex items-center justify-between gap-3 bg-card3">
+                    <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="text-legenda text-dim">Parte da taxa de plataforma</div>
-                        <div className="text-legenda text-dim2 mt-0.5">descontada só no P&L · o vendedor recebe o valor cheio</div>
+                        <div className="text-legenda text-dim2">Descontada só no P&L; o vendedor recebe o valor cheio</div>
                       </div>
                       <div className="mono text-legenda font-semibold text-dim shrink-0">{saida(taxaNasComissoes)}</div>
                     </div>
@@ -388,13 +343,13 @@ export function Demonstrativo({
                 </Quebra>
               )}
             </Linha>
-            <Linha rotulo="Comissões Cobrança" cents={pnl.comissoes_cobranca} receita={receita} cor={grupos.comissoes.cor}>
+            <Linha rotulo="Comissão da cobrança" cents={pnl.comissoes_cobranca} receita={receita} cor={grupos.comissoes.cor}>
               <Quebra>
-                <div className="px-3 py-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-legenda font-semibold text-tx2 truncate">{RESPONSAVEL_COBRANCA}</span>
-                    <SeloPct pct={COMISSAO_COBRANCA} />
-                    <span className="text-legenda text-dim2 truncate">de {formatBRL(receita)}</span>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-x-2 min-w-0">
+                    <span className="text-legenda font-medium text-tx2">{RESPONSAVEL_COBRANCA}</span>
+                    <Pct pct={COMISSAO_COBRANCA} />
+                    <span className="text-legenda text-dim2">de {formatBRL(receita)}</span>
                   </div>
                   <div className="mono text-legenda font-semibold text-tx2 shrink-0">{formatBRL(pnl.comissoes_cobranca)}</div>
                 </div>
@@ -404,35 +359,34 @@ export function Demonstrativo({
         </div>
 
         <div className="flex flex-col gap-4">
-          <Bloco grupo={grupos.marketing} Icon={Megaphone} descricao="Anúncios lançados na tela Marketing">
-            <Linha rotulo="Investimento em Ads" cents={pnl.investimento_ads} receita={receita} cor={grupos.marketing.cor} />
-            <Linha rotulo="Taxas sobre Investimento" cents={pnl.taxas_investimento} receita={receita} cor={grupos.marketing.cor} />
+          <Bloco grupo={grupos.marketing} descricao="Anúncios do Meta">
+            <Linha rotulo="Investimento em anúncios" cents={pnl.investimento_ads} receita={receita} cor={grupos.marketing.cor} />
+            <Linha rotulo="Taxas sobre o investimento" cents={pnl.taxas_investimento} receita={receita} cor={grupos.marketing.cor} />
           </Bloco>
 
           <Bloco
             grupo={grupos.variaveis}
-            Icon={Wallet}
             descricao={
               pnl.qtd_lancamentos > 0
                 ? `${pnl.custos_variaveis_por_categoria.length} categorias · ${pnl.qtd_lancamentos} lançamentos`
-                : 'Lançados por você'
+                : 'Lançados na tela Custos'
             }
             rodape={
               <button
                 onClick={onAddCusto}
-                className="w-full flex items-center justify-center gap-2 py-3 text-legenda text-gold2 font-semibold border-t border-dashed border-gold/40 hover:bg-gold/10 transition-colors"
+                className="w-full flex items-center justify-center gap-2 py-3 text-corpo font-medium text-dim border-t border-line hover:text-tx hover:bg-hover transition-colors"
               >
-                <Plus size={14} strokeWidth={2} /> Adicionar custo
+                <Plus size={15} /> Adicionar custo
               </button>
             }
           >
             {pnl.custos_variaveis_por_categoria.length === 0 ? (
-              <div className="px-4 py-5 text-center text-legenda text-dim2">Nenhum custo lançado neste período.</div>
+              <div className="px-4 py-5 text-center text-corpo text-dim">Nenhum custo lançado neste período.</div>
             ) : (
               <>
                 {/* Peso de cada categoria no total dos variáveis */}
                 <div className="px-4 py-3">
-                  <div className="flex h-[8px] rounded-full overflow-hidden gap-0.5 bg-trilha">
+                  <div className="flex h-2 rounded-full overflow-hidden gap-0.5 bg-trilha">
                     {pnl.custos_variaveis_por_categoria.map((agg) => (
                       <div
                         key={String(agg.categoria_id)}
@@ -463,10 +417,10 @@ export function Demonstrativo({
                             ) : (
                               <ChevronRight size={14} className="text-dim2 shrink-0" />
                             )}
-                            <span className="w-[9px] h-[9px] rounded-full shrink-0" style={{ background: cor }} />
+                            <span className="w-2 h-2 rounded-full shrink-0" style={{ background: cor }} />
                             <span className="text-corpo text-tx leading-snug">{cat?.nome ?? 'Sem categoria'}</span>
-                            <span className="text-legenda text-dim2 border border-line2 rounded-full px-2 py-0.5 shrink-0">
-                              {agg.qtd} lanç.
+                            <span className="text-legenda text-dim2 shrink-0">
+                              {agg.qtd} lançamento{agg.qtd === 1 ? '' : 's'}
                             </span>
                           </span>
                           <span className="text-right shrink-0">
@@ -477,15 +431,11 @@ export function Demonstrativo({
                       </button>
                       {isOpen &&
                         lancs.map(({ c, valor }) => (
-                          <div key={c.id} className="flex items-center justify-between gap-3 pl-12 pr-4 py-2 bg-card3 border-t border-line">
-                            <span className="text-legenda text-dim truncate">
+                          <div key={c.id} className="flex items-center justify-between gap-3 pl-12 pr-4 py-2 border-t border-line">
+                            <span className="text-legenda text-dim min-w-0">
                               {c.descricao}
-                              <span className="text-dim2 ml-2 mono text-legenda">{c.data.split('-').reverse().slice(0, 2).join('/')}</span>
-                              {c.recorrencia === 'mensal' && (
-                                <span className="ml-2 text-legenda text-gold2 border border-gold/40 rounded px-1 py-0.5 uppercase tracking-wide">
-                                  mensal
-                                </span>
-                              )}
+                              <span className="text-dim2 ml-2 mono">{c.data.split('-').reverse().slice(0, 2).join('/')}</span>
+                              {c.recorrencia === 'mensal' && <span className="text-dim2"> · mensal</span>}
                             </span>
                             <span className="mono text-legenda text-dim shrink-0">{saida(valor)}</span>
                           </div>
@@ -500,18 +450,26 @@ export function Demonstrativo({
           {/* Perdas: o custo real da frustração sai do Lucro Real. */}
           <Bloco
             grupo={grupos.perdas}
-            Icon={TriangleAlert}
             descricao={`${pnl.qtd_frustrados} pedido${pnl.qtd_frustrados === 1 ? '' : 's'} frustrado${pnl.qtd_frustrados === 1 ? '' : 's'}`}
+            // Sempre descontado (decisão do Jonas, 22/10/2026). As regras são
+            // as de custosConfig.perdaRealDePedido, iguais às do BlueSales.
+            info={
+              <p className="m-0">
+                Sempre descontado do lucro real. Roubo, perdido ou perda de cobrança: produto + frete. Devolvido, voltando,
+                aguardando devolução e frustrado antigo que saiu: só o frete (o produto volta). Devolvido reverso: frete de ida
+                e de volta. Cancelado não é frustração.
+              </p>
+            }
             totalRotulo={
               descontando ? (
                 <>
-                  <div className="mono text-titulo font-semibold leading-tight text-red">{saida(pnl.desconto_frustrados)}</div>
-                  <div className="mono text-legenda text-dim2 mt-0.5">{formatPercent(grupos.perdas.pctReceita)} da receita</div>
+                  <div className="mono text-titulo font-semibold text-red">{saida(pnl.desconto_frustrados)}</div>
+                  <div className="mono text-legenda text-dim2">{formatPercent(grupos.perdas.pctReceita)} da receita</div>
                 </>
               ) : (
                 <>
-                  <div className="mono text-titulo font-semibold leading-tight text-dim2">{formatBRL(0)}</div>
-                  <div className="text-legenda text-dim2 mt-0.5">mostrado, não descontado</div>
+                  <div className="mono text-titulo font-semibold text-dim2">{formatBRL(0)}</div>
+                  <div className="text-legenda text-dim2">Mostrado, não descontado</div>
                 </>
               )
             }
@@ -519,32 +477,20 @@ export function Demonstrativo({
             <div className="px-4 py-3 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-corpo text-tx">Valor perdido</div>
-                <div className="text-legenda text-dim2 mt-0.5">receita que não entrou · informativo</div>
+                <div className="text-legenda text-dim2 mt-1">Receita que não entrou (informativo)</div>
               </div>
               <div className="mono text-corpo font-semibold text-dim shrink-0">{formatBRL(pnl.valor_frustrado)}</div>
             </div>
-            <div className={`px-4 py-3 flex items-start justify-between gap-3 ${descontando ? 'bg-red/10' : ''}`}>
+            <div className="px-4 py-3 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className={`text-corpo ${descontando ? 'font-semibold text-tx' : 'text-tx'}`}>Custo real de frustração</span>
-                  {descontando && (
-                    <span className="text-legenda uppercase tracking-wide font-semibold text-red border border-red/40 bg-red/10 rounded-full px-2 py-0.5">
-                      descontando
-                    </span>
-                  )}
+                <div className={`text-corpo text-tx ${descontando ? 'font-semibold' : ''}`}>Custo real de frustração</div>
+                <div className="text-legenda text-dim2 mt-1">
+                  Produto + frete{descontando ? ', descontado do lucro' : ''}
                 </div>
-                <div className="text-legenda text-dim2 mt-0.5">custo do produto + frete</div>
               </div>
               <div className={`mono text-corpo font-semibold shrink-0 ${descontando ? 'text-red' : 'text-dim'}`}>
                 {descontando ? saida(pnl.perda_real_frustrados) : formatBRL(pnl.perda_real_frustrados)}
               </div>
-            </div>
-            {/* Sempre descontado (decisão do Jonas, 22/10/2026). As regras são
-                as de custosConfig.perdaRealDePedido, iguais às do BlueSales. */}
-            <div className="px-4 py-3 bg-card3 text-legenda text-dim2 leading-relaxed">
-              Sempre descontado do Lucro Real. Roubo, perdido ou perda de cobrança: produto + frete.
-              Devolvido, voltando, aguardando devolução e frustrado antigo que saiu: só o frete (o produto
-              volta). Devolvido reverso: frete de ida e de volta. Cancelado não é frustração (card próprio).
             </div>
           </Bloco>
         </div>
@@ -554,10 +500,10 @@ export function Demonstrativo({
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] border-t border-line">
         {/* Para onde foi o dinheiro: o valor do período de cada grupo (o Jonas
             não quer os centavos por real — 16/11/2026) e o % do recebido. */}
-        <div className="px-4 lg:px-6 py-5">
-          <div className="text-legenda font-semibold tracking-wide uppercase text-tx2">Para onde foi o dinheiro</div>
-          <div className="text-legenda text-dim2 mt-0.5">Quanto do recebido no período foi para cada grupo</div>
-          <div className="flex h-[12px] rounded-full overflow-hidden gap-0.5 mt-4 bg-trilha">
+        <div className={`${MARGEM} py-4 lg:py-5`}>
+          <div className="text-corpo font-semibold text-tx">Para onde foi o dinheiro</div>
+          <div className="text-legenda text-dim2 mt-1">Quanto do recebido no período foi para cada grupo</div>
+          <div className="flex h-3 rounded-full overflow-hidden gap-0.5 mt-4 bg-trilha">
             {destinos.map((d) => (
               <div
                 key={d.id}
@@ -570,9 +516,9 @@ export function Demonstrativo({
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 mt-4">
             {destinos.map((d) => (
               <div key={d.id} className="flex items-start gap-2 min-w-0">
-                <span className="w-[9px] h-[9px] rounded mt-1 shrink-0" style={{ background: d.cor }} />
+                <span className="w-2 h-2 rounded-full mt-1 shrink-0" style={{ background: d.cor }} />
                 <div className="min-w-0">
-                  <div className="text-legenda text-dim truncate">{d.nome}</div>
+                  <div className="text-legenda text-dim">{d.nome}</div>
                   <div className="flex items-baseline gap-2">
                     <span className={`mono text-corpo font-semibold ${d.id === 'lucro' ? 'text-grn' : 'text-tx'}`}>
                       {formatBRL(d.total)}
@@ -585,34 +531,16 @@ export function Demonstrativo({
           </div>
         </div>
 
-        {/* Lucro real — o painel inteiro fica verde no lucro e vermelho no prejuízo */}
-        <div
-          className={`px-5 lg:px-6 py-6 flex flex-col justify-center border-t lg:border-t-0 lg:border-l bg-gradient-to-br ${
-            lucroPositivo ? 'from-[#10261c] via-[#122018] to-[#111714] border-grn/40' : 'from-[#2a1419] via-[#231519] to-[#1b1416] border-red/40'
-          }`}
-        >
-          <div className={`text-legenda font-semibold tracking-wide uppercase ${lucroPositivo ? 'text-grn' : 'text-red'}`}>
-            {lucroPositivo ? 'Lucro real' : 'Prejuízo real'}
-          </div>
-          <div
-            className={`mono text-destaque lg:text-destaque font-semibold tracking-tight leading-none mt-2 ${
-              lucroPositivo ? 'text-grn drop-shadow-[0_0_20px_rgba(52,211,153,0.22)]' : 'text-red drop-shadow-[0_0_20px_rgba(251,113,133,0.22)]'
-            }`}
-          >
+        {/* Lucro real: o número principal da tela */}
+        <div className={`${MARGEM} py-5 flex flex-col justify-center border-t lg:border-t-0 lg:border-l border-line bg-card2`}>
+          <div className="text-corpo font-medium text-dim">{lucroPositivo ? 'Lucro real' : 'Prejuízo real'}</div>
+          <div className={`mono text-destaque font-bold tracking-tight mt-1 whitespace-nowrap ${lucroPositivo ? 'text-grn' : 'text-red'}`}>
             {formatBRL(pnl.lucro_real)}
           </div>
-          <div className="flex items-center gap-2 mt-3 flex-wrap">
-            <span
-              className={`mono text-legenda rounded-full px-3 py-1 border ${
-                lucroPositivo ? 'text-grn border-grn/40 bg-grn/10' : 'text-red border-red/40 bg-red/10'
-              }`}
-            >
-              Margem {formatPercent(pnl.margem_real)}
-            </span>
-          </div>
+          <div className="mono text-corpo text-tx2 mt-1">Margem {formatPercent(pnl.margem_real)}</div>
           <div className="text-legenda text-dim2 mt-3 leading-relaxed">
-            Resultado operacional {formatBRL(dre.resultadoOperacional.valor)} − custos variáveis {formatBRL(grupos.variaveis.total)}
-            {descontando && ` − perda real dos frustrados ${formatBRL(pnl.desconto_frustrados)}`}
+            Resultado operacional {formatBRL(dre.resultadoOperacional.valor)} menos custos variáveis {formatBRL(grupos.variaveis.total)}
+            {descontando && ` menos perda real dos frustrados ${formatBRL(pnl.desconto_frustrados)}`}
           </div>
         </div>
       </div>

@@ -33,6 +33,7 @@ export const HEX = {
   vermelho: '#fb7185',
   ambar: '#fbbf24',
   eixo: '#736f66',
+  neutro: '#a09c92', // linha de gráfico sem significado de cor
   rotulo: '#e2dfd6',
   grade: '#282723',
   vazio: '#24231f',

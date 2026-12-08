@@ -1,5 +1,6 @@
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { HEX } from '@/lib/cores';
+import { TOOLTIP } from '@/components/ui';
 
 export interface PontoArea {
   /** 'DD/MM' */
@@ -23,7 +24,7 @@ export function AreaTendencia({
 }: {
   dados: PontoArea[];
   cor: string;
-  /** Único na página — é o id do degradê. */
+  /** Único na página (chave do gráfico). */
   id: string;
   altura: number;
   /** Datas embaixo. Os cards pequenos escondem. */
@@ -33,14 +34,8 @@ export function AreaTendencia({
 }) {
   const ultimo = dados.length - 1;
   return (
-    <ResponsiveContainer width="100%" height={altura}>
+    <ResponsiveContainer key={id} width="100%" height={altura}>
       <AreaChart data={dados} margin={{ top: 8, right: 6, left: 6, bottom: 0 }}>
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={cor} stopOpacity={0.28} />
-            <stop offset="100%" stopColor={cor} stopOpacity={0} />
-          </linearGradient>
-        </defs>
         {eixo && (
           <XAxis
             dataKey="rotulo"
@@ -57,7 +52,7 @@ export function AreaTendencia({
             if (!active || !payload?.length) return null;
             const p = payload[0].payload as PontoArea;
             return (
-              <div className="rounded-lg border border-line2 bg-card2 px-3 py-2 shadow-lg">
+              <div className={TOOLTIP}>
                 <div className="text-legenda text-dim2">{p.rotulo}</div>
                 <div className="mono text-legenda font-semibold text-tx">{p.exibir}</div>
               </div>
@@ -69,7 +64,8 @@ export function AreaTendencia({
           dataKey="valor"
           stroke={cor}
           strokeWidth={2}
-          fill={`url(#${id})`}
+          fill={cor}
+          fillOpacity={0.1}
           isAnimationActive={false}
           dot={(props) => {
             const { cx, cy, index } = props as { cx: number; cy: number; index: number };

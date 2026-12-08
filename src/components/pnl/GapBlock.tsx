@@ -1,10 +1,11 @@
 import { formatBRL, formatPercent } from '@/lib/money';
 import type { PnlResult } from '@/lib/pnl';
 import type { Fatia, Situacao } from '@/lib/indicadores';
+import { MARGEM, Panel } from '@/components/ui';
 
 /**
  * Do agendado ao aprovado. Em rota e o resto sem pagar saem da ETAPA de
- * cada pedido agendado no período (a mesma conta da Visualização) — e não
+ * cada pedido agendado no período (a mesma conta da Visualização), e não
  * de "agendado − aprovado": o aprovado tem pagamentos de pedidos agendados
  * antes do período, que não fazem parte deste agendado.
  */
@@ -33,66 +34,55 @@ export function GapBlock({
   };
 
   return (
-    <div className="bg-card border border-line rounded-xl p-5">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="m-0 text-titulo font-semibold">Gap Agendado vs Aprovado</h2>
-        <span className="text-legenda text-dim2">
-          {formatPercent(conversao)} de conversão
-          {antecipados > 0 && ` · sem ${antecipados} antecipada${antecipados === 1 ? '' : 's'}, como no BlueSales`}
-        </span>
-      </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
-        <Num label="Agendado" value={formatBRL(pnl.valor_agendado)} sub={`${pnl.qtd_agendados} pedidos`} color="text-gold2" />
+    <Panel
+      title="Gap entre agendado e aprovado"
+      hint={`${formatPercent(conversao)} de conversão${antecipados > 0 ? `, sem ${antecipados} venda${antecipados === 1 ? '' : 's'} antecipada${antecipados === 1 ? '' : 's'}` : ''}`}
+      info={
+        <>
+          <p className="m-0">
+            Em rota é só o que está na rua: enviado, saiu para entrega ou para retirar nos Correios (o mesmo número da
+            Visualização). Fora da rota, sem pagar: {preparo.qtd} a enviar, {aguardando.qtd} entregues ou cobrados e{' '}
+            {negociacao.qtd} em negociação ou jurídico. Frustração (roubo, devolução, cancelado) não entra em nenhum dos dois.
+          </p>
+          {pagosDeAntes > 0 && (
+            <p className="m-0">
+              O aprovado inclui {pagosDeAntes} pagamentos de pedidos agendados antes do período. Por isso agendado menos
+              aprovado não é o que falta receber.
+            </p>
+          )}
+          {antecipados > 0 && <p className="m-0">A conversão não conta as vendas antecipadas, igual ao P&L do BlueSales.</p>}
+        </>
+      }
+    >
+      <div className="grid grid-cols-2 lg:grid-cols-5 -ml-px -mt-px">
+        <Num label="Agendado" value={formatBRL(pnl.valor_agendado)} sub={`${pnl.qtd_agendados} pedidos`} />
         <Num
           label="Aprovado"
           value={formatBRL(pnl.receita_aprovada)}
-          sub={`${pnl.qtd_pagamentos} pagamentos${pagosDeAntes > 0 ? ` · ${pagosDeAntes} de pedidos de antes` : ''}`}
-          color="text-grn"
+          sub={`${pnl.qtd_pagamentos} pagamentos${pagosDeAntes > 0 ? `, ${pagosDeAntes} de pedidos de antes` : ''}`}
+          color={pnl.receita_aprovada > 0 ? 'text-grn' : undefined}
         />
-        <Num label="Frustrado" value={formatBRL(frustracao.valor)} sub={`${frustracao.qtd} pedidos · não entra`} color="text-red" />
-        <Num
-          label="Sem pagar, fora da rota"
-          value={formatBRL(foraDaRota.valor)}
-          sub={`${foraDaRota.qtd} pedidos · a enviar, entregues e jurídico`}
-          color="text-yel"
-        />
-        <Num label="Em rota" value={formatBRL(rota.valor)} sub={`${rota.qtd} pedidos na rua, a caminho`} color="text-gold2" destaque />
+        <Num label="Frustrado" value={formatBRL(frustracao.valor)} sub={`${frustracao.qtd} pedidos, não entra`} color={frustracao.valor > 0 ? 'text-red' : undefined} />
+        <Num label="Sem pagar, fora da rota" value={formatBRL(foraDaRota.valor)} sub={`${foraDaRota.qtd} pedidos`} color={foraDaRota.valor > 0 ? 'text-yel' : undefined} />
+        <Num label="Em rota" value={formatBRL(rota.valor)} sub={`${rota.qtd} pedidos na rua`} />
       </div>
 
-      <div className="h-[10px] bg-trilha rounded-full overflow-hidden">
-        <div className="h-full rounded-full bg-gradient-to-r from-grn/70 to-grn" style={{ width: `${pct}%` }} />
+      <div className={`${MARGEM} py-4 border-t border-line flex items-center gap-3`}>
+        <div className="flex-1 h-2 bg-trilha rounded-full overflow-hidden">
+          <div className="h-full rounded-full bg-grn" style={{ width: `${pct}%` }} />
+        </div>
+        <span className="mono text-legenda text-dim2 shrink-0">{formatPercent(conversao)}</span>
       </div>
-
-      <div className="text-legenda text-dim2 mt-3 leading-relaxed">
-        Em rota = só o que está na rua: enviado, saiu para entrega ou para retirar nos Correios — o mesmo número da
-        Visualização. Fora da rota, sem pagar: {preparo.qtd} a enviar, {aguardando.qtd} entregues ou cobrados e{' '}
-        {negociacao.qtd} em negociação ou jurídico. Frustração (roubo, devolução, cancelado…) não entra em nenhum dos dois.
-        {pagosDeAntes > 0 &&
-          ` O aprovado inclui ${pagosDeAntes} pagamentos de pedidos agendados antes do período — por isso agendado − aprovado não é o que falta.`}
-      </div>
-    </div>
+    </Panel>
   );
 }
 
-function Num({
-  label,
-  value,
-  sub,
-  color,
-  destaque = false,
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  color: string;
-  destaque?: boolean;
-}) {
+function Num({ label, value, sub, color = 'text-tx' }: { label: string; value: string; sub: string; color?: string }) {
   return (
-    <div className={destaque ? 'col-span-2 lg:col-span-1 rounded-lg border border-gold/40 bg-gold/10 px-3 py-2 lg:-my-2' : ''}>
-      <div className="text-legenda text-dim2 uppercase tracking-wide font-semibold mb-1">{label}</div>
-      <div className={`mono text-numero font-semibold ${color}`}>{value}</div>
-      <div className="text-legenda text-dim2 mt-0.5">{sub}</div>
+    <div className={`border-l border-t border-line ${MARGEM} py-3 lg:py-4 min-w-0`}>
+      <div className="text-legenda text-dim">{label}</div>
+      <div className={`mono text-numero font-semibold mt-1 whitespace-nowrap ${color}`}>{value}</div>
+      <div className="text-legenda text-dim2 mt-1">{sub}</div>
     </div>
   );
 }

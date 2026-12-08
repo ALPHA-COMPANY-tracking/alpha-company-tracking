@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, BadgeCheck, CalendarClock, Check, Megaphone, Pencil, Target, TrendingUp, X } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Check, Pencil, Plus, X } from 'lucide-react';
 import type { AfterpayDaily, CustoVariavel, Pedido, Periodo } from '@/types';
 import type { PnlResult, PnlOptions } from '@/lib/pnl';
 import { calcularPnl } from '@/lib/pnl';
 import { formatBRL, formatPercent, safeDiv } from '@/lib/money';
 import { diasInclusivos, hojeIso } from '@/lib/dates';
-import { COR, HEX, alfa } from '@/lib/cores';
+import { HEX } from '@/lib/cores';
 import {
   legendaSerie,
   periodoAnterior,
   rotuloComparacao,
-  seloPeriodo,
   serieTendencia,
   variacao,
 } from '@/lib/tendencia';
@@ -30,32 +28,12 @@ function lerMeta(): number {
 
 const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-/** Selo "Hoje" / "7 dias" no canto dos cards. */
-function Selo({ children }: { children: string }) {
+/** Rótulo do card e, embaixo, a contagem (sem ícone nem selo: o período está no topo). */
+function Cabecalho({ rotulo, sub }: { rotulo: string; sub: string }) {
   return (
-    <span className="text-legenda font-semibold text-tx2 border border-line2 bg-card2 rounded-full px-2 py-1 whitespace-nowrap">
-      {children}
-    </span>
-  );
-}
-
-/** Ícone redondo + rótulo em caixa alta + subtítulo. */
-function Cabecalho({ Icon, cor, rotulo, sub, selo }: { Icon: LucideIcon; cor: string; rotulo: string; sub: string; selo: string }) {
-  return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="flex items-center gap-3 min-w-0">
-        <span
-          className="w-[38px] h-[38px] rounded-full grid place-items-center shrink-0 border"
-          style={{ color: cor, background: alfa(cor, 10), borderColor: alfa(cor, 22) }}
-        >
-          <Icon size={17} strokeWidth={2} />
-        </span>
-        <div className="min-w-0">
-          <div className="text-legenda font-semibold tracking-wide uppercase text-dim truncate">{rotulo}</div>
-          <div className="text-legenda text-dim2 truncate">{sub}</div>
-        </div>
-      </div>
-      <Selo>{selo}</Selo>
+    <div className="min-w-0">
+      <div className="text-corpo font-medium text-dim">{rotulo}</div>
+      <div className="text-legenda text-dim2">{sub}</div>
     </div>
   );
 }
@@ -82,18 +60,17 @@ function Variacao({
   const cor = bom ? 'text-grn' : 'text-red';
   const Seta = subiu ? ArrowUpRight : ArrowDownRight;
   return (
-    <div className="flex items-center gap-3 mt-2">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-legenda">
       {v === null ? (
-        <span className="text-legenda font-semibold text-dim2">—</span>
+        <span className="font-semibold text-dim2">—</span>
       ) : (
-        <span className={`inline-flex items-center gap-0.5 text-corpo font-semibold ${cor}`}>
-          <Seta size={15} strokeWidth={2.5} />
+        <span className={`inline-flex items-center gap-0.5 font-semibold ${cor}`}>
+          <Seta size={14} strokeWidth={2.4} />
           {formatPercent(Math.abs(v)).replace(',0%', '%')}
         </span>
       )}
-      <span className="leading-tight">
-        <span className="block text-legenda text-dim2">{rotulo}</span>
-        <span className="block mono text-legenda font-semibold text-tx2">{formatBRL(anterior)}</span>
+      <span className="text-dim2 whitespace-nowrap">
+        {rotulo}: <span className="mono text-tx2">{formatBRL(anterior)}</span>
       </span>
     </div>
   );
@@ -126,16 +103,15 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
 
   if (editando) {
     return (
-      <div className="mt-4 rounded-xl border border-line2 bg-card2 px-3 py-3 flex items-center gap-2">
-        <Target size={15} className="text-grn shrink-0" />
-        <span className="text-legenda font-semibold text-tx shrink-0">Meta diária</span>
+      <div className="mt-4 pt-4 border-t border-line flex items-center gap-2">
+        <span className="text-legenda font-medium text-tx shrink-0">Meta diária</span>
         <div className="flex-1 min-w-0">
           <MoneyInput cents={rascunho} onChange={setRascunho} autoFocus />
         </div>
-        <button onClick={salvar} title="Salvar" className="grid place-items-center w-8 h-8 rounded-lg text-grn hover:bg-grn/10 shrink-0">
+        <button onClick={salvar} title="Salvar" aria-label="Salvar" className="grid place-items-center w-8 h-8 rounded-lg text-tx hover:bg-hover shrink-0">
           <Check size={15} />
         </button>
-        <button onClick={() => setEditando(false)} title="Cancelar" className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx shrink-0">
+        <button onClick={() => setEditando(false)} title="Cancelar" aria-label="Cancelar" className="grid place-items-center w-8 h-8 rounded-lg text-dim2 hover:text-tx hover:bg-hover shrink-0">
           <X size={15} />
         </button>
       </div>
@@ -149,9 +125,9 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
           setRascunho(0);
           setEditando(true);
         }}
-        className="mt-4 rounded-xl border border-dashed border-line2 px-3 py-3 flex items-center justify-center gap-2 text-legenda font-semibold text-dim hover:text-tx hover:border-grn/40 transition-colors"
+        className="mt-4 pt-4 border-t border-line flex items-center gap-2 text-legenda font-medium text-dim hover:text-tx transition-colors"
       >
-        <Target size={14} /> Definir meta diária
+        <Plus size={14} /> Definir meta diária
       </button>
     );
   }
@@ -163,25 +139,20 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
         setEditando(true);
       }}
       title="Alterar a meta"
-      className="group mt-4 rounded-xl border border-line2 bg-card2 px-3 py-3 flex items-center gap-3 text-left hover:border-grn/40 transition-colors"
+      className="group mt-4 pt-4 border-t border-line flex flex-col gap-2 text-left"
     >
-      <span className="w-[26px] h-[26px] rounded-full grid place-items-center shrink-0 text-grn bg-grn/10 border border-grn/40">
-        <Target size={13} strokeWidth={2.2} />
-      </span>
       {/* Duas linhas: em card estreito os valores não cabem ao lado da barra. */}
-      <span className="flex-1 min-w-0">
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-legenda font-semibold text-tx whitespace-nowrap">
-            {rotulo} <Pencil size={11} className="inline text-dim2 opacity-0 group-hover:opacity-100 -mt-0.5" />
-          </span>
-          <span className="text-legenda font-semibold text-grn shrink-0">{Math.round(pct * 100)}%</span>
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-legenda font-medium text-tx whitespace-nowrap">
+          {rotulo} <Pencil size={12} className="inline text-dim2 opacity-0 group-hover:opacity-100 -mt-0.5" />
         </span>
-        <span className="block mt-2 h-[6px] rounded-full bg-trilha overflow-hidden">
-          <span className="block h-full rounded-full bg-grn" style={{ width: `${pct * 100}%` }} />
-        </span>
-        <span className="block mt-1 mono text-legenda text-dim2 truncate">
-          {formatBRL(aprovado)} de {formatBRL(alvo)}
-        </span>
+        <span className="mono text-legenda font-semibold text-tx shrink-0">{Math.round(pct * 100)}%</span>
+      </span>
+      <span className="block h-2 rounded-full bg-trilha overflow-hidden">
+        <span className="block h-full rounded-full bg-gold" style={{ width: `${pct * 100}%` }} />
+      </span>
+      <span className="block mono text-legenda text-dim2">
+        {formatBRL(aprovado)} de {formatBRL(alvo)}
       </span>
     </button>
   );
@@ -207,7 +178,6 @@ export function Destaques({
   opts: PnlOptions;
 }) {
   const hoje = hojeIso();
-  const selo = seloPeriodo(periodo, hoje);
   const comparar = rotuloComparacao(periodo, hoje);
   const legenda = legendaSerie(periodo);
   const dias = diasInclusivos(periodo.inicio, periodo.fim);
@@ -226,82 +196,59 @@ export function Destaques({
   const corLucro = lucroPositivo ? HEX.verde : HEX.vermelho;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3 lg:gap-4">
-      {/* ── Faturamento Agendado ── */}
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 lg:gap-5">
+      {/* Faturamento agendado: o destaque dourado da tela. */}
       <Card className="xl:col-span-4 2xl:col-span-5">
-        <Cabecalho
-          Icon={CalendarClock}
-          cor={COR.ouro}
-          rotulo="Faturamento agendado"
-          sub={`${pnl.qtd_agendados} agendamento${pnl.qtd_agendados === 1 ? '' : 's'}`}
-          selo={selo}
-        />
-        <div className="mono text-destaque lg:text-destaque font-semibold tracking-tight leading-none mt-5 text-gold2 truncate">
-          {formatBRL(pnl.valor_agendado)}
-        </div>
+        <Cabecalho rotulo="Faturamento agendado" sub={`${pnl.qtd_agendados} agendamento${pnl.qtd_agendados === 1 ? '' : 's'}`} />
+        <div className="mono text-destaque font-semibold tracking-tight mt-4 text-gold2">{formatBRL(pnl.valor_agendado)}</div>
         <Variacao atual={pnl.valor_agendado} anterior={antes.valor_agendado} maiorEhMelhor rotulo={comparar} />
         <div className="mt-auto pt-4 -mx-1">
           <AreaTendencia dados={pontos('agendado')} cor={HEX.ouro} id="tend-agendado" altura={150} />
         </div>
-        <div className="text-right text-legenda text-dim2 mt-1">{legenda}</div>
+        <div className="text-legenda text-dim2 mt-1">{legenda}</div>
       </Card>
 
-      {/* ── Pagamentos Aprovados ── */}
+      {/* Pagamentos aprovados: dinheiro que entrou, em verde. */}
       <Card className="xl:col-span-4">
         <Cabecalho
-          Icon={BadgeCheck}
-          cor={COR.verde}
           rotulo="Pagamentos aprovados"
           sub={`${pnl.qtd_pagamentos} pagamento${pnl.qtd_pagamentos === 1 ? '' : 's'} aprovado${pnl.qtd_pagamentos === 1 ? '' : 's'}`}
-          selo={selo}
         />
-        <div className="mono text-destaque lg:text-destaque font-semibold tracking-tight leading-none mt-5 text-grn truncate">
-          {formatBRL(pnl.receita_aprovada)}
-        </div>
+        <div className="mono text-destaque font-semibold tracking-tight mt-4 text-grn">{formatBRL(pnl.receita_aprovada)}</div>
         <Variacao atual={pnl.receita_aprovada} anterior={antes.receita_aprovada} maiorEhMelhor rotulo={comparar} />
         <div className="mt-auto pt-4 -mx-1">
           <AreaTendencia dados={pontos('aprovado')} cor={HEX.verde} id="tend-aprovado" altura={110} />
         </div>
-        <div className="text-right text-legenda text-dim2 mt-1">{legenda}</div>
+        <div className="text-legenda text-dim2 mt-1">{legenda}</div>
         <MetaDiaria aprovado={pnl.receita_aprovada} dias={dias} />
       </Card>
 
-      {/* ── Coluna da direita: anúncios e lucro ── */}
-      <div className="md:col-span-2 xl:col-span-4 2xl:col-span-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3 lg:gap-4">
+      {/* Coluna da direita: anúncios e lucro */}
+      <div className="md:col-span-2 xl:col-span-4 2xl:col-span-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-4 lg:gap-5">
         <Card>
           <Cabecalho
-            Icon={Megaphone}
-            cor={COR.vermelho}
             rotulo="Gastos em anúncios"
             sub={pnl.investimento_ads > 0 ? `${formatPercent(safeDiv(pnl.investimento_ads, pnl.valor_agendado))} do agendado` : 'Nenhum registro'}
-            selo={selo}
           />
-          <div className="flex items-end justify-between gap-3 mt-auto pt-5">
+          <div className="flex items-end justify-between gap-3 mt-auto pt-4">
             <div className="min-w-0">
-              <div className="mono text-numero lg:text-destaque font-semibold tracking-tight leading-none text-red truncate">
-                {formatBRL(pnl.investimento_ads)}
-              </div>
+              <div className="mono text-numero font-semibold tracking-tight text-tx whitespace-nowrap">{formatBRL(pnl.investimento_ads)}</div>
               <Variacao atual={pnl.investimento_ads} anterior={antes.investimento_ads} maiorEhMelhor={false} rotulo={comparar} />
             </div>
             <div className="w-[38%] max-w-[150px] shrink-0">
-              <AreaTendencia dados={pontos('ads')} cor={HEX.vermelho} id="tend-ads" altura={56} eixo={false} ponto={false} />
+              <AreaTendencia dados={pontos('ads')} cor={HEX.neutro} id="tend-ads" altura={56} eixo={false} ponto={false} />
             </div>
           </div>
         </Card>
 
         <Card>
           <Cabecalho
-            Icon={TrendingUp}
-            cor={lucroPositivo ? COR.verde : COR.vermelho}
             rotulo={lucroPositivo ? 'Lucro total' : 'Prejuízo total'}
             sub={`Sem custos variáveis e frustração · margem ${formatPercent(pnl.margem_sem_variaveis)}`}
-            selo={selo}
           />
-          <div className="flex items-end justify-between gap-3 mt-auto pt-5">
+          <div className="flex items-end justify-between gap-3 mt-auto pt-4">
             <div className="min-w-0">
-              <div
-                className={`mono text-numero lg:text-destaque font-semibold tracking-tight leading-none truncate ${lucroPositivo ? 'text-grn' : 'text-red'}`}
-              >
+              <div className={`mono text-numero font-semibold tracking-tight whitespace-nowrap ${lucroPositivo ? 'text-grn' : 'text-red'}`}>
                 {formatBRL(pnl.lucro_sem_variaveis)}
               </div>
               <Variacao atual={pnl.lucro_sem_variaveis} anterior={antes.lucro_sem_variaveis} maiorEhMelhor rotulo={comparar} />

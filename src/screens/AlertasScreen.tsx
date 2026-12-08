@@ -9,7 +9,7 @@ import { useData } from '@/store/DataProvider';
 import { Panel } from '@/components/ui';
 import { formatBRL, reaisToCents } from '@/lib/money';
 import { formatDiaMes } from '@/lib/dates';
-import { GRAVIDADE, type NivelAlerta, ROTULO_ALERTA, alertasDosPedidos } from '@/lib/clientes';
+import { GRAVIDADE, type NivelAlerta, ROTULO_ALERTA, alertasDosPedidos, textoLimpoDoAlerta } from '@/lib/clientes';
 import type { RegistroAlertas } from '@/store/useRegistroAlertas';
 import { lerClientesDoCsv } from '@/lib/csvBluesales';
 import { enviarHistoricoClientes } from '@/lib/clientesApi';
@@ -214,7 +214,7 @@ function RegistroDeAlertas({ registro }: { registro: RegistroAlertas }) {
                   <div className="text-legenda text-dim2 truncate">
                     #{a.pedido_numero ?? '—'}
                     {p && ` · ${p.vendedor || 'sem vendedor'} · ${etapa(p.status)}`}
-                    {a.texto && ` · ${a.texto}`}
+                    {a.texto && ` · ${textoLimpoDoAlerta(a.texto)}`}
                   </div>
                 </div>
                 <span
