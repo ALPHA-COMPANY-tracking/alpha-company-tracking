@@ -306,7 +306,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
                   <button
                     onClick={() => alternarGrupo(m.grupo, aberto)}
                     aria-expanded={aberto}
-                    className={`w-full inline-flex items-center gap-3 px-3 py-3 rounded-lg text-[13px] font-semibold text-left transition-colors border border-transparent hover:bg-hover ${
+                    className={`w-full inline-flex items-center gap-3 px-3 py-3 rounded-lg text-corpo font-semibold text-left transition-colors border border-transparent hover:bg-hover ${
                       temAtiva ? 'text-tx' : 'text-dim hover:text-tx'
                     }`}
                   >
@@ -341,7 +341,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
         <div className="flex items-center justify-between gap-2 px-3 h-[52px]">
           <div className="flex items-center gap-3 min-w-0">
             <LogoMark size={30} />
-            <span className="text-gold font-extrabold text-[13px] tracking-wide leading-none truncate">
+            <span className="text-gold font-semibold text-corpo tracking-wide leading-none truncate">
               AJ ALPHA COMPANY
             </span>
           </div>
@@ -381,8 +381,8 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
           <div className="flex-1 min-w-0">
             {tab === 'pnl' && (
               <>
-                <div className="text-[19px] font-extrabold text-tx tracking-tight truncate">{saudacao()}, {primeiroNome}! 👋</div>
-                <div className="text-[12.5px] text-dim leading-snug">Aqui está o resumo da sua operação {resumoDoPeriodo(preset)}.</div>
+                <div className="text-numero font-semibold text-tx tracking-tight truncate">{saudacao()}, {primeiroNome}! 👋</div>
+                <div className="text-legenda text-dim leading-snug">Aqui está o resumo da sua operação {resumoDoPeriodo(preset)}.</div>
               </>
             )}
           </div>
@@ -396,8 +396,8 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
             >
               <RefreshCw size={15} className={`text-gold ${atualizando ? 'animate-spin' : ''}`} />
               <span className="text-left leading-tight">
-                <span className="block text-[13px] font-semibold">Atualizar</span>
-                <span className="block text-[10.5px] text-dim2">Última atualização: {haQuanto(carregadoEm, agora)}</span>
+                <span className="block text-corpo font-semibold">Atualizar</span>
+                <span className="block text-legenda text-dim2">Última atualização: {haQuanto(carregadoEm, agora)}</span>
               </span>
             </button>
           </div>
@@ -445,7 +445,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
                 }`}
               >
                 <Icon size={19} strokeWidth={ativo ? 2.3 : 1.9} />
-                <span className={`text-[9.5px] leading-none ${ativo ? 'font-bold' : 'font-medium'}`}>{curto}</span>
+                <span className={`text-legenda leading-none ${ativo ? 'font-semibold' : 'font-medium'}`}>{curto}</span>
               </button>
             );
           })}
@@ -467,7 +467,7 @@ function BotaoAba({ aba, ativo, onClick, pequeno = false }: { aba: Tab; ativo: b
       onClick={onClick}
       aria-current={ativo ? 'page' : undefined}
       className={`w-full inline-flex items-center gap-3 rounded-lg font-semibold text-left transition-colors ${
-        pequeno ? 'px-3 py-2 text-[12.5px]' : 'px-3 py-3 text-[13px]'
+        pequeno ? 'px-3 py-2 text-legenda' : 'px-3 py-3 text-corpo'
       } ${
         ativo
           ? 'bg-hover text-tx border border-line2'
@@ -508,7 +508,7 @@ function BotaoAbaIcone({ aba, ativo, onClick }: { aba: Tab; ativo: boolean; onCl
       }`}
     >
       <Icon size={17} />
-      <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 whitespace-nowrap rounded-lg border border-line2 bg-card3 px-3 py-2 text-[12px] font-semibold text-tx shadow-xl opacity-0 group-hover:opacity-100 transition-opacity">
+      <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 whitespace-nowrap rounded-lg border border-line2 bg-card3 px-3 py-2 text-legenda font-semibold text-tx shadow-xl opacity-0 group-hover:opacity-100 transition-opacity">
         {label}
       </span>
     </button>

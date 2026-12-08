@@ -124,11 +124,11 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
               removerPedido(p.id, true);
               setConfirmando(null);
             }}
-            className="px-3 py-1 rounded-lg text-[11.5px] font-semibold text-red border border-red/40 bg-red/10 hover:bg-red/10"
+            className="px-3 py-1 rounded-lg text-legenda font-semibold text-red border border-red/40 bg-red/10 hover:bg-red/10"
           >
             Excluir
           </button>
-          <button onClick={() => setConfirmando(null)} className="px-3 py-1 rounded-lg text-[11.5px] text-dim2 hover:text-tx">
+          <button onClick={() => setConfirmando(null)} className="px-3 py-1 rounded-lg text-legenda text-dim2 hover:text-tx">
             Não
           </button>
         </div>
@@ -166,7 +166,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
                 if (e.key === 'Escape') setEditando(null);
               }}
               placeholder="Nome do cliente"
-              className="w-[150px] sm:w-[220px] lg:w-[340px] bg-card2 border border-gold/40 rounded-lg px-2 py-1 text-[12.5px] text-tx outline-none"
+              className="w-[150px] sm:w-[220px] lg:w-[340px] bg-card2 border border-gold/40 rounded-lg px-2 py-1 text-legenda text-tx outline-none"
             />
           ) : (
             <button
@@ -184,8 +184,8 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
           )}
           {/* O número do BlueSales (#528) é o que aparece na lista de lá —
               é por ele que se casa uma venda daqui com uma de lá. */}
-          <div className="text-[10px] mono mt-0.5">
-            {p.internal_id != null && <span className="text-dim font-bold">#{p.internal_id}</span>}
+          <div className="text-legenda mono mt-0.5">
+            {p.internal_id != null && <span className="text-dim font-semibold">#{p.internal_id}</span>}
             <span className="hidden sm:inline text-dim2">{p.internal_id != null ? " · " : ""}{p.id}</span>
           </div>
           {/* Cliente com roubo, frustração ou outro pedido em aberto. */}
@@ -210,7 +210,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
                 if (e.key === 'Enter') salvarValor(p);
                 if (e.key === 'Escape') setEditandoValor(null);
               }}
-              className="w-[96px] bg-card2 border border-gold/40 rounded-lg px-2 py-1 text-[12.5px] text-right mono text-tx outline-none"
+              className="w-[96px] bg-card2 border border-gold/40 rounded-lg px-2 py-1 text-legenda text-right mono text-tx outline-none"
             />
           ) : (
             <span className="inline-flex items-center gap-2 justify-end">
@@ -229,14 +229,14 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
                   <Pencil size={12} />
                 </button>
               )}
-              <span className={`mono font-bold ${removido || foraDoAgendado(p) ? 'text-dim2 line-through' : 'text-gold2'}`}>
+              <span className={`mono font-semibold ${removido || foraDoAgendado(p) ? 'text-dim2 line-through' : 'text-gold2'}`}>
                 {formatBRL(reaisToCents(valor))}
               </span>
             </span>
           )}
         </td>
         <td className="hidden sm:table-cell px-3 lg:px-5 py-4 lg:py-4">
-          <span className={`text-[10.5px] border rounded-full px-2 py-0.5 whitespace-nowrap ${s.classe}`}>
+          <span className={`text-legenda border rounded-full px-2 py-0.5 whitespace-nowrap ${s.classe}`}>
             {s.texto}
           </span>
         </td>
@@ -260,7 +260,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
 
   const cabecalho = (
     <thead>
-      <tr className="text-dim2 text-[11px] uppercase tracking-wide">
+      <tr className="text-dim2 text-legenda uppercase tracking-wide">
         <th className="text-left font-semibold px-2 sm:px-3 lg:px-5 py-3">Data</th>
         <th className="text-left font-semibold px-3 lg:px-5 py-3">Cliente</th>
         <th className="hidden sm:table-cell text-left font-semibold px-3 lg:px-5 py-3">Vendedor</th>
@@ -275,8 +275,8 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
   return (
     <div className="flex flex-col gap-5 w-full">
       <div>
-        <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Vendas Agendadas</h1>
-        <p className="text-[13px] text-dim mt-0.5">
+        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Vendas Agendadas</h1>
+        <p className="text-corpo text-dim mt-0.5">
           Tudo que foi agendado no período, com o nome do cliente — e o que tirar da plataforma
         </p>
       </div>
@@ -284,25 +284,25 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
       {/* Resumo */}
       <div className="grid grid-cols-3 gap-2 lg:gap-4">
         <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-[10px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">Agendadas</div>
-          <div className="mono text-[16px] lg:text-[21px] font-extrabold text-gold2">{validos.length}</div>
-          <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1">
+          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Agendadas</div>
+          <div className="mono text-titulo lg:text-numero font-semibold text-gold2">{validos.length}</div>
+          <div className="text-legenda lg:text-legenda text-dim2 mt-1">
             {foraDoSaldo > 0 ? `+ ${foraDoSaldo} fora do saldo (recusada, aguardando pagamento ou antecipada paga)` : 'no período'}
           </div>
         </div>
         <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-[10px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">Valor agendado</div>
-          <div className="mono text-[13px] lg:text-[21px] font-extrabold text-gold2 truncate">
+          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Valor agendado</div>
+          <div className="mono text-corpo lg:text-numero font-semibold text-gold2 truncate">
             {formatBRL(reaisToCents(totalAtivo))}
           </div>
-          <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1">{pagos} já pagas</div>
+          <div className="text-legenda lg:text-legenda text-dim2 mt-1">{pagos} já pagas</div>
         </div>
         <div className={`bg-card border rounded-xl px-3 lg:px-4 py-3 lg:py-4 ${removidos.length > 0 ? 'border-red/40' : 'border-line'}`}>
-          <div className="text-[10px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">Excluídas</div>
-          <div className={`mono text-[16px] lg:text-[21px] font-extrabold ${removidos.length > 0 ? 'text-red' : 'text-dim'}`}>
+          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Excluídas</div>
+          <div className={`mono text-titulo lg:text-numero font-semibold ${removidos.length > 0 ? 'text-red' : 'text-dim'}`}>
             {removidos.length}
           </div>
-          <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1">fora dos cálculos</div>
+          <div className="text-legenda lg:text-legenda text-dim2 mt-1">fora dos cálculos</div>
         </div>
       </div>
 
@@ -313,7 +313,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar venda por nome do cliente, #número ou código BLV"
-          className="flex-1 min-w-0 bg-transparent text-[13.5px] text-tx placeholder:text-dim2 outline-none"
+          className="flex-1 min-w-0 bg-transparent text-corpo text-tx placeholder:text-dim2 outline-none"
         />
         {buscando && (
           <button onClick={() => setBusca('')} title="Limpar busca" className="text-dim2 hover:text-tx shrink-0">
@@ -333,7 +333,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
             <ConferenciaExport />
             {duplicados.length > 0 ? (
               <div className="flex flex-col gap-3">
-                <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+                <p className="m-0 text-legenda text-dim leading-relaxed">
                   <b className="text-tx">Possíveis duplicados.</b> O mesmo cliente com mais de um pedido costuma ser venda
                   refeita: o vendedor criou de novo e excluiu a antiga no BlueSales — que continua aqui. Procure o
                   #número no BlueSales e só tire o que <b className="text-tx">não existir mais lá</b>. Pedido{' '}
@@ -341,13 +341,13 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
                 </p>
                 {duplicados.map((g) => (
                   <div key={g[0].id} className="rounded-xl border border-yel/40 bg-yel/10 overflow-hidden">
-                    <div className="px-4 py-2 text-[12.5px] font-semibold text-tx border-b border-yel/40 flex items-center gap-2">
+                    <div className="px-4 py-2 text-legenda font-semibold text-tx border-b border-yel/40 flex items-center gap-2">
                       <Copy size={13} className="text-yel shrink-0" />
                       <span className="truncate">{g[0].cliente}</span>
-                      <span className="text-[10.5px] text-dim2 font-normal shrink-0">{g.length} pedidos</span>
+                      <span className="text-legenda text-dim2 font-normal shrink-0">{g.length} pedidos</span>
                     </div>
                     {g.some((p) => statusBucket(p.status) === 'frustrado') && (
-                      <div className="px-4 py-2 text-[11.5px] text-yel/90 bg-yel/10 border-b border-yel/40">
+                      <div className="px-4 py-2 text-legenda text-yel/90 bg-yel/10 border-b border-yel/40">
                         Tem um frustrado: pode ser <b>recompra</b> (a entrega falhou e ela comprou de novo) — aí as duas vendas
                         são reais. Só apague se o pedido não existir mais no BlueSales.
                       </div>
@@ -357,15 +357,15 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
                         const s = selo(p);
                         return (
                           <div key={p.id} className="px-4 py-3 flex items-center justify-between gap-3">
-                            <div className="min-w-0 flex items-center gap-x-3 gap-y-1 flex-wrap text-[12px]">
-                              <span className="mono font-bold text-dim">#{p.internal_id ?? '—'}</span>
+                            <div className="min-w-0 flex items-center gap-x-3 gap-y-1 flex-wrap text-legenda">
+                              <span className="mono font-semibold text-dim">#{p.internal_id ?? '—'}</span>
                               <span className="text-tx">{diaMes(p.data)}</span>
                               <span className="text-dim">{planoCurto(p.produto_plano)}</span>
                               <span className="text-dim">{p.vendedor?.trim() || '—'}</span>
-                              <span className={`text-[10.5px] border rounded-full px-2 py-0.5 whitespace-nowrap ${s.classe}`}>{s.texto}</span>
+                              <span className={`text-legenda border rounded-full px-2 py-0.5 whitespace-nowrap ${s.classe}`}>{s.texto}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="mono font-bold text-gold2 text-[12.5px]">
+                              <span className="mono font-semibold text-gold2 text-legenda">
                                 {formatBRL(reaisToCents(Number(p.valor_agendado ?? p.valor) || 0))}
                               </span>
                               {lixeira(p)}
@@ -378,7 +378,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
                 ))}
               </div>
             ) : (
-              <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+              <p className="m-0 text-legenda text-dim leading-relaxed">
                 <b className="text-tx">Nenhum cliente com dois pedidos</b> neste período. Se o total não bate com o
                 BlueSales, compare o agendado de cada dia abaixo com o gráfico de lá (passe o mouse em cima do dia): o dia
                 que não bate é onde está a venda a mais.
@@ -387,17 +387,17 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
 
             {porDia.length > 0 && (
               <div>
-                <div className="text-[10.5px] uppercase tracking-wide font-bold text-dim2 mb-2">Agendado por dia</div>
+                <div className="text-legenda uppercase tracking-wide font-semibold text-dim2 mb-2">Agendado por dia</div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                   {porDia.map((d) => (
                     <div key={d.data} className="rounded-lg border border-line bg-card2 px-3 py-2">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[12px] font-semibold text-tx">{diaMes(d.data)}</span>
-                        <span className="text-[10.5px] text-dim2">
+                        <span className="text-legenda font-semibold text-tx">{diaMes(d.data)}</span>
+                        <span className="text-legenda text-dim2">
                           {d.qtd} venda{d.qtd === 1 ? '' : 's'}
                         </span>
                       </div>
-                      <div className="mono text-[13px] font-bold text-gold2 mt-0.5">{formatBRL(reaisToCents(d.valor))}</div>
+                      <div className="mono text-corpo font-semibold text-gold2 mt-0.5">{formatBRL(reaisToCents(d.valor))}</div>
                     </div>
                   ))}
                 </div>
@@ -416,7 +416,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
         }
       >
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px] min-w-[335px] lg:min-w-[720px]">
+          <table className="w-full text-corpo min-w-[335px] lg:min-w-[720px]">
             {cabecalho}
             <tbody>
               {listaAtivos.length === 0 ? (
@@ -440,7 +440,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
       {listaRemovidos.length > 0 && (
         <Panel title="Excluídas da plataforma" hint="não entram em nenhum cálculo · a seta devolve">
           <div className="overflow-x-auto">
-            <table className="w-full text-[13px] min-w-[420px] lg:min-w-[720px]">
+            <table className="w-full text-corpo min-w-[420px] lg:min-w-[720px]">
               {cabecalho}
               <tbody>{listaRemovidos.map((p) => linha(p, true))}</tbody>
             </table>
@@ -450,7 +450,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
 
       <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
         <TriangleAlert size={16} className="text-yel shrink-0 mt-0.5" />
-        <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+        <p className="m-0 text-legenda text-dim leading-relaxed">
           Use a lixeira quando a venda foi <b className="text-dim">cancelada e excluída no BlueSales</b>. Nesse caso ele
           não manda evento nenhum — o pedido some de lá e ficaria preso aqui, inflando o Faturamento Agendado. O jeito
           mais rápido de achar todas é soltar o export do BlueSales em <b className="text-dim">Conferir com o BlueSales</b>,
@@ -460,7 +460,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
 
       <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
         <ShoppingBag size={16} className="text-gold shrink-0 mt-0.5" />
-        <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+        <p className="m-0 text-legenda text-dim leading-relaxed">
           Nas vendas novas o nome entra sozinho. Nas anteriores a <b className="text-dim">03/09/2026</b> não há de onde
           tirar — nenhum dado do cliente era guardado até então. Clique em <b className="text-dim">escrever nome</b> para
           preencher à mão; case pelo <b className="text-dim">#número</b>, que é o mesmo do BlueSales.

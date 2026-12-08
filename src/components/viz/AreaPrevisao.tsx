@@ -18,7 +18,7 @@ export function AreaPrevisao({ serie, hoje, altura = 250 }: { serie: PontoDia[];
   }));
   return (
     <div>
-      <div className="flex items-center gap-4 px-1 pb-2 text-[11px] text-dim">
+      <div className="flex items-center gap-4 px-1 pb-2 text-legenda text-dim">
         <span className="inline-flex items-center gap-2">
           <span className="w-4 h-[3px] rounded-full" style={{ background: HEX.ouro }} /> Recebido
         </span>
@@ -40,7 +40,7 @@ export function AreaPrevisao({ serie, hoje, altura = 250 }: { serie: PontoDia[];
           <CartesianGrid vertical={false} stroke={HEX.grade} />
           <XAxis
             dataKey="rotulo"
-            tick={{ fill: HEX.eixo, fontSize: 10 }}
+            tick={{ fill: HEX.eixo, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             interval="preserveStartEnd"
@@ -48,7 +48,7 @@ export function AreaPrevisao({ serie, hoje, altura = 250 }: { serie: PontoDia[];
           />
           <YAxis
             tickFormatter={(v: number) => (v >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : `${Math.round(v)}`)}
-            tick={{ fill: HEX.eixo, fontSize: 10 }}
+            tick={{ fill: HEX.eixo, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             width={40}
@@ -57,7 +57,7 @@ export function AreaPrevisao({ serie, hoje, altura = 250 }: { serie: PontoDia[];
             x={dm(hoje)}
             stroke={HEX.eixo}
             strokeDasharray="3 3"
-            label={{ value: 'hoje', position: 'insideTopLeft', fill: HEX.eixo, fontSize: 10 }}
+            label={{ value: 'hoje', position: 'insideTopLeft', fill: HEX.eixo, fontSize: 12 }}
           />
           <Tooltip
             cursor={{ stroke: HEX.eixo, strokeDasharray: '3 3' }}
@@ -68,10 +68,10 @@ export function AreaPrevisao({ serie, hoje, altura = 250 }: { serie: PontoDia[];
               const v = real ? p.real! : p.previsto!;
               return (
                 <div className="rounded-lg border border-line2 bg-card2 px-3 py-2 shadow-lg">
-                  <div className="text-[10px] text-dim2">
+                  <div className="text-legenda text-dim2">
                     {p.rotulo} · {real ? 'recebido até o dia' : 'previsto até o dia'}
                   </div>
-                  <div className="mono text-[12px] font-bold text-tx">{formatBRL(Math.round(v * 100))}</div>
+                  <div className="mono text-legenda font-semibold text-tx">{formatBRL(Math.round(v * 100))}</div>
                 </div>
               );
             }}

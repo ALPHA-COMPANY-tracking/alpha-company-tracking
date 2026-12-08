@@ -52,45 +52,45 @@ export function LoginScreen() {
         <div className="bg-card border border-gold/40 rounded-xl p-6 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)]">
           <div className="flex items-center gap-2 mb-1">
             <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/40" />
-            <h1 className="m-0 text-[13px] font-bold text-gold2 tracking-wide uppercase">
+            <h1 className="m-0 text-corpo font-semibold text-gold2 tracking-wide uppercase">
               {modo === 'entrar' ? 'Entrar' : 'Criar conta'}
             </h1>
             <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/40" />
           </div>
-          <p className="mt-0 mb-5 text-[12.5px] text-dim text-center">
+          <p className="mt-0 mb-5 text-legenda text-dim text-center">
             {modo === 'entrar' ? 'Acesse seu P&L na nuvem.' : 'Crie sua conta para salvar na nuvem.'}
           </p>
 
           <form onSubmit={enviar} className="flex flex-col gap-3">
             <label className="block">
-              <span className="block text-[11px] text-dim2 font-medium mb-2 uppercase tracking-wide">E-mail</span>
+              <span className="block text-legenda text-dim2 font-medium mb-2 uppercase tracking-wide">E-mail</span>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-[13px] outline-none focus:border-gold/40 transition-colors"
+                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-corpo outline-none focus:border-gold/40 transition-colors"
               />
             </label>
             <label className="block">
-              <span className="block text-[11px] text-dim2 font-medium mb-2 uppercase tracking-wide">Senha</span>
+              <span className="block text-legenda text-dim2 font-medium mb-2 uppercase tracking-wide">Senha</span>
               <input
                 type="password"
                 required
                 minLength={6}
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
-                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-[13px] outline-none focus:border-gold/40 transition-colors"
+                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx text-corpo outline-none focus:border-gold/40 transition-colors"
               />
             </label>
 
-            {erro && <div className="text-red text-[12px]">{erro}</div>}
-            {aviso && <div className="text-grn text-[12px]">{aviso}</div>}
+            {erro && <div className="text-red text-legenda">{erro}</div>}
+            {aviso && <div className="text-grn text-legenda">{aviso}</div>}
 
             <button
               type="submit"
               disabled={carregando}
-              className="mt-1 inline-flex items-center justify-center gap-2 bg-gold text-[#2a1e08] px-4 py-3 rounded-lg text-[13.5px] font-extrabold tracking-wide disabled:opacity-60 hover:brightness-105 shadow-[0_8px_24px_-8px_rgba(212,175,55,0.5)] transition"
+              className="mt-1 inline-flex items-center justify-center gap-2 bg-gold text-[#2a1e08] px-4 py-3 rounded-lg text-corpo font-semibold tracking-wide disabled:opacity-60 hover:brightness-105 shadow-[0_8px_24px_-8px_rgba(212,175,55,0.5)] transition"
             >
               {carregando && <Loader2 size={16} className="animate-spin" />}
               {modo === 'entrar' ? 'ENTRAR' : 'CRIAR CONTA'}
@@ -103,13 +103,13 @@ export function LoginScreen() {
               setErro('');
               setAviso('');
             }}
-            className="w-full text-center mt-4 text-[12.5px] text-dim2 hover:text-gold2 transition-colors"
+            className="w-full text-center mt-4 text-legenda text-dim2 hover:text-gold2 transition-colors"
           >
             {modo === 'entrar' ? 'Não tem conta? Criar agora' : 'Já tem conta? Entrar'}
           </button>
         </div>
 
-        <p className="text-center text-[10.5px] text-dim2 tracking-wide mt-5 uppercase">
+        <p className="text-center text-legenda text-dim2 tracking-wide mt-5 uppercase">
           AJ Alpha Company · After Pay
         </p>
       </div>

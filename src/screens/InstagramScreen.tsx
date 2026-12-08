@@ -60,10 +60,10 @@ function Cartao({
         <Icon size={destaque ? 25 : 20} strokeWidth={2} />
       </span>
       <div className="min-w-0">
-        <div className={`text-dim font-medium ${destaque ? 'text-[13px]' : 'text-[12px]'}`}>{label}</div>
+        <div className={`text-dim font-medium ${destaque ? 'text-corpo' : 'text-legenda'}`}>{label}</div>
         <div
-          className="mono font-extrabold tracking-tight leading-tight truncate"
-          style={{ color: cor, fontSize: destaque ? 34 : 24 }}
+          className="mono font-semibold tracking-tight leading-tight truncate"
+          style={{ color: cor, fontSize: destaque ? 28 : 20 }}
         >
           {valor}
         </div>
@@ -105,13 +105,13 @@ export function InstagramScreen({ periodo }: { periodo: Periodo }) {
         <div className="flex items-center gap-3">
           <LogoMark size={36} />
           <div>
-            <div className="text-gold font-extrabold text-[14px] tracking-wide leading-none">
+            <div className="text-gold font-semibold text-corpo tracking-wide leading-none">
               AJ ALPHA COMPANY
             </div>
-            <div className="text-[11px] text-dim2 mt-1">Resultado · {quando}</div>
+            <div className="text-legenda text-dim2 mt-1">Resultado · {quando}</div>
           </div>
         </div>
-        <span className="text-[10.5px] uppercase tracking-wide font-bold text-grn border border-grn/40 bg-grn/10 rounded-full px-2 py-1">
+        <span className="text-legenda uppercase tracking-wide font-semibold text-grn border border-grn/40 bg-grn/10 rounded-full px-2 py-1">
           ● Ao vivo
         </span>
       </div>
@@ -119,8 +119,8 @@ export function InstagramScreen({ periodo }: { periodo: Periodo }) {
       {semDados ? (
         <Panel>
           <div className="p-10 text-center">
-            <div className="text-[15px] font-semibold text-tx mb-2">Nenhum agendamento neste período</div>
-            <div className="text-[13px] text-dim">Escolha outro período no topo para montar o print.</div>
+            <div className="text-titulo font-semibold text-tx mb-2">Nenhum agendamento neste período</div>
+            <div className="text-corpo text-dim">Escolha outro período no topo para montar o print.</div>
           </div>
         </Panel>
       ) : (

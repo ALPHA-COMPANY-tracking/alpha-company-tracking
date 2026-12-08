@@ -28,7 +28,7 @@ export function CurvaLucro({
 }) {
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pb-2 text-[11px] text-dim">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pb-2 text-legenda text-dim">
         <span className="inline-flex items-center gap-2">
           <span className="w-4 h-[3px] rounded-full" style={{ background: HEX.ouroClaro }} /> Lucro projetado
         </span>
@@ -51,11 +51,11 @@ export function CurvaLucro({
             domain={[0.3, 0.9]}
             ticks={[0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]}
             tickFormatter={pct}
-            tick={{ fill: HEX.eixo, fontSize: 10 }}
+            tick={{ fill: HEX.eixo, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
           />
-          <YAxis tickFormatter={curto} tick={{ fill: HEX.eixo, fontSize: 10 }} tickLine={false} axisLine={false} width={44} />
+          <YAxis tickFormatter={curto} tick={{ fill: HEX.eixo, fontSize: 12 }} tickLine={false} axisLine={false} width={44} />
           <ReferenceLine y={0} stroke={HEX.eixo} />
           <ReferenceLine y={desejado} stroke={HEX.verde} strokeDasharray="5 4" />
           <Tooltip
@@ -65,8 +65,8 @@ export function CurvaLucro({
               const p = payload[0].payload as { taxa: number; lucro: number };
               return (
                 <div className="rounded-lg border border-line2 bg-card2 px-3 py-2 shadow-lg">
-                  <div className="text-[10px] text-dim2">taxa de recebimento {pct(p.taxa)}</div>
-                  <div className={`mono text-[12px] font-bold ${p.lucro >= 0 ? 'text-grn' : 'text-red'}`}>{reais(p.lucro)}</div>
+                  <div className="text-legenda text-dim2">taxa de recebimento {pct(p.taxa)}</div>
+                  <div className={`mono text-legenda font-semibold ${p.lucro >= 0 ? 'text-grn' : 'text-red'}`}>{reais(p.lucro)}</div>
                 </div>
               );
             }}

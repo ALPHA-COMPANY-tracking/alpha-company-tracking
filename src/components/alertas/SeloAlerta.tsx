@@ -11,7 +11,7 @@ export const COR_ALERTA: Record<NivelAlerta, string> = {
 /** Só a etiqueta: "🚨 Já teve roubo". */
 export function EtiquetaAlerta({ nivel }: { nivel: NivelAlerta }) {
   return (
-    <span className={`shrink-0 text-[10.5px] font-bold rounded-full border px-2 py-0.5 ${COR_ALERTA[nivel]}`}>
+    <span className={`shrink-0 text-legenda font-semibold rounded-full border px-2 py-0.5 ${COR_ALERTA[nivel]}`}>
       {nivel === 'roubo' ? '🚨 ' : nivel === 'recompra' ? '' : '⚠️ '}
       {ROTULO_ALERTA[nivel]}
     </span>
@@ -23,7 +23,7 @@ export function SeloAlerta({ alerta, detalhe = false }: { alerta: AlertaCliente;
   return (
     <span className="inline-flex items-center gap-2 min-w-0" title={`${ROTULO_ALERTA[alerta.nivel]} — ${motivoDoAlerta(alerta)}`}>
       <EtiquetaAlerta nivel={alerta.nivel} />
-      {detalhe && <span className="text-[11px] text-dim2 truncate">{motivoDoAlerta(alerta)}</span>}
+      {detalhe && <span className="text-legenda text-dim2 truncate">{motivoDoAlerta(alerta)}</span>}
     </span>
   );
 }

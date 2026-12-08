@@ -68,8 +68,8 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
   return (
     <div className="flex flex-col gap-5 w-full">
       <div>
-        <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Taxas de Plataforma</h1>
-        <p className="text-[13px] text-dim mt-0.5">
+        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Taxas de Plataforma</h1>
+        <p className="text-corpo text-dim mt-0.5">
           O que o BlueSales cobrou sobre os pagamentos — não tem relação com anúncios
         </p>
       </div>
@@ -77,27 +77,27 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
       {/* Resumo */}
       <div className="grid grid-cols-3 gap-2 lg:gap-4">
         <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-[10px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">Taxa no período</div>
-          <div className="mono text-[16px] lg:text-[21px] font-extrabold text-red truncate">{formatBRL(total)}</div>
-          <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1">deduzida da receita</div>
+          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Taxa no período</div>
+          <div className="mono text-titulo lg:text-numero font-semibold text-red truncate">{formatBRL(total)}</div>
+          <div className="text-legenda lg:text-legenda text-dim2 mt-1">deduzida da receita</div>
         </div>
         <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-[10px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">Pagamentos</div>
-          <div className="mono text-[16px] lg:text-[21px] font-extrabold text-grn">{pagamentos}</div>
-          <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1">aprovados no período</div>
+          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Pagamentos</div>
+          <div className="mono text-titulo lg:text-numero font-semibold text-grn">{pagamentos}</div>
+          <div className="text-legenda lg:text-legenda text-dim2 mt-1">aprovados no período</div>
         </div>
         <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-[10px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">Boletos pagos</div>
-          <div className="mono text-[16px] lg:text-[21px] font-extrabold text-gold2">{boletos}</div>
-          <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1">× {formatBRL(reaisToCents(TAXA_BOLETO))} de taxa cada</div>
+          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Boletos pagos</div>
+          <div className="mono text-titulo lg:text-numero font-semibold text-gold2">{boletos}</div>
+          <div className="text-legenda lg:text-legenda text-dim2 mt-1">× {formatBRL(reaisToCents(TAXA_BOLETO))} de taxa cada</div>
         </div>
       </div>
 
       <Panel title="Taxa por dia" hint="automática pelos boletos · o lápis corrige um dia">
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px] min-w-[330px] sm:min-w-[640px]">
+          <table className="w-full text-corpo min-w-[330px] sm:min-w-[640px]">
             <thead>
-              <tr className="text-dim2 text-[11px] uppercase tracking-wide">
+              <tr className="text-dim2 text-legenda uppercase tracking-wide">
                 <th className="text-left font-semibold px-3 lg:px-5 py-3">Data</th>
                 <th className="text-right font-semibold px-2 sm:px-3 lg:px-5 py-3">Pagamentos</th>
                 <th className="hidden sm:table-cell text-right font-semibold px-3 lg:px-5 py-3">Receita do dia</th>
@@ -131,8 +131,8 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
                     >
                       <td className="px-3 lg:px-5 py-3 lg:py-4 whitespace-nowrap">
                         <span className="text-tx font-medium">{diaMes(l.data)}</span>
-                        <span className="ml-2 text-[10.5px] text-dim2">{diaDaSemana(l.data)}</span>
-                        {l.data === hoje && <span className="ml-2 text-[10px] font-bold text-gold uppercase tracking-wide">hoje</span>}
+                        <span className="ml-2 text-legenda text-dim2">{diaDaSemana(l.data)}</span>
+                        {l.data === hoje && <span className="ml-2 text-legenda font-semibold text-gold uppercase tracking-wide">hoje</span>}
                       </td>
                       <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4 text-right text-dim mono">{l.qtd_pagamentos}</td>
                       <td className="hidden sm:table-cell px-3 lg:px-5 py-4 lg:py-4 text-right text-dim mono">{formatBRL(reaisToCents(receita))}</td>
@@ -143,10 +143,10 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
                           </div>
                         ) : (
                           <div>
-                            <span className={`mono font-bold ${l.fonte === 'ausente' ? 'text-dim2' : 'text-red'}`}>
+                            <span className={`mono font-semibold ${l.fonte === 'ausente' ? 'text-dim2' : 'text-red'}`}>
                               {futuro ? '—' : formatBRL(l.cents)}
                             </span>
-                            <div className="text-[10px] text-dim2 mt-0.5 flex items-center justify-end gap-1">
+                            <div className="text-legenda text-dim2 mt-0.5 flex items-center justify-end gap-1">
                               {futuro ? (
                                 'ainda não chegou'
                               ) : doBlueSales ? (
@@ -187,7 +187,7 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
                             </button>
                           </div>
                         ) : doBlueSales ? (
-                          <span className="hidden sm:inline text-[10.5px] text-dim2">vem do BlueSales</span>
+                          <span className="hidden sm:inline text-legenda text-dim2">vem do BlueSales</span>
                         ) : futuro ? null : (
                           <div className="inline-flex gap-1">
                             {podeVoltar && (
@@ -220,7 +220,7 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
 
       <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
         <Info size={16} className="text-gold shrink-0 mt-0.5" />
-        <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+        <p className="m-0 text-legenda text-dim leading-relaxed">
           O BlueSales cobra <b className="text-dim">R$ 2,50 por pagamento no boleto</b> — pix e cartão não pagam. Ele
           não manda essa taxa para a dashboard, então ela é <b className="text-dim">calculada sozinha</b> pelos boletos
           pagos em cada dia (<b className="text-dim">automático</b>). Se algum dia o valor do BlueSales for diferente,
@@ -230,7 +230,7 @@ export function TaxasScreen({ periodo }: { periodo: Periodo }) {
 
       <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
         <Receipt size={16} className="text-gold shrink-0 mt-0.5" />
-        <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+        <p className="m-0 text-legenda text-dim leading-relaxed">
           Na linha <b className="text-dim">Comissões Vendedor</b> do P&amp;L, cada vendedor desconta a taxa dos{' '}
           <b className="text-dim">boletos das próprias vendas</b> — igual ao BlueSales. Na comissão que o vendedor
           recebe, nada é descontado.

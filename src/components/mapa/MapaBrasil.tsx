@@ -73,7 +73,7 @@ export function MapaBrasil({
   return (
     <div className="relative">
       {/* Estado sob o dedo/mouse (ou o escolhido) */}
-      <div className="min-h-[38px] text-[12px] text-dim leading-snug">
+      <div className="min-h-[38px] text-legenda text-dim leading-snug">
         {destaque ? (
           <>
             <b className="text-tx">{ESTADOS[destaque]?.nome ?? destaque}</b>
@@ -133,7 +133,7 @@ export function MapaBrasil({
               dominantBaseline="central"
               style={{
                 fontSize: p.fora || uf === 'DF' ? 9 : 11.5,
-                fontWeight: 700,
+                fontWeight: 600,
                 fill: 'rgb(var(--tx))',
                 pointerEvents: 'none',
                 paintOrder: 'stroke',
@@ -147,7 +147,7 @@ export function MapaBrasil({
         </svg>
 
         {/* Legenda */}
-        <div className="shrink-0 flex flex-col items-center gap-1 text-[10px] text-dim2 pb-2">
+        <div className="shrink-0 flex flex-col items-center gap-1 text-legenda text-dim2 pb-2">
           <span>Alto</span>
           <span className="mono text-tx2">{max}</span>
           <i className="block w-[8px] h-[120px] rounded-full bg-gradient-to-b from-red/95 to-red/30" />
@@ -155,7 +155,7 @@ export function MapaBrasil({
           <span>Baixo</span>
         </div>
       </div>
-      <div className="text-right text-[9.5px] text-dim2 mt-1">Mapa: svg-maps/brazil (CC BY 4.0)</div>
+      <div className="text-right text-legenda text-dim2 mt-1">Mapa: svg-maps/brazil (CC BY 4.0)</div>
     </div>
   );
 }

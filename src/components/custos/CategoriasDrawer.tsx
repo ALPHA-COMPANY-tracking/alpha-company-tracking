@@ -45,25 +45,25 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-line shrink-0">
-          <h3 className="m-0 text-[15px] font-bold">Gerenciar categorias</h3>
+          <h3 className="m-0 text-titulo font-semibold">Gerenciar categorias</h3>
           <button onClick={onClose} className="text-dim2 hover:text-tx">
             <X size={18} />
           </button>
         </div>
 
         <div className="p-5 border-b border-line shrink-0">
-          <div className="text-[11px] text-dim2 font-medium mb-2 uppercase tracking-wide">Nova categoria</div>
+          <div className="text-legenda text-dim2 font-medium mb-2 uppercase tracking-wide">Nova categoria</div>
           <div className="flex gap-2 mb-2">
             <input
               value={novoNome}
               onChange={(e) => setNovoNome(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && criar()}
               placeholder="Nome da categoria"
-              className="flex-1 bg-card2 border border-line2 rounded-lg px-3 py-2 text-tx text-[13px] outline-none focus:border-gold placeholder:text-dim2"
+              className="flex-1 bg-card2 border border-line2 rounded-lg px-3 py-2 text-tx text-corpo outline-none focus:border-gold placeholder:text-dim2"
             />
             <button
               onClick={criar}
-              className="inline-flex items-center gap-1 px-3 rounded-lg text-[#15120a] text-[13px] font-semibold bg-gold"
+              className="inline-flex items-center gap-1 px-3 rounded-lg text-[#15120a] text-corpo font-semibold bg-gold"
             >
               <Plus size={15} />
             </button>
@@ -86,8 +86,8 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
             if (confirmar === cat.id) {
               return (
                 <div key={cat.id} className="px-3 py-3 rounded-lg border border-red/40 bg-red/10 mb-1">
-                  <div className="text-[12.5px] text-tx font-semibold mb-1">Excluir “{cat.nome}”?</div>
-                  <div className="text-[11.5px] text-dim mb-3">
+                  <div className="text-legenda text-tx font-semibold mb-1">Excluir “{cat.nome}”?</div>
+                  <div className="text-legenda text-dim mb-3">
                     {n > 0
                       ? `${n} lançamento${n > 1 ? 's' : ''} ficará${n > 1 ? 'ão' : ''} sem categoria (o valor continua no P&L).`
                       : 'Nenhum lançamento usa esta categoria.'}
@@ -95,13 +95,13 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
                   <div className="flex gap-2">
                     <button
                       onClick={() => excluir(cat.id)}
-                      className="px-3 py-2 rounded-lg text-[12px] font-semibold text-white bg-red/80 hover:bg-red"
+                      className="px-3 py-2 rounded-lg text-legenda font-semibold text-white bg-red/80 hover:bg-red"
                     >
                       Excluir
                     </button>
                     <button
                       onClick={() => setConfirmar(null)}
-                      className="px-3 py-2 rounded-lg text-[12px] font-semibold text-dim border border-line2 hover:text-tx"
+                      className="px-3 py-2 rounded-lg text-legenda font-semibold text-dim border border-line2 hover:text-tx"
                     >
                       Cancelar
                     </button>
@@ -115,7 +115,7 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
                 <input
                   value={cat.nome}
                   onChange={(e) => updateCategoria(cat.id, { nome: e.target.value })}
-                  className={`flex-1 min-w-0 bg-transparent text-[13px] outline-none border-b border-transparent focus:border-line2 ${
+                  className={`flex-1 min-w-0 bg-transparent text-corpo outline-none border-b border-transparent focus:border-line2 ${
                     cat.ativo ? 'text-tx' : 'text-dim2 line-through'
                   }`}
                 />

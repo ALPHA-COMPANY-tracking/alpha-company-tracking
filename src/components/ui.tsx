@@ -20,8 +20,8 @@ export function Panel({
     <div className={`bg-card border border-line rounded-xl overflow-hidden ${className}`}>
       {(title || right) && (
         <div className="px-5 py-4 flex items-center justify-between border-b border-line">
-          <h2 className="m-0 text-[14.5px] font-bold text-tx">{title}</h2>
-          {right ?? (hint && <div className="text-[11.5px] text-dim2">{hint}</div>)}
+          <h2 className="m-0 text-titulo font-semibold text-tx">{title}</h2>
+          {right ?? (hint && <div className="text-legenda text-dim2">{hint}</div>)}
         </div>
       )}
       {children}
@@ -73,11 +73,11 @@ export function KpiCard({
         <IconSquare Icon={Icon} color={color} />
       </span>
       <div className="min-w-0">
-        <div className="text-[10.5px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">{label}</div>
-        <div className="mono text-[17px] lg:text-[21px] font-extrabold tracking-tight leading-tight truncate" style={{ color: valueColor ?? color }}>
+        <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">{label}</div>
+        <div className="mono text-titulo lg:text-numero font-semibold tracking-tight leading-tight truncate" style={{ color: valueColor ?? color }}>
           {value}
         </div>
-        {sub && <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1 truncate">{sub}</div>}
+        {sub && <div className="text-legenda lg:text-legenda text-dim2 mt-1 truncate">{sub}</div>}
       </div>
     </div>
   );

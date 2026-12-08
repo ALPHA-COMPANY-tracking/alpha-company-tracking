@@ -60,8 +60,8 @@ export function CobrancaScreen() {
   return (
     <div className="flex flex-col gap-4 lg:gap-5 w-full">
       <div>
-        <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Fila de Cobrança</h1>
-        <p className="text-[13px] text-dim mt-0.5">
+        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Fila de Cobrança</h1>
+        <p className="text-corpo text-dim mt-0.5">
           Pedidos entregues que ainda não pagaram, do mais antigo para o mais novo — cada dia sem cobrar aumenta a chance de virar perda
         </p>
       </div>
@@ -71,14 +71,14 @@ export function CobrancaScreen() {
         <div className="flex items-center gap-3">
           <HandCoins size={26} className="text-gold shrink-0" />
           <div>
-            <div className="text-[11px] font-bold tracking-wide uppercase text-gold">Total a receber</div>
-            <div className="text-[12.5px] text-dim leading-snug">
+            <div className="text-legenda font-semibold tracking-wide uppercase text-gold">Total a receber</div>
+            <div className="text-legenda text-dim leading-snug">
               {fila.total.qtd} {fila.total.qtd === 1 ? 'pedido entregue' : 'pedidos entregues'} sem pagar · com{' '}
               {formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração, devem entrar {brl(fila.total.valor * (1 - FRUSTRACAO_PREVISTA))}
             </div>
           </div>
         </div>
-        <div className="mono text-[28px] lg:text-[34px] font-extrabold tracking-tight text-tx">{brl(fila.total.valor)}</div>
+        <div className="mono text-destaque lg:text-destaque font-semibold tracking-tight text-tx">{brl(fila.total.valor)}</div>
       </div>
 
       {/* Faixas: também filtram a lista */}
@@ -96,9 +96,9 @@ export function CobrancaScreen() {
                 ativo ? 'border-gold ring-1 ring-gold/40' : c.borda
               } hover:border-gold/40`}
             >
-              <div className="text-[11px] text-dim font-medium">{f.rotulo}</div>
-              <div className={`mono text-[18px] lg:text-[21px] font-extrabold leading-tight ${t.qtd ? c.texto : 'text-dim2'}`}>{brl(t.valor)}</div>
-              <div className="text-[10.5px] text-dim2">
+              <div className="text-legenda text-dim font-medium">{f.rotulo}</div>
+              <div className={`mono text-numero lg:text-numero font-semibold leading-tight ${t.qtd ? c.texto : 'text-dim2'}`}>{brl(t.valor)}</div>
+              <div className="text-legenda text-dim2">
                 {t.qtd} {t.qtd === 1 ? 'pedido' : 'pedidos'} · {ativo ? 'filtrando' : 'desde a entrega'}
               </div>
             </button>
@@ -108,7 +108,7 @@ export function CobrancaScreen() {
 
       {vendedores.length > 1 && (
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-[72px] shrink-0 text-[11px] uppercase tracking-wide font-semibold text-dim2">Vendedor</span>
+          <span className="w-[72px] shrink-0 text-legenda uppercase tracking-wide font-semibold text-dim2">Vendedor</span>
           <div className="flex gap-2 overflow-x-auto no-scrollbar min-w-0">
             <Chip ativo={!vendedorAtivo} onClick={() => setVendedor(null)}>
               Todos
@@ -128,7 +128,7 @@ export function CobrancaScreen() {
       >
         <Tabela itens={lista} vazio={fila.itens.length ? 'Nenhum pedido neste filtro.' : 'Nenhum pedido entregue esperando pagamento. 🎉'} />
         {fila.semDiaDaEntrega > 0 && (
-          <div className="px-4 lg:px-5 py-3 border-t border-line text-[11px] text-dim2 leading-relaxed">
+          <div className="px-4 lg:px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
             * {fila.semDiaDaEntrega} {fila.semDiaDaEntrega === 1 ? 'pedido ainda não tem' : 'pedidos ainda não têm'} o dia da entrega
             registrado: os dias contam do agendamento.
           </div>
@@ -141,7 +141,7 @@ export function CobrancaScreen() {
         </Panel>
       )}
 
-      <p className="text-[11.5px] text-dim2 leading-relaxed px-1">
+      <p className="text-legenda text-dim2 leading-relaxed px-1">
         Para cobrar, procure o #número no BlueSales — o telefone da cliente não fica guardado aqui. O pedido sai da fila sozinho quando o
         pagamento chega (ou quando vira frustração).
       </p>
@@ -153,7 +153,7 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
   return (
     <button
       onClick={onClick}
-      className={`shrink-0 px-3 py-2 rounded-lg text-[12px] font-semibold border transition-colors ${
+      className={`shrink-0 px-3 py-2 rounded-lg text-legenda font-semibold border transition-colors ${
         ativo ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
       }`}
     >
@@ -163,12 +163,12 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
 }
 
 function Tabela({ itens, vazio }: { itens: ItemCobranca[]; vazio: string }) {
-  if (itens.length === 0) return <div className="px-5 py-10 text-center text-[13px] text-dim2">{vazio}</div>;
+  if (itens.length === 0) return <div className="px-5 py-10 text-center text-corpo text-dim2">{vazio}</div>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full table-fixed text-[13px] min-w-[335px]">
+      <table className="w-full table-fixed text-corpo min-w-[335px]">
         <thead>
-          <tr className="text-dim2 text-[11px] uppercase tracking-wide">
+          <tr className="text-dim2 text-legenda uppercase tracking-wide">
             <th className="text-left font-semibold px-3 lg:px-5 py-3">Cliente</th>
             <th className="hidden md:table-cell md:w-[16%] text-left font-semibold px-3 py-3">Vendedor</th>
             <th className="hidden sm:table-cell sm:w-[14%] text-left font-semibold px-3 py-3">Etapa</th>
@@ -184,8 +184,8 @@ function Tabela({ itens, vazio }: { itens: ItemCobranca[]; vazio: string }) {
               <tr key={p.id} className="border-t border-line hover:bg-hover">
                 <td className="px-3 lg:px-5 py-3">
                   <div className={`truncate ${p.cliente ? 'text-tx font-medium' : 'text-dim2 italic'}`}>{p.cliente || 'Cliente sem nome'}</div>
-                  <div className="text-[10px] mono mt-0.5 truncate">
-                    {p.internal_id != null && <span className="text-dim font-bold">#{p.internal_id}</span>}
+                  <div className="text-legenda mono mt-0.5 truncate">
+                    {p.internal_id != null && <span className="text-dim font-semibold">#{p.internal_id}</span>}
                     <span className="text-dim2">
                       {' '}
                       · agendado {formatDiaMes(p.data)} · {rotuloMetodo(p.metodo_pagamento)}
@@ -196,12 +196,12 @@ function Tabela({ itens, vazio }: { itens: ItemCobranca[]; vazio: string }) {
                 <td className="hidden md:table-cell px-3 py-3 text-dim truncate">{vendedorDe(p.vendedor)}</td>
                 <td className="hidden sm:table-cell px-3 py-3 text-dim truncate">{etapa(p.status)}</td>
                 <td className="px-2 lg:px-3 py-3">
-                  <span className={`inline-block mono text-[11.5px] font-bold border rounded-full px-2 py-0.5 whitespace-nowrap ${c.texto} ${c.borda} ${c.fundo}`}>
+                  <span className={`inline-block mono text-legenda font-semibold border rounded-full px-2 py-0.5 whitespace-nowrap ${c.texto} ${c.borda} ${c.fundo}`}>
                     {i.dias} {i.dias === 1 ? 'dia' : 'dias'}
                     {i.desde === 'agendamento' && '*'}
                   </span>
                 </td>
-                <td className="px-3 lg:px-5 py-3 text-right mono font-bold text-tx whitespace-nowrap">{brl(i.valor)}</td>
+                <td className="px-3 lg:px-5 py-3 text-right mono font-semibold text-tx whitespace-nowrap">{brl(i.valor)}</td>
               </tr>
             );
           })}

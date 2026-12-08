@@ -35,8 +35,8 @@ export function GapBlock({
   return (
     <div className="bg-card border border-line rounded-xl p-5">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="m-0 text-[14.5px] font-bold">Gap Agendado vs Aprovado</h2>
-        <span className="text-[11.5px] text-dim2">
+        <h2 className="m-0 text-titulo font-semibold">Gap Agendado vs Aprovado</h2>
+        <span className="text-legenda text-dim2">
           {formatPercent(conversao)} de conversão
           {antecipados > 0 && ` · sem ${antecipados} antecipada${antecipados === 1 ? '' : 's'}, como no BlueSales`}
         </span>
@@ -64,7 +64,7 @@ export function GapBlock({
         <div className="h-full rounded-full bg-gradient-to-r from-grn/70 to-grn" style={{ width: `${pct}%` }} />
       </div>
 
-      <div className="text-[11px] text-dim2 mt-3 leading-relaxed">
+      <div className="text-legenda text-dim2 mt-3 leading-relaxed">
         Em rota = só o que está na rua: enviado, saiu para entrega ou para retirar nos Correios — o mesmo número da
         Visualização. Fora da rota, sem pagar: {preparo.qtd} a enviar, {aguardando.qtd} entregues ou cobrados e{' '}
         {negociacao.qtd} em negociação ou jurídico. Frustração (roubo, devolução, cancelado…) não entra em nenhum dos dois.
@@ -90,9 +90,9 @@ function Num({
 }) {
   return (
     <div className={destaque ? 'col-span-2 lg:col-span-1 rounded-lg border border-gold/40 bg-gold/10 px-3 py-2 lg:-my-2' : ''}>
-      <div className="text-[10.5px] text-dim2 uppercase tracking-wide font-bold mb-1">{label}</div>
-      <div className={`mono text-[18px] font-extrabold ${color}`}>{value}</div>
-      <div className="text-[10.5px] text-dim2 mt-0.5">{sub}</div>
+      <div className="text-legenda text-dim2 uppercase tracking-wide font-semibold mb-1">{label}</div>
+      <div className={`mono text-numero font-semibold ${color}`}>{value}</div>
+      <div className="text-legenda text-dim2 mt-0.5">{sub}</div>
     </div>
   );
 }

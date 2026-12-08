@@ -29,7 +29,7 @@ export function MoneyInput({
       }}
       aria-label={ariaLabel}
       className={`w-full bg-card2 border border-line2 rounded-lg text-tx mono outline-none focus:border-gold ${
-        compacto ? 'px-3 py-2 text-[13px]' : 'px-3 py-3 text-[15px]'
+        compacto ? 'px-3 py-2 text-corpo' : 'px-3 py-3 text-titulo'
       }`}
     />
   );

@@ -81,7 +81,7 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
     <div className="flex flex-col gap-4 max-w-[820px] mx-auto w-full">
       <Panel title="Lançar período manualmente" hint="enquanto o Afterpay não sincroniza sozinho">
         <div className="p-5 flex flex-col gap-5">
-          <p className="m-0 text-[13px] text-dim leading-relaxed">
+          <p className="m-0 text-corpo text-dim leading-relaxed">
             Digite os <b className="text-dim">totais do período</b> que aparecem no seu Afterpay. O app distribui
             pelos dias e preenche o P&amp;L. Você pode reeditar quando quiser.
           </p>
@@ -91,13 +91,13 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
             <Campo label="Início do período">
               <div className="flex items-center gap-2 bg-card2 border border-line2 rounded-lg px-3 py-2">
                 <CalendarDays size={15} className="text-dim2" />
-                <input type="date" value={inicio} max={fim} onChange={(e) => setInicio(e.target.value)} className="bg-transparent text-[13px] text-tx outline-none [color-scheme:dark] w-full" />
+                <input type="date" value={inicio} max={fim} onChange={(e) => setInicio(e.target.value)} className="bg-transparent text-corpo text-tx outline-none [color-scheme:dark] w-full" />
               </div>
             </Campo>
             <Campo label="Fim do período">
               <div className="flex items-center gap-2 bg-card2 border border-line2 rounded-lg px-3 py-2">
                 <CalendarDays size={15} className="text-dim2" />
-                <input type="date" value={fim} min={inicio} onChange={(e) => setFim(e.target.value)} className="bg-transparent text-[13px] text-tx outline-none [color-scheme:dark] w-full" />
+                <input type="date" value={fim} min={inicio} onChange={(e) => setFim(e.target.value)} className="bg-transparent text-corpo text-tx outline-none [color-scheme:dark] w-full" />
               </div>
             </Campo>
           </div>
@@ -140,24 +140,24 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
               <Previa label="Lucro (Afterpay)" valor={formatBRL(lucro)} cor={lucro >= 0 ? '#34d399' : '#fb7185'} />
               <Previa label="Margem" valor={formatPercent(margem)} cor={COR.ouro} />
             </div>
-            <div className="text-[11px] text-dim2">
+            <div className="text-legenda text-dim2">
               {dias.length > 0 ? `${dias.length} dia(s) · ${formatDiaMes(inicio)}–${formatDiaMes(fim)}` : 'período inválido'}
             </div>
           </div>
 
           {conflita && !salvo && (
-            <div className="text-[12px] text-yel bg-yel/10 border border-yel/40 rounded-lg px-3 py-2">
+            <div className="text-legenda text-yel bg-yel/10 border border-yel/40 rounded-lg px-3 py-2">
               Já existem números lançados nesse período — lançar de novo vai <b>substituí-los</b>.
             </div>
           )}
 
           {salvo ? (
             <div className="flex items-center justify-between gap-3 rounded-lg border border-grn/40 bg-grn/10 px-4 py-3">
-              <span className="flex items-center gap-2 text-grn text-[13px] font-semibold">
+              <span className="flex items-center gap-2 text-grn text-corpo font-semibold">
                 <CheckCircle2 size={17} /> Período lançado e salvo na nuvem!
               </span>
               {onConcluir && (
-                <button onClick={onConcluir} className="text-[13px] font-semibold text-[#15120a] bg-gold px-4 py-2 rounded-lg">
+                <button onClick={onConcluir} className="text-corpo font-semibold text-[#15120a] bg-gold px-4 py-2 rounded-lg">
                   Ver no P&amp;L
                 </button>
               )}
@@ -166,7 +166,7 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
             <button
               onClick={lancar}
               disabled={dias.length === 0}
-              className="self-start inline-flex items-center gap-2 text-[#15120a] px-5 py-3 rounded-lg text-[13.5px] font-semibold bg-gold disabled:opacity-40"
+              className="self-start inline-flex items-center gap-2 text-[#15120a] px-5 py-3 rounded-lg text-corpo font-semibold bg-gold disabled:opacity-40"
             >
               Lançar período
             </button>
@@ -180,7 +180,7 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[9.5px] tracking-wide uppercase font-bold text-dim2 mb-2">{titulo}</div>
+      <div className="text-legenda tracking-wide uppercase font-semibold text-dim2 mb-2">{titulo}</div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{children}</div>
     </div>
   );
@@ -189,7 +189,7 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[11px] text-dim2 font-medium mb-2">{label}</span>
+      <span className="block text-legenda text-dim2 font-medium mb-2">{label}</span>
       {children}
     </label>
   );
@@ -211,7 +211,7 @@ function Numero({ label, value, onChange }: { label: string; value: number; onCh
         value={value ? String(value) : ''}
         onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '')) || 0)}
         placeholder="0"
-        className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx mono text-[15px] outline-none focus:border-gold placeholder:text-dim2"
+        className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-tx mono text-titulo outline-none focus:border-gold placeholder:text-dim2"
       />
     </Campo>
   );
@@ -220,8 +220,8 @@ function Numero({ label, value, onChange }: { label: string; value: number; onCh
 function Previa({ label, valor, cor }: { label: string; valor: string; cor: string }) {
   return (
     <div>
-      <div className="text-[9px] tracking-wide uppercase text-dim2 font-bold">{label}</div>
-      <div className="mono text-[15px] font-bold mt-0.5" style={{ color: cor }}>{valor}</div>
+      <div className="text-legenda tracking-wide uppercase text-dim2 font-semibold">{label}</div>
+      <div className="mono text-titulo font-semibold mt-0.5" style={{ color: cor }}>{valor}</div>
     </div>
   );
 }

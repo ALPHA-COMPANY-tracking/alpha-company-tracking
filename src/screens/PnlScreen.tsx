@@ -100,14 +100,14 @@ export function PnlScreen({
         <div className="flex items-start gap-3 rounded-xl border border-yel/40 bg-yel/10 px-4 py-3">
           <TriangleAlert size={17} className="text-yel shrink-0 mt-0.5" />
           <div className="min-w-0">
-            <div className="text-[13px] font-bold text-yel">
+            <div className="text-corpo font-semibold text-yel">
               {semCusto.length === 1 ? 'Um plano vendido não tem custo cadastrado' : `${semCusto.length} planos vendidos não têm custo cadastrado`}
             </div>
-            <div className="text-[12.5px] text-dim mt-1 leading-relaxed">
+            <div className="text-legenda text-dim mt-1 leading-relaxed">
               Enquanto isso, {semCusto.length === 1 ? 'ele entra' : 'eles entram'} na conta com{' '}
               <b className="text-tx">custo de produto R$ 0,00</b> — o lucro e a margem estão acima do real. Me avise
               para eu cadastrar:
-              <span className="block mono text-[11.5px] text-tx2 mt-2">{semCusto.join(' · ')}</span>
+              <span className="block mono text-legenda text-tx2 mt-2">{semCusto.join(' · ')}</span>
             </div>
           </div>
         </div>
@@ -115,8 +115,8 @@ export function PnlScreen({
 
       {/* Saudação no celular — no computador ela fica na barra do topo. */}
       <div className="lg:hidden px-0.5">
-        <div className="text-[19px] font-extrabold text-tx tracking-tight">{saudacao()}, {nome}! 👋</div>
-        <div className="text-[12.5px] text-dim mt-0.5">Aqui está o resumo da sua operação.</div>
+        <div className="text-numero font-semibold text-tx tracking-tight">{saudacao()}, {nome}! 👋</div>
+        <div className="text-legenda text-dim mt-0.5">Aqui está o resumo da sua operação.</div>
       </div>
 
       {/* Topo com tendência: agendado, pagamentos, anúncios e lucro. */}
@@ -127,8 +127,8 @@ export function PnlScreen({
           <div className="p-10 text-center">
             {agg.qtd_agendados > 0 ? (
               <>
-                <div className="text-[15px] font-semibold text-tx mb-2">Nenhum pagamento aprovado ainda</div>
-                <div className="text-[13px] text-dim mb-5">
+                <div className="text-titulo font-semibold text-tx mb-2">Nenhum pagamento aprovado ainda</div>
+                <div className="text-corpo text-dim mb-5">
                   Você tem <b className="text-tx">{agg.qtd_agendados} agendamento{agg.qtd_agendados > 1 ? 's' : ''}</b>{' '}
                   somando <b className="text-gold2">{formatBRL(reaisToCents(agg.valor_agendado))}</b>. O P&L aparece
                   quando o primeiro pagamento entrar.
@@ -136,8 +136,8 @@ export function PnlScreen({
               </>
             ) : (
               <>
-                <div className="text-[15px] font-semibold text-tx mb-2">Nenhum dado neste período</div>
-                <div className="text-[13px] text-dim mb-5">
+                <div className="text-titulo font-semibold text-tx mb-2">Nenhum dado neste período</div>
+                <div className="text-corpo text-dim mb-5">
                   Escolha outro período no topo, sincronize com o Afterpay ou lance os números manualmente.
                 </div>
               </>
@@ -146,14 +146,14 @@ export function PnlScreen({
               {onLancarManual && (
                 <button
                   onClick={onLancarManual}
-                  className="px-4 py-2 rounded-lg text-[13px] font-semibold text-[#15120a] bg-gold"
+                  className="px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold"
                 >
                   Lançar Ads (Meta)
                 </button>
               )}
               <button
                 onClick={onAddCusto}
-                className="px-4 py-2 rounded-lg text-[13px] font-semibold text-dim border border-line2 hover:text-tx"
+                className="px-4 py-2 rounded-lg text-corpo font-semibold text-dim border border-line2 hover:text-tx"
               >
                 Adicionar custo
               </button>

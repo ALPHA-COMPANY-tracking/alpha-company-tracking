@@ -46,8 +46,8 @@ export function ExportScreen({ periodo }: { periodo: Periodo }) {
                 {gerando ? <Loader2 size={20} className="animate-spin" /> : <FileSpreadsheet size={20} />}
               </span>
               <span>
-                <span className="block text-[14px] font-bold text-tx">{gerando ? 'Gerando…' : 'Baixar Excel (.xlsx)'}</span>
-                <span className="block text-[12px] text-dim mt-0.5">3 abas: Resumo P&L, Custos Variáveis e Diário</span>
+                <span className="block text-corpo font-semibold text-tx">{gerando ? 'Gerando…' : 'Baixar Excel (.xlsx)'}</span>
+                <span className="block text-legenda text-dim mt-0.5">3 abas: Resumo P&L, Custos Variáveis e Diário</span>
               </span>
             </button>
 
@@ -59,13 +59,13 @@ export function ExportScreen({ periodo }: { periodo: Periodo }) {
                 <FileText size={20} />
               </span>
               <span>
-                <span className="block text-[14px] font-bold text-tx">Baixar CSV</span>
-                <span className="block text-[12px] text-dim mt-0.5">Custos variáveis · reimportável nesta tela</span>
+                <span className="block text-corpo font-semibold text-tx">Baixar CSV</span>
+                <span className="block text-legenda text-dim mt-0.5">Custos variáveis · reimportável nesta tela</span>
               </span>
             </button>
           </div>
 
-          <div className="text-[12px] text-dim2 leading-relaxed border-t border-line pt-4">
+          <div className="text-legenda text-dim2 leading-relaxed border-t border-line pt-4">
             Os valores saem como <b className="text-dim">número real</b> com formato de moeda — dá pra somar e
             filtrar direto no Excel/Google Sheets. O arquivo cobre exatamente o período selecionado no topo
             (<span className="mono">{rangeLabel}</span>).
@@ -79,8 +79,8 @@ export function ExportScreen({ periodo }: { periodo: Periodo }) {
 function Mini({ label, valor, cor }: { label: string; valor: string; cor: string }) {
   return (
     <div className="bg-card2 border border-line rounded-xl px-3 py-3">
-      <div className="text-[10.5px] text-dim2 font-medium">{label}</div>
-      <div className="mono text-[15px] font-bold mt-1" style={{ color: cor }}>
+      <div className="text-legenda text-dim2 font-medium">{label}</div>
+      <div className="mono text-titulo font-semibold mt-1" style={{ color: cor }}>
         {valor}
       </div>
     </div>

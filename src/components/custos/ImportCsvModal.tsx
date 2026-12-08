@@ -42,14 +42,14 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div className="w-full max-w-[560px] bg-card border border-line2 rounded-xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-          <h3 className="m-0 text-[15px] font-bold">Importar custos (CSV)</h3>
+          <h3 className="m-0 text-titulo font-semibold">Importar custos (CSV)</h3>
           <button onClick={onClose} className="text-dim2 hover:text-tx">
             <X size={18} />
           </button>
         </div>
 
         <div className="p-5 flex flex-col gap-3">
-          <div className="text-[12.5px] text-dim">
+          <div className="text-legenda text-dim">
             Colunas: <span className="mono text-gold2">data; categoria; descrição; valor</span>. Separe por
             <span className="mono"> ;</span> (padrão do Excel BR). Datas em <span className="mono">AAAA-MM-DD</span> ou
             <span className="mono"> DD/MM/AAAA</span>; valores como <span className="mono">1.234,56</span>.
@@ -65,13 +65,13 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
           <div className="flex gap-2">
             <button
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-2 text-[13px] font-semibold text-tx border border-line2 rounded-lg px-3 py-2 hover:border-gold/40"
+              className="inline-flex items-center gap-2 text-corpo font-semibold text-tx border border-line2 rounded-lg px-3 py-2 hover:border-gold/40"
             >
               <Upload size={15} /> Escolher arquivo
             </button>
             <button
               onClick={() => setTexto(EXEMPLO)}
-              className="text-[12.5px] text-dim2 hover:text-dim underline underline-offset-2"
+              className="text-legenda text-dim2 hover:text-dim underline underline-offset-2"
             >
               usar exemplo
             </button>
@@ -82,12 +82,12 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
             onChange={(e) => setTexto(e.target.value)}
             placeholder={EXEMPLO}
             rows={6}
-            className="w-full bg-card2 border border-line2 rounded-lg px-3 py-2 text-tx text-[12.5px] mono outline-none focus:border-gold placeholder:text-dim2 resize-y"
+            className="w-full bg-card2 border border-line2 rounded-lg px-3 py-2 text-tx text-legenda mono outline-none focus:border-gold placeholder:text-dim2 resize-y"
           />
 
           {linhas.length > 0 && (
             <div className="rounded-lg border border-line2 overflow-hidden">
-              <div className="px-3 py-2 bg-card2 text-[12px] flex gap-4 border-b border-line">
+              <div className="px-3 py-2 bg-card2 text-legenda flex gap-4 border-b border-line">
                 <span className="text-grn">{validas.length} válidas</span>
                 {invalidas.length > 0 && <span className="text-red">{invalidas.length} com erro</span>}
                 <span className="text-dim2 ml-auto">
@@ -98,7 +98,7 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
                 {linhas.map((l, i) => (
                   <div
                     key={i}
-                    className={`px-3 py-2 text-[11.5px] flex items-center justify-between border-b border-trilha last:border-b-0 ${
+                    className={`px-3 py-2 text-legenda flex items-center justify-between border-b border-trilha last:border-b-0 ${
                       l.ok ? 'text-dim' : 'text-red bg-red/10'
                     }`}
                   >
@@ -112,13 +112,13 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
         </div>
 
         <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-line">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg text-[13px] font-semibold text-dim border border-line2 hover:text-tx">
+          <button onClick={onClose} className="px-4 py-2 rounded-lg text-corpo font-semibold text-dim border border-line2 hover:text-tx">
             Cancelar
           </button>
           <button
             onClick={importar}
             disabled={validas.length === 0}
-            className="px-4 py-2 rounded-lg text-[13px] font-semibold text-[#15120a] bg-gold disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Importar {validas.length > 0 ? validas.length : ''}
           </button>

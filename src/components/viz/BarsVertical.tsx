@@ -28,7 +28,7 @@ export function BarsVertical({
         </defs>
         <XAxis
           dataKey="label"
-          tick={{ fill: HEX.eixo, fontSize: 11 }}
+          tick={{ fill: HEX.eixo, fontSize: 12 }}
           tickLine={false}
           axisLine={false}
           interval={0}
@@ -40,8 +40,8 @@ export function BarsVertical({
             dataKey="display"
             position="top"
             fill={HEX.rotulo}
-            fontSize={11}
-            fontWeight={700}
+            fontSize={12}
+            fontWeight={600}
             style={{ fontFamily: 'Poppins, system-ui, sans-serif', fontVariantNumeric: 'tabular-nums' }}
           />
         </Bar>

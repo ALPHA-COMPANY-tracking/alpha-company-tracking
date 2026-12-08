@@ -63,14 +63,14 @@ function BlocoRanking({
           <Icon size={14} strokeWidth={2} />
         </span>
         <div className="min-w-0">
-          <div className="text-[13px] font-bold text-tx leading-tight">{titulo}</div>
-          <div className="text-[10.5px] text-dim2">{hint}</div>
+          <div className="text-corpo font-semibold text-tx leading-tight">{titulo}</div>
+          <div className="text-legenda text-dim2">{hint}</div>
         </div>
       </div>
 
       <div className="px-4 py-3 flex flex-col gap-3">
         {visiveis.length === 0 ? (
-          <div className="text-[12px] text-dim2 py-3 text-center">Nada neste período.</div>
+          <div className="text-legenda text-dim2 py-3 text-center">Nada neste período.</div>
         ) : (
           visiveis.map((l, i) => {
             const v = valorDaMetrica(l, metrica);
@@ -83,18 +83,18 @@ function BlocoRanking({
               <div key={l.nome}>
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="flex items-center gap-2 min-w-0">
-                    <span className="text-[13px] leading-none shrink-0 w-[17px] text-center">
+                    <span className="text-corpo leading-none shrink-0 w-[17px] text-center">
                       {zerado ? (
-                        <span className="text-dim2 text-[11px]">—</span>
+                        <span className="text-dim2 text-legenda">—</span>
                       ) : i < 3 && !negativo ? (
                         MEDALHA[i]
                       ) : (
-                        <span className="text-dim2 text-[11px]">{i + 1}º</span>
+                        <span className="text-dim2 text-legenda">{i + 1}º</span>
                       )}
                     </span>
                     <span
-                      className={`text-[12.5px] truncate ${
-                        zerado ? 'text-dim2' : i === 0 && !negativo ? 'text-gold font-bold' : 'text-tx2'
+                      className={`text-legenda truncate ${
+                        zerado ? 'text-dim2' : i === 0 && !negativo ? 'text-gold font-semibold' : 'text-tx2'
                       }`}
                     >
                       {l.nome}
@@ -102,14 +102,14 @@ function BlocoRanking({
                   </span>
                   <span className="flex items-baseline gap-2 shrink-0">
                     <span
-                      className={`mono text-[13px] font-bold ${
+                      className={`mono text-corpo font-semibold ${
                         zerado ? 'text-dim2' : negativo ? 'text-red' : i === 0 ? 'text-gold' : 'text-tx'
                       }`}
                     >
                       {formatar(v, metrica)}
                     </span>
                     {!zerado && pct != null && (
-                      <span className={`text-[10px] ${negativo ? 'text-red/80' : 'text-dim2'}`}>{formatPercent(pct)}</span>
+                      <span className={`text-legenda ${negativo ? 'text-red/80' : 'text-dim2'}`}>{formatPercent(pct)}</span>
                     )}
                   </span>
                 </div>
@@ -153,13 +153,13 @@ function ComoSaiOLucro({ linhas }: { linhas: LinhaRanking[] }) {
 
   return (
     <details className="border-t border-line px-2 sm:px-3 lg:px-5 py-3">
-      <summary className="cursor-pointer text-[12px] text-dim hover:text-tx select-none">
+      <summary className="cursor-pointer text-legenda text-dim hover:text-tx select-none">
         Como sai o lucro de cada um
       </summary>
       <div className="overflow-x-auto mt-3">
-        <table className="w-full text-[12px] min-w-[420px]">
+        <table className="w-full text-legenda min-w-[420px]">
           <thead>
-            <tr className="text-dim2 text-[10.5px] uppercase tracking-wide">
+            <tr className="text-dim2 text-legenda uppercase tracking-wide">
               <th className="text-left font-semibold py-2 pr-3" />
               {com.map((l) => (
                 <th key={l.nome} className="text-right font-semibold py-2 px-2 whitespace-nowrap">
@@ -185,7 +185,7 @@ function ComoSaiOLucro({ linhas }: { linhas: LinhaRanking[] }) {
             <tr className="border-t border-line2">
               <td className="py-2 pr-3 text-tx font-semibold">Lucro</td>
               {com.map((l) => (
-                <td key={l.nome} className={`py-2 px-2 text-right mono font-bold ${l.lucro < 0 ? 'text-red' : 'text-grn'}`}>
+                <td key={l.nome} className={`py-2 px-2 text-right mono font-semibold ${l.lucro < 0 ? 'text-red' : 'text-grn'}`}>
                   {formatBRL(l.lucro)}
                 </td>
               ))}
@@ -193,7 +193,7 @@ function ComoSaiOLucro({ linhas }: { linhas: LinhaRanking[] }) {
           </tbody>
         </table>
       </div>
-      <p className="m-0 mt-3 text-[11.5px] text-dim2 leading-relaxed">
+      <p className="m-0 mt-3 text-legenda text-dim2 leading-relaxed">
         A mesma conta do Ranking do BlueSales: o que entrou dos pagamentos de cada um — pelo{' '}
         <b className="text-dim">valor cheio da venda</b>, nunca o juro do cartão, que é da empresa — menos taxa, produto, frete,
         comissão e cobrança desses pedidos, e menos a parte dele no anúncio — o
@@ -236,8 +236,8 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
   return (
     <div className="flex flex-col gap-4 lg:gap-5 w-full">
       <div>
-        <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Ranking de Vendas</h1>
-        <p className="text-[13px] text-dim mt-0.5">
+        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Ranking de Vendas</h1>
+        <p className="text-corpo text-dim mt-0.5">
           Como cada vendedor está performando — {formatDiaMes(periodo.inicio)} a {formatDiaMes(periodo.fim)}
           {totalAgendamentos > 0 && (
             <>
@@ -251,10 +251,10 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
       {vendeu.length === 0 ? (
         <Panel>
           <div className="p-10 text-center">
-            <div className="text-[15px] font-semibold text-tx mb-2">
+            <div className="text-titulo font-semibold text-tx mb-2">
               {foraDaDisputa.length > 0 ? 'Nenhuma venda de quem disputa o ranking neste período' : 'Nenhuma venda neste período'}
             </div>
-            <div className="text-[13px] text-dim">
+            <div className="text-corpo text-dim">
               {foraDaDisputa.length > 0
                 ? 'As vendas do período estão logo abaixo, em "Fora do ranking".'
                 : 'Escolha outro período no topo para ver o ranking.'}
@@ -302,9 +302,9 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
           {/* Tabela completa */}
           <Panel title="Desempenho no período" hint="classificado por agendamentos, como no BlueSales">
             <div className="overflow-x-auto">
-              <table className="w-full text-[13px] min-w-[340px] lg:min-w-[860px]">
+              <table className="w-full text-corpo min-w-[340px] lg:min-w-[860px]">
                 <thead>
-                  <tr className="text-dim2 text-[11px] uppercase tracking-wide">
+                  <tr className="text-dim2 text-legenda uppercase tracking-wide">
                     <th className="text-left font-semibold px-2 sm:px-3 lg:px-5 py-3">#</th>
                     <th className="text-left font-semibold px-2 sm:px-3 lg:px-5 py-3">Vendedor</th>
                     <th className="text-right font-semibold px-2 sm:px-3 lg:px-5 py-3">Agendamentos</th>
@@ -329,25 +329,25 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                         </td>
                         <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4">
                           <div className="text-tx font-medium truncate max-w-[80px] sm:max-w-none">{l.nome}</div>
-                          <div className="text-[10px] mono text-dim2 mt-0.5">{formatPercent(l.pct)} de comissão</div>
+                          <div className="text-legenda mono text-dim2 mt-0.5">{formatPercent(l.pct)} de comissão</div>
                         </td>
                         <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4 text-right">
-                          <div className="mono font-bold text-gold2">{l.qtd_agendados}</div>
-                          <div className="text-[10px] mono text-dim2 mt-0.5">{formatBRL(l.agendado)}</div>
+                          <div className="mono font-semibold text-gold2">{l.qtd_agendados}</div>
+                          <div className="text-legenda mono text-dim2 mt-0.5">{formatBRL(l.agendado)}</div>
                         </td>
                         <td className="hidden lg:table-cell px-3 lg:px-5 py-4 lg:py-4 text-right">
-                          <div className="mono font-bold text-grn">{formatBRL(l.aprovado)}</div>
-                          <div className="text-[10px] text-dim2 mt-0.5">
+                          <div className="mono font-semibold text-grn">{formatBRL(l.aprovado)}</div>
+                          <div className="text-legenda text-dim2 mt-0.5">
                             {l.qtd_aprovados} pago{l.qtd_aprovados === 1 ? '' : 's'}
                           </div>
                         </td>
                         <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4 text-right">
                           {ativo ? (
                             <>
-                              <div className={`mono font-bold whitespace-nowrap ${l.lucro < 0 ? 'text-red' : 'text-grn'}`}>
+                              <div className={`mono font-semibold whitespace-nowrap ${l.lucro < 0 ? 'text-red' : 'text-grn'}`}>
                                 {formatBRL(l.lucro)}
                               </div>
-                              <div className="text-[10px] mono text-dim2 mt-0.5">
+                              <div className="text-legenda mono text-dim2 mt-0.5">
                                 {l.margem_lucro != null ? formatPercent(l.margem_lucro) : 'sem aprovado'}
                               </div>
                             </>
@@ -361,7 +361,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                           >
                             {l.qtd_agendados > 0 ? formatPercent(l.conversao) : '—'}
                           </span>
-                          <div className="text-[10px] text-dim2 mt-0.5">
+                          <div className="text-legenda text-dim2 mt-0.5">
                             {l.qtd_agendados > 0 ? `${l.qtd_agendados_pagos} de ${l.qtd_agendados}` : ''}
                           </div>
                         </td>
@@ -372,7 +372,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                           {l.qtd_frustrados > 0 ? (
                             <>
                               <div className="mono text-red">{formatBRL(l.frustrado)}</div>
-                              <div className="text-[10px] text-dim2 mt-0.5">
+                              <div className="text-legenda text-dim2 mt-0.5">
                                 {l.qtd_frustrados} pedido{l.qtd_frustrados === 1 ? '' : 's'}
                               </div>
                             </>
@@ -395,9 +395,9 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
           {/* Posição em cada período */}
           <Panel title="Posição em cada período" hint="por agendamentos, como no BlueSales">
             <div className="overflow-x-auto">
-              <table className="w-full text-[13px] min-w-[520px]">
+              <table className="w-full text-corpo min-w-[520px]">
                 <thead>
-                  <tr className="text-dim2 text-[11px] uppercase tracking-wide">
+                  <tr className="text-dim2 text-legenda uppercase tracking-wide">
                     <th className="text-left font-semibold px-2 sm:px-3 lg:px-5 py-3">Vendedor</th>
                     {colunas.map((c) => (
                       <th key={c.label} className="text-right font-semibold px-2 sm:px-3 lg:px-5 py-3 whitespace-nowrap">
@@ -422,16 +422,16 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                               {pos ? (
                                 <>
                                   <div
-                                    className={`mono font-bold ${
+                                    className={`mono font-semibold ${
                                       pos === 1 ? 'text-gold' : pos === 2 ? 'text-tx2' : 'text-dim'
                                     }`}
                                   >
                                     {pos <= 3 ? MEDALHA[pos - 1] : `${pos}º`}
                                   </div>
-                                  <div className="text-[10.5px] text-tx2 mt-0.5">
+                                  <div className="text-legenda text-tx2 mt-0.5">
                                     {dele?.qtd_agendados ?? 0} agend.
                                   </div>
-                                  <div className="text-[10px] mono text-dim2">{formatBRL(dele?.agendado ?? 0)}</div>
+                                  <div className="text-legenda mono text-dim2">{formatBRL(dele?.agendado ?? 0)}</div>
                                 </>
                               ) : (
                                 <span className="text-dim2">—</span>
@@ -463,7 +463,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
           {lider && lider.qtd_agendados > 0 && (
             <div className="flex items-start gap-3 rounded-xl border border-gold/40 bg-card2 px-4 py-3">
               <Trophy size={16} className="text-gold shrink-0 mt-0.5" />
-              <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+              <p className="m-0 text-legenda text-dim leading-relaxed">
                 <b className="text-gold">{lider.nome}</b> lidera em agendamentos com{' '}
                 <b className="text-tx">{lider.qtd_agendados}</b> —{' '}
                 {formatPercent(safeDiv(lider.qtd_agendados, totalAgendamentos))} de tudo que a equipe agendou no período.
@@ -482,7 +482,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
       {foraDaDisputa.length > 0 && (
         <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
           <Info size={16} className="text-dim2 shrink-0 mt-0.5" />
-          <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+          <p className="m-0 text-legenda text-dim leading-relaxed">
             <b className="text-dim">Fora do ranking</b>, como no BlueSales (lá não aparecem como vendedores):{' '}
             {foraDaDisputa.map((l, i) => (
               <span key={l.nome}>
@@ -504,7 +504,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
 
       <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
         <Info size={16} className="text-gold shrink-0 mt-0.5" />
-        <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+        <p className="m-0 text-legenda text-dim leading-relaxed">
           <b className="text-dim">Agendamentos</b> e <b className="text-dim">Valor bruto</b> contam como o Ranking do
           BlueSales: todo pedido que o vendedor fez no período, inclusive o que depois voltou ou foi roubado e o
           antecipado já pago. Ficam fora o cancelado, o recusado, o que ainda aguarda pagamento e o excluído em Vendas

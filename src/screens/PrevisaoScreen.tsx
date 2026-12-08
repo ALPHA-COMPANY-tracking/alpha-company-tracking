@@ -64,8 +64,8 @@ export function PrevisaoScreen() {
   return (
     <div className="flex flex-col gap-4 lg:gap-5 w-full">
       <div>
-        <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Previsão do Mês</h1>
-        <p className="text-[13px] text-dim mt-0.5">
+        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Previsão do Mês</h1>
+        <p className="text-corpo text-dim mt-0.5">
           {MESES[mes - 1]}/{ano} · com a base de hoje: o que já entrou e o que os pedidos que já existem devem render — sem vendas futuras
         </p>
       </div>
@@ -79,15 +79,15 @@ export function PrevisaoScreen() {
         <div className="flex items-center gap-3">
           {positivo ? <TrendingUp size={26} className="text-grn shrink-0" /> : <TrendingDown size={26} className="text-red shrink-0" />}
           <div>
-            <div className={`text-[11px] font-bold tracking-wide uppercase ${positivo ? 'text-grn' : 'text-red'}`}>
+            <div className={`text-legenda font-semibold tracking-wide uppercase ${positivo ? 'text-grn' : 'text-red'}`}>
               {positivo ? 'Mês no positivo' : 'Mês no vermelho'}
             </div>
-            <div className="text-[12.5px] text-dim leading-snug">
+            <div className="text-legenda text-dim leading-snug">
               Lucro previsto com a base de hoje e {formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração · margem {formatPercent(l.margem)}
             </div>
           </div>
         </div>
-        <div className={`mono text-[28px] lg:text-[34px] font-extrabold tracking-tight ${positivo ? 'text-grn' : 'text-red'}`}>
+        <div className={`mono text-destaque lg:text-destaque font-semibold tracking-tight ${positivo ? 'text-grn' : 'text-red'}`}>
           {formatBRL(l.previsto)}
         </div>
       </div>
@@ -136,28 +136,28 @@ export function PrevisaoScreen() {
             {pr.linhas.map((ln) => (
               <div key={ln.etapa} className="px-5 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[13px] text-tx">{ETAPA[ln.etapa]}</div>
-                  <div className="text-[10.5px] text-dim2 leading-snug">
+                  <div className="text-corpo text-tx">{ETAPA[ln.etapa]}</div>
+                  <div className="text-legenda text-dim2 leading-snug">
                     {ln.qtd} {ln.qtd === 1 ? 'pedido' : 'pedidos'} · {formatBRL(ln.valor)} · {formatPercent(ln.taxa, 0)} devem pagar
                   </div>
                 </div>
-                <div className="mono text-[13.5px] font-bold text-grn shrink-0">{formatBRL(ln.previsto)}</div>
+                <div className="mono text-corpo font-semibold text-grn shrink-0">{formatBRL(ln.previsto)}</div>
               </div>
             ))}
             <div className="px-5 py-3 flex items-center justify-between gap-3 bg-hover">
               <div>
-                <div className="text-[13px] font-bold text-tx">Deve entrar</div>
+                <div className="text-corpo font-semibold text-tx">Deve entrar</div>
                 {depois > 0 && (
-                  <div className="text-[10.5px] text-dim2">
+                  <div className="text-legenda text-dim2">
                     {formatBRL(pr.ate_fim_do_mes)} até {dm(pr.fim)} · {formatBRL(depois)} depois
                   </div>
                 )}
               </div>
-              <div className="mono text-[15px] font-extrabold text-tx">{formatBRL(pr.deve_entrar)}</div>
+              <div className="mono text-titulo font-semibold text-tx">{formatBRL(pr.deve_entrar)}</div>
             </div>
           </div>
           {(pr.fora.negociacao.qtd > 0 || pr.fora.parados.qtd > 0) && (
-            <div className="px-5 py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
+            <div className="px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
               Fora da conta:
               {pr.fora.negociacao.qtd > 0 && ` ${pr.fora.negociacao.qtd} em negociação/jurídico (${formatBRL(pr.fora.negociacao.valor)})`}
               {pr.fora.negociacao.qtd > 0 && pr.fora.parados.qtd > 0 && ' e'}
@@ -186,12 +186,12 @@ export function PrevisaoScreen() {
             }`}
           >
             <div>
-              <div className={`text-[11px] font-bold tracking-wide uppercase ${positivo ? 'text-grn' : 'text-red'}`}>
+              <div className={`text-legenda font-semibold tracking-wide uppercase ${positivo ? 'text-grn' : 'text-red'}`}>
                 {positivo ? 'Lucro previsto' : 'Prejuízo previsto'}
               </div>
-              <div className="text-[11px] text-dim2 mt-1">com {formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração · sem anúncios e vendas dos próximos dias</div>
+              <div className="text-legenda text-dim2 mt-1">com {formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração · sem anúncios e vendas dos próximos dias</div>
             </div>
-            <div className={`mono text-[26px] lg:text-[30px] font-extrabold tracking-tight shrink-0 ${positivo ? 'text-grn' : 'text-red'}`}>
+            <div className={`mono text-destaque lg:text-destaque font-semibold tracking-tight shrink-0 ${positivo ? 'text-grn' : 'text-red'}`}>
               {formatBRL(l.previsto)}
             </div>
           </div>
@@ -202,12 +202,12 @@ export function PrevisaoScreen() {
         <div className="px-3 lg:px-4 pt-3 pb-2">
           <AreaPrevisao serie={pr.serie} hoje={pr.hoje} />
         </div>
-        <div className="px-5 py-3 border-t border-line text-[10.5px] text-dim2">
+        <div className="px-5 py-3 border-t border-line text-legenda text-dim2">
           A linha tracejada é só o que os pedidos da base devem pagar até {dm(pr.fim)}: chega a {formatBRL(pr.faturamento_mes)} no mês.
         </div>
       </Panel>
 
-      <div className="rounded-xl border border-line2 bg-card2 px-4 py-3 text-[12px] text-dim leading-relaxed">
+      <div className="rounded-xl border border-line2 bg-card2 px-4 py-3 text-legenda text-dim leading-relaxed">
         <b className="text-tx">Como a previsão é feita.</b> Só entram os pedidos que já existem, e sempre com{' '}
         {formatPercent(FRUSTRACAO_PREVISTA, 0)} de frustração — o máximo que a operação chega, já com cancelamento, roubo, devolução e
         todo o resto: {formatPercent(1 - FRUSTRACAO_PREVISTA, 0)} de cada etapa pagam. Quanto se perde em cada frustração vem dos{' '}
@@ -227,13 +227,13 @@ function Linha({ rotulo, nota, cents, sinal }: { rotulo: string; nota: string; c
   return (
     <div className="px-5 py-3 flex items-center justify-between gap-3">
       <div className="min-w-0 flex items-start gap-3">
-        <span className="mono text-[13px] text-dim2 w-3 shrink-0 text-center">{sinal}</span>
+        <span className="mono text-corpo text-dim2 w-3 shrink-0 text-center">{sinal}</span>
         <div className="min-w-0">
-          <div className="text-[13px] text-tx">{rotulo}</div>
-          <div className="text-[10.5px] text-dim2 leading-snug">{nota}</div>
+          <div className="text-corpo text-tx">{rotulo}</div>
+          <div className="text-legenda text-dim2 leading-snug">{nota}</div>
         </div>
       </div>
-      <div className={`mono text-[13.5px] font-bold shrink-0 ${cor}`}>{formatBRL(cents)}</div>
+      <div className={`mono text-corpo font-semibold shrink-0 ${cor}`}>{formatBRL(cents)}</div>
     </div>
   );
 }
@@ -259,7 +259,7 @@ function MetaDoMes({
     return (
       <div className="rounded-xl border border-line2 bg-card px-4 py-3 flex flex-wrap items-center gap-3">
         <Target size={16} className="text-gold shrink-0" />
-        <span className="text-[13px] font-semibold text-tx shrink-0">Meta de lucro de {nomeMes}</span>
+        <span className="text-corpo font-semibold text-tx shrink-0">Meta de lucro de {nomeMes}</span>
         <div className="flex-1 min-w-[160px] max-w-[260px]">
           <MoneyInput cents={rascunho} onChange={setRascunho} autoFocus />
         </div>
@@ -287,7 +287,7 @@ function MetaDoMes({
           setRascunho(0);
           setEditando(true);
         }}
-        className="rounded-xl border border-dashed border-line2 px-4 py-3 flex items-center justify-center gap-2 text-[13px] font-semibold text-dim hover:text-tx hover:border-gold/40 transition-colors"
+        className="rounded-xl border border-dashed border-line2 px-4 py-3 flex items-center justify-center gap-2 text-corpo font-semibold text-dim hover:text-tx hover:border-gold/40 transition-colors"
       >
         <Target size={15} /> Definir meta de lucro de {nomeMes}
       </button>
@@ -302,10 +302,10 @@ function MetaDoMes({
         <div className="flex items-center gap-3 min-w-0">
           <Target size={18} className={plano.atingida ? 'text-grn shrink-0' : 'text-gold shrink-0'} />
           <div className="min-w-0">
-            <div className="text-[13.5px] font-bold text-tx leading-snug">
+            <div className="text-corpo font-semibold text-tx leading-snug">
               Meta de lucro de {nomeMes}: <span className="whitespace-nowrap">{formatBRL(plano.meta)}</span>
             </div>
-            <div className="text-[11.5px] text-dim">previsão com a base de hoje: {formatBRL(plano.previsto)}</div>
+            <div className="text-legenda text-dim">previsão com a base de hoje: {formatBRL(plano.previsto)}</div>
           </div>
         </div>
         <button
@@ -314,7 +314,7 @@ function MetaDoMes({
             setEditando(true);
           }}
           title="Mudar a meta"
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-semibold text-dim hover:text-tx border border-line2 shrink-0"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-legenda font-semibold text-dim hover:text-tx border border-line2 shrink-0"
         >
           <Pencil size={12} /> Mudar
         </button>
@@ -324,10 +324,10 @@ function MetaDoMes({
         <span className="flex-1 h-[8px] rounded-full bg-trilha overflow-hidden">
           <span className={`block h-full rounded-full ${plano.atingida ? 'bg-grn' : 'bg-gold'}`} style={{ width: `${pct * 100}%` }} />
         </span>
-        <span className={`mono text-[13px] font-extrabold shrink-0 ${plano.atingida ? 'text-grn' : 'text-gold2'}`}>{Math.round(pct * 100)}%</span>
+        <span className={`mono text-corpo font-semibold shrink-0 ${plano.atingida ? 'text-grn' : 'text-gold2'}`}>{Math.round(pct * 100)}%</span>
       </div>
 
-      <div className="mt-3 text-[13px] leading-relaxed">
+      <div className="mt-3 text-corpo leading-relaxed">
         {plano.atingida ? (
           <span className="text-grn font-semibold">
             Com a base de hoje você já chega na meta — {formatBRL(plano.sobra)} acima. Venda nova é lucro a mais.
@@ -348,7 +348,7 @@ function MetaDoMes({
       </div>
 
       {v && (
-        <div className="mt-2 text-[11px] text-dim2 leading-relaxed">
+        <div className="mt-2 text-legenda text-dim2 leading-relaxed">
           Cada venda nova (médias dos últimos 30 dias): ticket {formatBRL(v.ticket)} · {formatPercent(1 - FRUSTRACAO_PREVISTA, 0)} pagam ·{' '}
           {formatBRL(v.lucro_antes_do_anuncio)} de lucro depois de produto, frete, comissões e frustração − {formatBRL(v.anuncio)} de anúncio por
           venda = <b className={v.lucro > 0 ? 'text-grn' : 'text-red'}>{formatBRL(v.lucro)}</b>.

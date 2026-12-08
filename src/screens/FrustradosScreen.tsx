@@ -81,8 +81,8 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
   return (
     <div className="flex flex-col gap-5 w-full">
       <div>
-        <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Frustrados</h1>
-        <p className="text-[13px] text-dim mt-0.5">
+        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Frustrados</h1>
+        <p className="text-corpo text-dim mt-0.5">
           Quanto os pedidos não pagos realmente custaram — o frete e o produto que não voltou, não o valor da venda
         </p>
       </div>
@@ -90,19 +90,19 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
       {/* Resumo */}
       <div className="grid grid-cols-3 gap-2 lg:gap-4">
         <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-[10px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">Pedidos frustrados</div>
-          <div className="mono text-[16px] lg:text-[21px] font-extrabold text-yel">{frustrados.length}</div>
-          <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1">no período</div>
+          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Pedidos frustrados</div>
+          <div className="mono text-titulo lg:text-numero font-semibold text-yel">{frustrados.length}</div>
+          <div className="text-legenda lg:text-legenda text-dim2 mt-1">no período</div>
         </div>
         <div className="bg-card border border-line rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-[10px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">Receita frustrada</div>
-          <div className="mono text-[16px] lg:text-[21px] font-extrabold text-dim truncate">{formatBRL(reaisToCents(totalPedidos))}</div>
-          <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1">não entrou</div>
+          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Receita frustrada</div>
+          <div className="mono text-titulo lg:text-numero font-semibold text-dim truncate">{formatBRL(reaisToCents(totalPedidos))}</div>
+          <div className="text-legenda lg:text-legenda text-dim2 mt-1">não entrou</div>
         </div>
         <div className="bg-card border border-red/40 rounded-xl px-3 lg:px-4 py-3 lg:py-4">
-          <div className="text-[10px] lg:text-[11px] text-dim font-medium mb-1 leading-tight">Custo real de frustração</div>
-          <div className="mono text-[16px] lg:text-[21px] font-extrabold text-red truncate">{formatBRL(reaisToCents(totalPerda))}</div>
-          <div className="text-[9.5px] lg:text-[10.5px] text-dim2 mt-1">saiu do caixa · desconta do lucro</div>
+          <div className="text-legenda lg:text-legenda text-dim font-medium mb-1 leading-tight">Custo real de frustração</div>
+          <div className="mono text-titulo lg:text-numero font-semibold text-red truncate">{formatBRL(reaisToCents(totalPerda))}</div>
+          <div className="text-legenda lg:text-legenda text-dim2 mt-1">saiu do caixa · desconta do lucro</div>
         </div>
       </div>
 
@@ -113,22 +113,22 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
             key={m.id}
             className={`rounded-xl border px-3 py-3 ${m.qtd > 0 ? 'border-red/40 bg-red/10' : 'border-line bg-card opacity-60'}`}
           >
-            <div className="text-[11px] text-dim leading-tight">{m.rotulo}</div>
-            <div className={`mono text-[20px] font-extrabold leading-tight mt-0.5 ${m.qtd > 0 ? 'text-red' : 'text-dim2'}`}>{m.qtd}</div>
-            <div className="text-[9.5px] text-dim2 leading-snug">{m.nota}</div>
+            <div className="text-legenda text-dim leading-tight">{m.rotulo}</div>
+            <div className={`mono text-numero font-semibold leading-tight mt-0.5 ${m.qtd > 0 ? 'text-red' : 'text-dim2'}`}>{m.qtd}</div>
+            <div className="text-legenda text-dim2 leading-snug">{m.nota}</div>
           </div>
         ))}
       </div>
-      <div className="text-[11.5px] text-dim px-1">
+      <div className="text-legenda text-dim px-1">
         Desses, <b className="text-tx">{dosCorreios}</b> {dosCorreios === 1 ? 'veio' : 'vieram'} da retirada nos Correios
         (a cliente não buscou) — já contados acima.
       </div>
 
       <Panel title="Pedidos frustrados no período" hint="clique no lápis para ajustar a perda">
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px] min-w-[860px]">
+          <table className="w-full text-corpo min-w-[860px]">
             <thead>
-              <tr className="text-dim2 text-[11px] uppercase tracking-wide">
+              <tr className="text-dim2 text-legenda uppercase tracking-wide">
                 <th className="text-left font-semibold px-3 lg:px-5 py-3">Pedido</th>
                 <th className="text-left font-semibold px-3 lg:px-5 py-3">Cliente / pedido</th>
                 <th className="text-left font-semibold px-3 lg:px-5 py-3">Motivo</th>
@@ -156,21 +156,21 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
                       <td className="px-3 lg:px-5 py-4 lg:py-4 text-tx font-medium whitespace-nowrap">
                         {diaMes(p.data)}
                         {dataFrustracao(p) !== p.data && (
-                          <div className="text-[10px] mono text-dim2 font-normal">baixa {diaMes(dataFrustracao(p))}</div>
+                          <div className="text-legenda mono text-dim2 font-normal">baixa {diaMes(dataFrustracao(p))}</div>
                         )}
                       </td>
                       <td className="px-3 lg:px-5 py-4 lg:py-4">
-                        <div className="text-tx text-[12.5px] truncate max-w-[220px]">{p.cliente ?? '—'}</div>
-                        <div className="text-[10px] mono text-dim2">
+                        <div className="text-tx text-legenda truncate max-w-[220px]">{p.cliente ?? '—'}</div>
+                        <div className="text-legenda mono text-dim2">
                           {p.internal_id != null && <b className="text-dim">#{p.internal_id} · </b>}
                           {p.id}
                         </div>
                       </td>
                       <td className="px-3 lg:px-5 py-4 lg:py-4">
-                        <span className="text-[10.5px] border rounded-full px-2 py-0.5 whitespace-nowrap text-red border-red/40 bg-red/10">
+                        <span className="text-legenda border rounded-full px-2 py-0.5 whitespace-nowrap text-red border-red/40 bg-red/10">
                           {rotuloMotivo[motivoFrustracao(p)]}
                         </span>
-                        {p.passou_correios && <div className="text-[10px] text-dim2 mt-1">dos Correios</div>}
+                        {p.passou_correios && <div className="text-legenda text-dim2 mt-1">dos Correios</div>}
                       </td>
                       <td className="px-3 lg:px-5 py-4 lg:py-4 text-dim">{planoCurto(p.produto_plano)}</td>
                       <td className="px-3 lg:px-5 py-4 lg:py-4 text-right text-dim mono">{formatBRL(reaisToCents(Number(p.valor) || 0))}</td>
@@ -181,10 +181,10 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
                           </div>
                         ) : (
                           <div>
-                            <span className={`mono font-bold ${semCusto ? 'text-dim' : ajustado ? 'text-yel' : 'text-red'}`}>
+                            <span className={`mono font-semibold ${semCusto ? 'text-dim' : ajustado ? 'text-yel' : 'text-red'}`}>
                               {formatBRL(reaisToCents(perda))}
                             </span>
-                            <div className="text-[10px] text-dim2 mt-0.5">
+                            <div className="text-legenda text-dim2 mt-0.5">
                               {semCusto
                                 ? 'sem custo — não saiu ou a cliente pagou o frete'
                                 : ajustado
@@ -194,7 +194,7 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
                             {/* As mesmas etiquetas do BlueSales: "Cancelado c/ Custo"
                                 (a cliente não pagou o frete) e "s/ Custo" (não saiu,
                                 ou a cliente pagou ida e volta → perda zero). */}
-                            <div className="inline-flex mt-2 rounded-full border border-line2 overflow-hidden text-[10px]">
+                            <div className="inline-flex mt-2 rounded-full border border-line2 overflow-hidden text-legenda">
                               <button
                                 onClick={() => definirPerdaPedido(p.id, null)}
                                 title="Cancelado com custo: a cliente não pagou o frete"
@@ -268,21 +268,21 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
               <div key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 lg:px-5 py-3 border-t border-line first:border-t-0">
                 <span className="text-tx font-medium w-[46px]">{diaMes(p.data)}</span>
                 <div className="min-w-0 flex-1 basis-[200px]">
-                  <div className="text-tx text-[12.5px] truncate">{p.cliente ?? '—'}</div>
-                  <div className="text-[10px] mono text-dim2">#{p.internal_id ?? '—'} · {rotuloMotivo[motivoFrustracao(p)]}</div>
+                  <div className="text-tx text-legenda truncate">{p.cliente ?? '—'}</div>
+                  <div className="text-legenda mono text-dim2">#{p.internal_id ?? '—'} · {rotuloMotivo[motivoFrustracao(p)]}</div>
                 </div>
-                <span className="text-[11px] text-dim2">
+                <span className="text-legenda text-dim2">
                   {p.perda_real != null
                     ? 'marcado s/ custo'
                     : /recus/i.test(p.status ?? '')
                       ? 'recusado'
                       : 'não saiu para entrega'}
                 </span>
-                <span className="mono text-[12px] text-dim w-[84px] text-right">{formatBRL(reaisToCents(Number(p.valor) || 0))}</span>
+                <span className="mono text-legenda text-dim w-[84px] text-right">{formatBRL(reaisToCents(Number(p.valor) || 0))}</span>
                 <button
                   onClick={() => definirPerdaPedido(p.id, freteDoPedido(p))}
                   title="Teve custo: entra no P&L perdendo o frete"
-                  className="text-[11px] font-semibold rounded-full border border-line2 px-3 py-1 text-dim hover:text-tx"
+                  className="text-legenda font-semibold rounded-full border border-line2 px-3 py-1 text-dim hover:text-tx"
                 >
                   c/ custo (frete)
                 </button>
@@ -294,7 +294,7 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
 
       <div className="flex items-start gap-3 rounded-xl border border-line2 bg-card2 px-4 py-3">
         <TriangleAlert size={16} className="text-yel shrink-0 mt-0.5" />
-        <p className="m-0 text-[12.5px] text-dim leading-relaxed">
+        <p className="m-0 text-legenda text-dim leading-relaxed">
           As regras de custo são as do BlueSales: <b className="text-dim">frete + produto</b> quando a mercadoria não volta
           (roubo, perdido, apreendido, perda de cobrança); <b className="text-dim">só o frete</b> no devolvido, voltando,
           aguardando devolução e frustrado antigo já postado; <b className="text-dim">frete de ida e de volta</b>{' '}

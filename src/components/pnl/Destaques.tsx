@@ -33,7 +33,7 @@ const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 /** Selo "Hoje" / "7 dias" no canto dos cards. */
 function Selo({ children }: { children: string }) {
   return (
-    <span className="text-[10.5px] font-bold text-tx2 border border-line2 bg-card2 rounded-full px-2 py-1 whitespace-nowrap">
+    <span className="text-legenda font-semibold text-tx2 border border-line2 bg-card2 rounded-full px-2 py-1 whitespace-nowrap">
       {children}
     </span>
   );
@@ -51,8 +51,8 @@ function Cabecalho({ Icon, cor, rotulo, sub, selo }: { Icon: LucideIcon; cor: st
           <Icon size={17} strokeWidth={2} />
         </span>
         <div className="min-w-0">
-          <div className="text-[10.5px] font-bold tracking-wide uppercase text-dim truncate">{rotulo}</div>
-          <div className="text-[12px] text-dim2 truncate">{sub}</div>
+          <div className="text-legenda font-semibold tracking-wide uppercase text-dim truncate">{rotulo}</div>
+          <div className="text-legenda text-dim2 truncate">{sub}</div>
         </div>
       </div>
       <Selo>{selo}</Selo>
@@ -84,16 +84,16 @@ function Variacao({
   return (
     <div className="flex items-center gap-3 mt-2">
       {v === null ? (
-        <span className="text-[12px] font-bold text-dim2">—</span>
+        <span className="text-legenda font-semibold text-dim2">—</span>
       ) : (
-        <span className={`inline-flex items-center gap-0.5 text-[13px] font-extrabold ${cor}`}>
+        <span className={`inline-flex items-center gap-0.5 text-corpo font-semibold ${cor}`}>
           <Seta size={15} strokeWidth={2.5} />
           {formatPercent(Math.abs(v)).replace(',0%', '%')}
         </span>
       )}
       <span className="leading-tight">
-        <span className="block text-[10.5px] text-dim2">{rotulo}</span>
-        <span className="block mono text-[11px] font-bold text-tx2">{formatBRL(anterior)}</span>
+        <span className="block text-legenda text-dim2">{rotulo}</span>
+        <span className="block mono text-legenda font-semibold text-tx2">{formatBRL(anterior)}</span>
       </span>
     </div>
   );
@@ -128,7 +128,7 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
     return (
       <div className="mt-4 rounded-xl border border-line2 bg-card2 px-3 py-3 flex items-center gap-2">
         <Target size={15} className="text-grn shrink-0" />
-        <span className="text-[12px] font-semibold text-tx shrink-0">Meta diária</span>
+        <span className="text-legenda font-semibold text-tx shrink-0">Meta diária</span>
         <div className="flex-1 min-w-0">
           <MoneyInput cents={rascunho} onChange={setRascunho} autoFocus />
         </div>
@@ -149,7 +149,7 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
           setRascunho(0);
           setEditando(true);
         }}
-        className="mt-4 rounded-xl border border-dashed border-line2 px-3 py-3 flex items-center justify-center gap-2 text-[12px] font-semibold text-dim hover:text-tx hover:border-grn/40 transition-colors"
+        className="mt-4 rounded-xl border border-dashed border-line2 px-3 py-3 flex items-center justify-center gap-2 text-legenda font-semibold text-dim hover:text-tx hover:border-grn/40 transition-colors"
       >
         <Target size={14} /> Definir meta diária
       </button>
@@ -171,15 +171,15 @@ function MetaDiaria({ aprovado, dias }: { aprovado: number; dias: number }) {
       {/* Duas linhas: em card estreito os valores não cabem ao lado da barra. */}
       <span className="flex-1 min-w-0">
         <span className="flex items-center justify-between gap-2">
-          <span className="text-[12px] font-bold text-tx whitespace-nowrap">
+          <span className="text-legenda font-semibold text-tx whitespace-nowrap">
             {rotulo} <Pencil size={11} className="inline text-dim2 opacity-0 group-hover:opacity-100 -mt-0.5" />
           </span>
-          <span className="text-[12px] font-extrabold text-grn shrink-0">{Math.round(pct * 100)}%</span>
+          <span className="text-legenda font-semibold text-grn shrink-0">{Math.round(pct * 100)}%</span>
         </span>
         <span className="block mt-2 h-[6px] rounded-full bg-trilha overflow-hidden">
           <span className="block h-full rounded-full bg-grn" style={{ width: `${pct * 100}%` }} />
         </span>
-        <span className="block mt-1 mono text-[10.5px] text-dim2 truncate">
+        <span className="block mt-1 mono text-legenda text-dim2 truncate">
           {formatBRL(aprovado)} de {formatBRL(alvo)}
         </span>
       </span>
@@ -236,14 +236,14 @@ export function Destaques({
           sub={`${pnl.qtd_agendados} agendamento${pnl.qtd_agendados === 1 ? '' : 's'}`}
           selo={selo}
         />
-        <div className="mono text-[30px] lg:text-[36px] font-extrabold tracking-tight leading-none mt-5 text-gold2 truncate">
+        <div className="mono text-destaque lg:text-destaque font-semibold tracking-tight leading-none mt-5 text-gold2 truncate">
           {formatBRL(pnl.valor_agendado)}
         </div>
         <Variacao atual={pnl.valor_agendado} anterior={antes.valor_agendado} maiorEhMelhor rotulo={comparar} />
         <div className="mt-auto pt-4 -mx-1">
           <AreaTendencia dados={pontos('agendado')} cor={HEX.ouro} id="tend-agendado" altura={150} />
         </div>
-        <div className="text-right text-[10.5px] text-dim2 mt-1">{legenda}</div>
+        <div className="text-right text-legenda text-dim2 mt-1">{legenda}</div>
       </Card>
 
       {/* ── Pagamentos Aprovados ── */}
@@ -255,14 +255,14 @@ export function Destaques({
           sub={`${pnl.qtd_pagamentos} pagamento${pnl.qtd_pagamentos === 1 ? '' : 's'} aprovado${pnl.qtd_pagamentos === 1 ? '' : 's'}`}
           selo={selo}
         />
-        <div className="mono text-[30px] lg:text-[36px] font-extrabold tracking-tight leading-none mt-5 text-grn truncate">
+        <div className="mono text-destaque lg:text-destaque font-semibold tracking-tight leading-none mt-5 text-grn truncate">
           {formatBRL(pnl.receita_aprovada)}
         </div>
         <Variacao atual={pnl.receita_aprovada} anterior={antes.receita_aprovada} maiorEhMelhor rotulo={comparar} />
         <div className="mt-auto pt-4 -mx-1">
           <AreaTendencia dados={pontos('aprovado')} cor={HEX.verde} id="tend-aprovado" altura={110} />
         </div>
-        <div className="text-right text-[10.5px] text-dim2 mt-1">{legenda}</div>
+        <div className="text-right text-legenda text-dim2 mt-1">{legenda}</div>
         <MetaDiaria aprovado={pnl.receita_aprovada} dias={dias} />
       </Card>
 
@@ -278,7 +278,7 @@ export function Destaques({
           />
           <div className="flex items-end justify-between gap-3 mt-auto pt-5">
             <div className="min-w-0">
-              <div className="mono text-[24px] lg:text-[26px] font-extrabold tracking-tight leading-none text-red truncate">
+              <div className="mono text-numero lg:text-destaque font-semibold tracking-tight leading-none text-red truncate">
                 {formatBRL(pnl.investimento_ads)}
               </div>
               <Variacao atual={pnl.investimento_ads} anterior={antes.investimento_ads} maiorEhMelhor={false} rotulo={comparar} />
@@ -300,7 +300,7 @@ export function Destaques({
           <div className="flex items-end justify-between gap-3 mt-auto pt-5">
             <div className="min-w-0">
               <div
-                className={`mono text-[24px] lg:text-[26px] font-extrabold tracking-tight leading-none truncate ${lucroPositivo ? 'text-grn' : 'text-red'}`}
+                className={`mono text-numero lg:text-destaque font-semibold tracking-tight leading-none truncate ${lucroPositivo ? 'text-grn' : 'text-red'}`}
               >
                 {formatBRL(pnl.lucro_sem_variaveis)}
               </div>

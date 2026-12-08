@@ -109,10 +109,10 @@ export function ConferenciaExport() {
           <div className="flex items-center gap-3">
             {estado.fase === 'lendo' ? <Loader2 size={18} className="text-gold animate-spin shrink-0" /> : <FileUp size={18} className="text-gold shrink-0" />}
             <div className="min-w-0">
-              <div className="text-[13px] font-bold text-tx">
+              <div className="text-corpo font-semibold text-tx">
                 {estado.fase === 'lendo' ? 'Conferindo pedido por pedido…' : 'Conferir com o export do BlueSales'}
               </div>
-              <div className="text-[11.5px] text-dim mt-0.5 leading-relaxed">
+              <div className="text-legenda text-dim mt-0.5 leading-relaxed">
                 No BlueSales: <b className="text-tx2">Pedidos → exportar "todas as etapas"</b> do período. Arraste o arquivo aqui
                 ou clique para escolher. A dashboard mostra o que está diferente e acerta com um clique. O arquivo é lido só
                 neste navegador — nenhum dado de cliente é gravado.
@@ -120,7 +120,7 @@ export function ConferenciaExport() {
             </div>
           </div>
         </button>
-        {estado.fase === 'erro' && <div className="text-[12px] text-red">{estado.texto}</div>}
+        {estado.fase === 'erro' && <div className="text-legenda text-red">{estado.texto}</div>}
       </div>
     );
   }
@@ -134,15 +134,15 @@ export function ConferenciaExport() {
       {escolher}
       <div className="px-4 py-3 border-b border-line flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[13px] font-bold text-tx">
+          <div className="text-corpo font-semibold text-tx">
             Export do BlueSales · {diaMes(conf.periodo.inicio)} a {diaMes(conf.periodo.fim)}
           </div>
-          <div className="text-[10.5px] text-dim2 truncate">{estado.arquivo}</div>
+          <div className="text-legenda text-dim2 truncate">{estado.arquivo}</div>
         </div>
         <button
           type="button"
           onClick={() => setEstado({ fase: 'vazio' })}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[11.5px] font-semibold text-dim border border-line2 hover:text-tx"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-legenda font-semibold text-dim border border-line2 hover:text-tx"
         >
           <RotateCcw size={12} /> Outro arquivo
         </button>
@@ -157,7 +157,7 @@ export function ConferenciaExport() {
 
       <div className="p-4 flex flex-col gap-3">
         {estado.fase === 'feito' ? (
-          <div className="flex items-start gap-2 text-[12.5px] text-grn">
+          <div className="flex items-start gap-2 text-legenda text-grn">
             <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
             <span>
               Pronto: {n} correç{n === 1 ? 'ão gravada' : 'ões gravadas'}.{' '}
@@ -165,7 +165,7 @@ export function ConferenciaExport() {
             </span>
           </div>
         ) : n === 0 ? (
-          <div className="flex items-start gap-2 text-[12.5px] text-grn">
+          <div className="flex items-start gap-2 text-legenda text-grn">
             <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
             <span>Nada para corrigir: os pedidos do período estão iguais ao export.</span>
           </div>
@@ -176,7 +176,7 @@ export function ConferenciaExport() {
               type="button"
               onClick={aplicar}
               disabled={estado.fase === 'aplicando'}
-              className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-bold text-[#15120a] bg-gold disabled:opacity-60"
+              className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold disabled:opacity-60"
             >
               {estado.fase === 'aplicando' && <Loader2 size={14} className="animate-spin" />}
               Corrigir {n} pedido{n === 1 ? '' : 's'}
@@ -193,9 +193,9 @@ export function ConferenciaExport() {
 function Total({ rotulo, t, destaque }: { rotulo: string; t: { qtd: number; valor: number }; destaque?: boolean }) {
   return (
     <div className="px-3 py-3 min-w-0">
-      <div className="text-[10px] text-dim font-medium leading-tight">{rotulo}</div>
-      <div className={`mono text-[13px] lg:text-[15px] font-extrabold truncate ${destaque ? 'text-gold2' : 'text-tx'}`}>{brl(t.valor)}</div>
-      <div className="text-[10px] text-dim2">
+      <div className="text-legenda text-dim font-medium leading-tight">{rotulo}</div>
+      <div className={`mono text-corpo lg:text-titulo font-semibold truncate ${destaque ? 'text-gold2' : 'text-tx'}`}>{brl(t.valor)}</div>
+      <div className="text-legenda text-dim2">
         {t.qtd} venda{t.qtd === 1 ? '' : 's'}
       </div>
     </div>
@@ -206,13 +206,13 @@ function Grupo({ titulo, nota, itens }: { titulo: string; nota: string; itens: {
   if (!itens.length) return null;
   return (
     <div>
-      <div className="text-[11.5px] font-bold text-tx">
+      <div className="text-legenda font-semibold text-tx">
         {titulo} <span className="text-dim2 font-normal">· {itens.length}</span>
       </div>
-      <div className="text-[10.5px] text-dim2 mb-1">{nota}</div>
+      <div className="text-legenda text-dim2 mb-1">{nota}</div>
       <div className="flex flex-col divide-y divide-line/70 rounded-lg border border-line bg-card">
         {itens.map((i) => (
-          <div key={i.chave} className="flex items-center justify-between gap-3 px-3 py-2 text-[12px]">
+          <div key={i.chave} className="flex items-center justify-between gap-3 px-3 py-2 text-legenda">
             <span className="mono text-tx2 min-w-0 truncate">{i.esquerda}</span>
             <span className="mono text-dim shrink-0">{i.direita}</span>
           </div>
@@ -257,7 +257,7 @@ function ListaAvisos({ avisos }: { avisos: Aviso[] }) {
   const daqui = (p: Pedido, direita: string) => ({ chave: p.id, esquerda: `${numero(p)} · ${diaMes(p.data)}`, direita });
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-yel/40 bg-yel/10 p-3">
-      <div className="flex items-center gap-2 text-[12px] font-bold text-yel">
+      <div className="flex items-center gap-2 text-legenda font-semibold text-yel">
         <TriangleAlert size={14} /> Não mexi — confira se precisar
       </div>
       <Grupo

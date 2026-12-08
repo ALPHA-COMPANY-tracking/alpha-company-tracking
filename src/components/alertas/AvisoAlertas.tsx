@@ -45,23 +45,23 @@ export function AvisoAlertas({
         <div className="flex items-center gap-3">
           <ShieldAlert size={18} className={temRoubo ? 'text-red' : 'text-yel'} />
           <div>
-            <div className="text-[14px] font-bold text-tx">
+            <div className="text-corpo font-semibold text-tx">
               {novos.length} {novos.length === 1 ? 'pedido com alerta de cliente' : 'pedidos com alerta de cliente'}
             </div>
-            <div className="text-[11.5px] text-dim">Conferido sozinho quando o pedido chegou do BlueSales — confirme antes de enviar</div>
+            <div className="text-legenda text-dim">Conferido sozinho quando o pedido chegou do BlueSales — confirme antes de enviar</div>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => onVisto(novos.map(({ a }) => a.id))}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-semibold text-dim hover:text-tx border border-line2"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-legenda font-semibold text-dim hover:text-tx border border-line2"
           >
             <Check size={13} /> Marcar todos como vistos
           </button>
           {onVerTodos && (
             <button
               onClick={onVerTodos}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-[12px] font-semibold text-gold2 hover:text-gold"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-legenda font-semibold text-gold2 hover:text-gold"
             >
               Ver todos <ChevronRight size={14} />
             </button>
@@ -73,8 +73,8 @@ export function AvisoAlertas({
           <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 lg:px-5 py-3 border-t border-line first:border-t-0">
             <EtiquetaAlerta nivel={a.nivel} />
             <div className="min-w-0 flex-1 basis-[240px]">
-              <div className="text-[13px] font-semibold text-tx truncate">{p?.cliente || `Pedido #${a.pedido_numero ?? '—'}`}</div>
-              <div className="text-[11px] text-dim2 leading-snug">
+              <div className="text-corpo font-semibold text-tx truncate">{p?.cliente || `Pedido #${a.pedido_numero ?? '—'}`}</div>
+              <div className="text-legenda text-dim2 leading-snug">
                 #{a.pedido_numero ?? '—'}
                 {p && ` · ${formatDiaMes(p.data)} · ${p.vendedor || 'sem vendedor'}`}
                 {a.texto && ` · ${a.texto}`}
@@ -82,14 +82,14 @@ export function AvisoAlertas({
             </div>
             <button
               onClick={() => onVisto([a.id])}
-              className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[11.5px] font-semibold text-dim hover:text-tx border border-line2"
+              className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-lg text-legenda font-semibold text-dim hover:text-tx border border-line2"
             >
               <Check size={12} /> Visto
             </button>
           </div>
         ))}
         {novos.length > limite && (
-          <button onClick={onVerTodos} className="w-full py-3 border-t border-line text-[12px] font-semibold text-gold2 hover:text-gold">
+          <button onClick={onVerTodos} className="w-full py-3 border-t border-line text-legenda font-semibold text-gold2 hover:text-gold">
             Mais {novos.length - MAX} na tela Alerta de Clientes
           </button>
         )}

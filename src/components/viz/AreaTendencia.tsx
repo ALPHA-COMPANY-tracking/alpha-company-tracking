@@ -44,7 +44,7 @@ export function AreaTendencia({
         {eixo && (
           <XAxis
             dataKey="rotulo"
-            tick={{ fill: HEX.eixo, fontSize: 10 }}
+            tick={{ fill: HEX.eixo, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             interval="preserveStartEnd"
@@ -58,8 +58,8 @@ export function AreaTendencia({
             const p = payload[0].payload as PontoArea;
             return (
               <div className="rounded-lg border border-line2 bg-card2 px-3 py-2 shadow-lg">
-                <div className="text-[10px] text-dim2">{p.rotulo}</div>
-                <div className="mono text-[12px] font-bold text-tx">{p.exibir}</div>
+                <div className="text-legenda text-dim2">{p.rotulo}</div>
+                <div className="mono text-legenda font-semibold text-tx">{p.exibir}</div>
               </div>
             );
           }}

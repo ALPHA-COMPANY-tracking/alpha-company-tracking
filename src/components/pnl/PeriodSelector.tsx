@@ -16,7 +16,7 @@ export function PeriodSelector({
   return (
     <div className="flex items-center gap-2 lg:flex-wrap min-w-0">
       {/* No celular fica só o pontinho: o texto roubaria espaço dos períodos */}
-      <span className="inline-flex items-center gap-2 text-[11.5px] font-bold text-grn tracking-wide mr-0.5 shrink-0">
+      <span className="inline-flex items-center gap-2 text-legenda font-semibold text-grn tracking-wide mr-0.5 shrink-0">
         <span className="relative flex w-2 h-2">
           <span className="absolute inline-flex w-full h-full rounded-full bg-grn opacity-60 animate-ping" />
           <span className="relative inline-flex w-2 h-2 rounded-full bg-grn" />
@@ -31,7 +31,7 @@ export function PeriodSelector({
             <button
               key={p.id}
               onClick={() => onPreset(p.id)}
-              className={`inline-flex items-center gap-2 px-3 lg:px-4 py-2 lg:py-2 rounded-full text-[13px] lg:text-[13.5px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              className={`inline-flex items-center gap-2 px-3 lg:px-4 py-2 lg:py-2 rounded-full text-corpo lg:text-corpo font-semibold whitespace-nowrap shrink-0 transition-colors ${
                 ativo ? 'bg-tx text-bg' : 'text-dim hover:text-tx'
               }`}
             >
@@ -49,15 +49,15 @@ export function PeriodSelector({
             value={periodo.inicio}
             max={periodo.fim}
             onChange={(e) => onCustom({ ...periodo, inicio: e.target.value })}
-            className="bg-transparent text-[12.5px] text-tx outline-none "
+            className="bg-transparent text-legenda text-tx outline-none "
           />
-          <span className="text-dim2 text-xs">→</span>
+          <span className="text-dim2 text-legenda">→</span>
           <input
             type="date"
             value={periodo.fim}
             min={periodo.inicio}
             onChange={(e) => onCustom({ ...periodo, fim: e.target.value })}
-            className="bg-transparent text-[12.5px] text-tx outline-none "
+            className="bg-transparent text-legenda text-tx outline-none "
           />
         </div>
       )}

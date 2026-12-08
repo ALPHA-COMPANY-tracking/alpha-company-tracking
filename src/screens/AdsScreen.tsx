@@ -130,8 +130,8 @@ export function AdsScreen(_props: { periodo: Periodo }) {
   return (
     <div className="flex flex-col gap-5 w-full">
       <div>
-        <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Marketing</h1>
-        <p className="text-[13px] text-dim mt-0.5">
+        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Marketing</h1>
+        <p className="text-corpo text-dim mt-0.5">
           O gasto do Meta Ads entra sozinho (contas e taxas em Integração Facebook) · aqui você confere e lança os leads
         </p>
       </div>
@@ -142,22 +142,22 @@ export function AdsScreen(_props: { periodo: Periodo }) {
               linha só, como era. */}
           <div className="grid grid-cols-2 lg:flex lg:flex-wrap lg:items-end gap-3 lg:gap-3">
             <label className="block col-span-2 lg:col-span-1">
-              <span className="block text-[11px] text-dim2 font-medium mb-2">Data</span>
+              <span className="block text-legenda text-dim2 font-medium mb-2">Data</span>
               <input
                 type="date"
                 value={data}
                 onChange={(e) => selecionarData(e.target.value)}
-                className="w-full lg:w-auto bg-card2 border border-line2 rounded-lg px-3 py-3 text-[13px] text-tx outline-none focus:border-gold/40"
+                className="w-full lg:w-auto bg-card2 border border-line2 rounded-lg px-3 py-3 text-corpo text-tx outline-none focus:border-gold/40"
               />
             </label>
 
             <label className="block lg:w-[160px]">
-              <span className="block text-[11px] text-dim2 font-medium mb-2">Investimento (R$)</span>
+              <span className="block text-legenda text-dim2 font-medium mb-2">Investimento (R$)</span>
               <MoneyInput cents={cents} onChange={(c) => { setCents(c); setSalvo(false); }} />
             </label>
 
             <label className="block lg:w-[110px]">
-              <span className="block text-[11px] text-dim2 font-medium mb-2">Leads</span>
+              <span className="block text-legenda text-dim2 font-medium mb-2">Leads</span>
               <input
                 type="number"
                 min={0}
@@ -165,13 +165,13 @@ export function AdsScreen(_props: { periodo: Periodo }) {
                 value={leads || ''}
                 placeholder="0"
                 onChange={(e) => { setLeads(Math.max(0, Math.floor(Number(e.target.value) || 0))); setSalvo(false); }}
-                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-[13px] text-tx outline-none focus:border-gold/40"
+                className="w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-corpo text-tx outline-none focus:border-gold/40"
               />
             </label>
 
             <button
               onClick={salvar}
-              className={`col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-[13px] font-semibold transition-colors ${
+              className={`col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-corpo font-semibold transition-colors ${
                 salvo ? 'bg-grn/10 text-grn border border-grn/40' : 'bg-white text-bg active:bg-white/90'
               }`}
             >
@@ -179,7 +179,7 @@ export function AdsScreen(_props: { periodo: Periodo }) {
             </button>
           </div>
 
-          <p className="text-[12px] text-dim2 mt-4 leading-relaxed">
+          <p className="text-legenda text-dim2 mt-4 leading-relaxed">
             {metaDisponivel ? (
               <>
                 Desde 15/09 o gasto vem do <b className="text-dim">Meta automaticamente</b> — um valor digitado nesses dias é
@@ -196,12 +196,12 @@ export function AdsScreen(_props: { periodo: Periodo }) {
 
       <Panel title="Histórico de Métricas" hint={`este mês: ${formatBRL(reaisToCents(totalMes))} em anúncios`}>
         {avisoDolar && (
-          <div className="mx-3 lg:mx-5 mt-3 rounded-lg border border-line2 bg-card2 px-4 py-3 text-[12px] text-dim">{avisoDolar}</div>
+          <div className="mx-3 lg:mx-5 mt-3 rounded-lg border border-line2 bg-card2 px-4 py-3 text-legenda text-dim">{avisoDolar}</div>
         )}
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px] min-w-[680px]">
+          <table className="w-full text-corpo min-w-[680px]">
             <thead>
-              <tr className="text-dim2 text-[11px] uppercase tracking-wide">
+              <tr className="text-dim2 text-legenda uppercase tracking-wide">
                 <th className="text-left font-semibold px-3 lg:px-5 py-3">Data</th>
                 <th className="text-left font-semibold px-3 lg:px-5 py-3">Origem</th>
                 <th className="text-right font-semibold px-3 lg:px-5 py-3">Dólar</th>
@@ -221,10 +221,10 @@ export function AdsScreen(_props: { periodo: Periodo }) {
                     <td className="px-3 lg:px-5 py-4 lg:py-4 text-tx font-medium">{formatData(d.data)}</td>
                     <td className="px-3 lg:px-5 py-4 lg:py-4">
                       {d.ads_origem === 'meta' ? (
-                        <span className="inline-flex items-center gap-2 text-grn text-[12.5px]">
+                        <span className="inline-flex items-center gap-2 text-grn text-legenda">
                           <Zap size={12} /> Meta Ads · automático
                           {d.ads_detalhe?.some((p) => p.moeda !== 'BRL') && (
-                            <span className="text-dim2 mono text-[10.5px]">
+                            <span className="text-dim2 mono text-legenda">
                               {d.ads_detalhe
                                 .filter((p) => p.moeda !== 'BRL')
                                 .map((p) => `${p.moeda} ${p.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} × ${p.cotacao.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`)
@@ -298,7 +298,7 @@ function CelulaDolar(p: {
   const valido = v > 0 && v <= 50;
   if (p.gravando) {
     return (
-      <span className="inline-flex items-center gap-2 text-dim text-[12px]">
+      <span className="inline-flex items-center gap-2 text-dim text-legenda">
         <Loader2 size={13} className="animate-spin" /> refazendo o dia…
       </span>
     );
@@ -306,7 +306,7 @@ function CelulaDolar(p: {
   if (p.editando) {
     return (
       <span className="inline-flex items-center gap-1">
-        <span className="text-dim2 text-[12px]">R$</span>
+        <span className="text-dim2 text-legenda">R$</span>
         <input
           autoFocus
           value={p.rascunho}
@@ -317,7 +317,7 @@ function CelulaDolar(p: {
           }}
           inputMode="decimal"
           aria-label={`Dólar de ${p.dia}`}
-          className="w-[72px] bg-card2 border border-gold/40 rounded-lg px-2 py-1 text-[12.5px] text-tx mono text-right outline-none"
+          className="w-[72px] bg-card2 border border-gold/40 rounded-lg px-2 py-1 text-legenda text-tx mono text-right outline-none"
         />
         <button
           onClick={() => valido && p.onSalvar(v)}
@@ -336,11 +336,11 @@ function CelulaDolar(p: {
   return (
     <span className="inline-flex items-center gap-1">
       {p.doDia && (
-        <span className="text-[9.5px] uppercase tracking-wide font-bold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-2 py-0.5">
+        <span className="text-legenda uppercase tracking-wide font-semibold text-gold2 border border-gold/40 bg-gold/10 rounded-full px-2 py-0.5">
           do dia
         </span>
       )}
-      <span className="mono text-tx2 text-[12.5px]">R$ {numBR(p.dolar)}</span>
+      <span className="mono text-tx2 text-legenda">R$ {numBR(p.dolar)}</span>
       <button
         onClick={() => p.onEditar(p.dolar!)}
         disabled={!p.livre}

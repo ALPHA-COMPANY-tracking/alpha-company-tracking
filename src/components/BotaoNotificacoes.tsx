@@ -104,11 +104,11 @@ export function BotaoNotificacoes({
         {/* O teste só faz sentido depois de ativar */}
         {ligado && <ItemMenu Icon={Send} rotulo="Notificação teste" onClick={testar} desabilitado={ocupado} />}
         {recado && (
-          <span className="px-1 pb-1 text-[11px] text-grn flex items-center gap-1">
+          <span className="px-1 pb-1 text-legenda text-grn flex items-center gap-1">
             <Check size={12} /> {recado}
           </span>
         )}
-        {erro && <span className="px-1 pb-1 text-[11px] text-red">{erro}</span>}
+        {erro && <span className="px-1 pb-1 text-legenda text-red">{erro}</span>}
       </>
     );
   }
@@ -135,14 +135,14 @@ export function BotaoNotificacoes({
             <button
               onClick={testar}
               disabled={ocupado}
-              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-tx active:bg-hover disabled:opacity-60"
+              className="w-full flex items-center gap-3 px-4 py-3 text-corpo text-tx active:bg-hover disabled:opacity-60"
             >
               <Send size={15} className="text-gold" /> Notificação teste
             </button>
             <button
               onClick={alternar}
               disabled={ocupado}
-              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-dim border-t border-line active:bg-hover disabled:opacity-60"
+              className="w-full flex items-center gap-3 px-4 py-3 text-corpo text-dim border-t border-line active:bg-hover disabled:opacity-60"
             >
               <X size={15} /> Desativar notificações
             </button>
@@ -152,7 +152,7 @@ export function BotaoNotificacoes({
         {/* Resultado do teste, flutuando abaixo do botão */}
         {(recado || erro) && (
           <div
-            className={`absolute ${flutua} z-50 w-[220px] rounded-lg border px-3 py-2 text-[11.5px] shadow-xl ${
+            className={`absolute ${flutua} z-50 w-[220px] rounded-lg border px-3 py-2 text-legenda shadow-xl ${
               erro ? 'border-red/40 bg-card text-red' : 'border-grn/40 bg-card text-grn'
             }`}
           >
@@ -170,7 +170,7 @@ export function BotaoNotificacoes({
         onClick={alternar}
         disabled={ocupado || bloqueado}
         title={titulo}
-        className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12.5px] font-semibold border transition-colors disabled:opacity-60 ${
+        className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-legenda font-semibold border transition-colors disabled:opacity-60 ${
           ligado ? 'border-gold/40 text-gold bg-gold/10' : 'border-line2 text-dim hover:text-tx'
         }`}
       >
@@ -181,15 +181,15 @@ export function BotaoNotificacoes({
         <button
           onClick={testar}
           disabled={ocupado}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] text-dim border border-line2 hover:text-tx disabled:opacity-60"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-legenda text-dim border border-line2 hover:text-tx disabled:opacity-60"
         >
           <Send size={14} /> Notificação teste
         </button>
       )}
-      {recado && <span className="text-[11px] text-grn">{recado}</span>}
-      {erro && <span className="text-[11px] text-red">{erro}</span>}
+      {recado && <span className="text-legenda text-grn">{recado}</span>}
+      {erro && <span className="text-legenda text-red">{erro}</span>}
       {bloqueado && (
-        <span className="text-[11px] text-dim2">Libere nas configurações do navegador para este site.</span>
+        <span className="text-legenda text-dim2">Libere nas configurações do navegador para este site.</span>
       )}
     </div>
   );

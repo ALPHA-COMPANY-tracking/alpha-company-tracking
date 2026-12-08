@@ -34,9 +34,9 @@ export function LogoMark({ size = 40, className = '' }: { size?: number; classNa
 export function Wordmark({ className = '', sub = true }: { className?: string; sub?: boolean }) {
   return (
     <span className={`leading-none ${className}`}>
-      <span className="block text-gold font-extrabold tracking-wide text-[15px]">AJ ALPHA COMPANY</span>
+      <span className="block text-gold font-semibold tracking-wide text-titulo">AJ ALPHA COMPANY</span>
       {sub && (
-        <span className="block text-gold3/80 text-[9px] tracking-wide font-semibold mt-1">AFTER PAY</span>
+        <span className="block text-gold3/80 text-legenda tracking-wide font-semibold mt-1">AFTER PAY</span>
       )}
     </span>
   );

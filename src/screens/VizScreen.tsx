@@ -101,19 +101,19 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
   return (
     <div className="flex flex-col gap-4 lg:gap-5 w-full">
       <div>
-        <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Indicadores da operação</h1>
-        <p className="text-[13px] text-dim mt-0.5">Custo por venda, retorno do anúncio, pagamento, frustração e lucro projetado · {faixa}</p>
+        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Indicadores da operação</h1>
+        <p className="text-corpo text-dim mt-0.5">Custo por venda, retorno do anúncio, pagamento, frustração e lucro projetado · {faixa}</p>
       </div>
 
       {/* Agendamentos do período + onde está cada pedido hoje */}
       <section className="relative overflow-hidden rounded-xl border border-gold/40 bg-gradient-to-br from-gold/[0.08] via-card to-card px-5 lg:px-7 py-5 lg:py-6">
         <div className="flex flex-col gap-5">
           <div className="shrink-0">
-            <div className="text-[11px] font-bold tracking-wide uppercase text-tx2">Agendamentos do período</div>
-            <div className="mono text-[32px] lg:text-[40px] font-extrabold text-gold2 tracking-tight leading-none mt-2">
+            <div className="text-legenda font-semibold tracking-wide uppercase text-tx2">Agendamentos do período</div>
+            <div className="mono text-destaque lg:text-destaque font-semibold text-gold2 tracking-tight leading-none mt-2">
               {formatBRL(ind.valor_agendado)}
             </div>
-            <div className="text-[12.5px] text-dim mt-2">
+            <div className="text-legenda text-dim mt-2">
               <b className="text-tx">{ind.qtd_agendados}</b> agendamento{ind.qtd_agendados === 1 ? '' : 's'} · ticket médio agendado{' '}
               <b className="text-tx mono">{formatBRL(ind.ticket_agendado)}</b>
             </div>
@@ -122,13 +122,13 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
             {blocos.map((b) => (
               <div key={b.id} className="min-w-0 rounded-xl border border-line bg-card px-3 py-3">
-                <div className="flex items-center gap-2 text-[11px] text-dim">
+                <div className="flex items-center gap-2 text-legenda text-dim">
                   <i className={`w-[8px] h-[8px] rounded inline-block shrink-0 ${b.cor}`} />
                   <span className="truncate">{b.nome}</span>
                 </div>
-                <div className={`mono text-[20px] lg:text-[22px] font-extrabold leading-tight mt-1 ${b.texto}`}>{b.qtd}</div>
-                <div className="mono text-[11.5px] font-semibold text-tx2">{formatBRL(b.valor)}</div>
-                <div className="text-[10px] text-dim2 truncate">{b.nota}</div>
+                <div className={`mono text-numero lg:text-numero font-semibold leading-tight mt-1 ${b.texto}`}>{b.qtd}</div>
+                <div className="mono text-legenda font-semibold text-tx2">{formatBRL(b.valor)}</div>
+                <div className="text-legenda text-dim2 truncate">{b.nota}</div>
               </div>
             ))}
           </div>
@@ -231,7 +231,7 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
               sinal="−"
             />
           </div>
-          <div className="px-5 py-3 border-t border-line text-[10.5px] text-dim2 leading-relaxed">
+          <div className="px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
             Fora da projeção: {sit.preparo.qtd} a enviar, {sit.negociacao.qtd} em negociação/jurídico,{' '}
             {sit.aguardando.qtd} entregues sem pagar e {sit.frustracao.qtd} em frustração.
           </div>
@@ -241,14 +241,14 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
             }`}
           >
             <div>
-              <div className={`text-[11px] font-bold tracking-wide uppercase ${pr.lucro_projetado >= 0 ? 'text-grn' : 'text-red'}`}>
+              <div className={`text-legenda font-semibold tracking-wide uppercase ${pr.lucro_projetado >= 0 ? 'text-grn' : 'text-red'}`}>
                 {pr.lucro_projetado >= 0 ? 'Lucro projetado' : 'Prejuízo projetado'}
               </div>
-              <div className="text-[11px] text-dim2 mt-1 max-w-[300px] leading-relaxed">
+              <div className="text-legenda text-dim2 mt-1 max-w-[300px] leading-relaxed">
                 Taxa de recebimento: dos {pr.base_taxa} pedidos que já se resolveram, {formatPercent(pr.taxa_recebimento)} pagaram.
               </div>
             </div>
-            <div className={`mono text-[26px] lg:text-[30px] font-extrabold tracking-tight shrink-0 ${pr.lucro_projetado >= 0 ? 'text-grn' : 'text-red'}`}>
+            <div className={`mono text-destaque lg:text-destaque font-semibold tracking-tight shrink-0 ${pr.lucro_projetado >= 0 ? 'text-grn' : 'text-red'}`}>
               {formatBRL(pr.lucro_projetado)}
             </div>
           </div>
@@ -260,34 +260,34 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
               valiam (preço do produto) e quanto saiu de fato do caixa. */}
           <div className="grid grid-cols-3 gap-2 p-4 border-b border-line">
             <div className="rounded-xl border border-red/40 bg-red/10 px-3 py-3 min-w-0">
-              <div className="text-[10.5px] text-dim">Por pedidos</div>
-              <div className="mono text-[22px] lg:text-[26px] font-extrabold text-red tracking-tight leading-tight mt-0.5">
+              <div className="text-legenda text-dim">Por pedidos</div>
+              <div className="mono text-numero lg:text-destaque font-semibold text-red tracking-tight leading-tight mt-0.5">
                 {formatPercent(ind.pct_frustracao)}
               </div>
-              <div className="text-[10.5px] text-dim2 leading-snug">
+              <div className="text-legenda text-dim2 leading-snug">
                 {sit.frustracao.qtd} de {ind.qtd_agendados} pedidos
               </div>
             </div>
             <div className="rounded-xl border border-red/40 bg-red/10 px-3 py-3 min-w-0">
-              <div className="text-[10.5px] text-dim">Por valor do produto</div>
-              <div className="mono text-[22px] lg:text-[26px] font-extrabold text-red tracking-tight leading-tight mt-0.5">
+              <div className="text-legenda text-dim">Por valor do produto</div>
+              <div className="mono text-numero lg:text-destaque font-semibold text-red tracking-tight leading-tight mt-0.5">
                 {formatPercent(ind.pct_frustracao_valor)}
               </div>
-              <div className="text-[10.5px] text-dim2 leading-snug">
+              <div className="text-legenda text-dim2 leading-snug">
                 {formatBRL(sit.frustracao.valor)} de {formatBRL(ind.valor_agendado)}
               </div>
             </div>
             <div className="rounded-xl border border-line bg-card2 px-3 py-3 min-w-0">
-              <div className="text-[10.5px] text-dim">Perda real</div>
-              <div className="mono text-[17px] lg:text-[20px] font-extrabold text-red tracking-tight leading-tight mt-1">
+              <div className="text-legenda text-dim">Perda real</div>
+              <div className="mono text-titulo lg:text-numero font-semibold text-red tracking-tight leading-tight mt-1">
                 {formatBRL(pr.perda_frustracao)}
               </div>
-              <div className="text-[10.5px] text-dim2 leading-snug">frete + produto que não voltou</div>
+              <div className="text-legenda text-dim2 leading-snug">frete + produto que não voltou</div>
             </div>
           </div>
           {/* Todos os motivos, sempre — zerado também é informação. */}
           <div className="divide-y divide-line">
-            <div className="px-5 py-2 grid grid-cols-[1fr_auto_auto] gap-x-4 text-[9.5px] uppercase tracking-wide font-bold text-dim2">
+            <div className="px-5 py-2 grid grid-cols-[1fr_auto_auto] gap-x-4 text-legenda uppercase tracking-wide font-semibold text-dim2">
               <span>Motivo</span>
               <span className="w-[62px] text-right">Pedidos</span>
               <span className="w-[62px] text-right">Valor</span>
@@ -301,10 +301,10 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
                 >
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2 min-w-0">
-                      <span className="text-[13px] text-tx">{f.rotulo}</span>
-                      <span className={`mono text-[12px] font-bold ${zerado ? 'text-dim2' : 'text-red'}`}>{f.qtd}</span>
+                      <span className="text-corpo text-tx">{f.rotulo}</span>
+                      <span className={`mono text-legenda font-semibold ${zerado ? 'text-dim2' : 'text-red'}`}>{f.qtd}</span>
                     </div>
-                    <div className="text-[10.5px] text-dim2 leading-snug">
+                    <div className="text-legenda text-dim2 leading-snug">
                       {zerado ? (
                         f.nota
                       ) : (
@@ -314,10 +314,10 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
                       )}
                     </div>
                   </div>
-                  <div className="w-[62px] text-right mono text-[13px] font-bold text-tx">
+                  <div className="w-[62px] text-right mono text-corpo font-semibold text-tx">
                     {formatPercent(ind.qtd_agendados ? f.qtd / ind.qtd_agendados : 0)}
                   </div>
-                  <div className="w-[62px] text-right mono text-[13px] font-bold text-tx">
+                  <div className="w-[62px] text-right mono text-corpo font-semibold text-tx">
                     {formatPercent(ind.valor_agendado ? f.valor / ind.valor_agendado : 0)}
                   </div>
                 </div>
@@ -326,16 +326,16 @@ export function VizScreen({ periodo }: { periodo: Periodo }) {
             {/* Recorte, não motivo: já está somado nas linhas acima. */}
             <div className="px-5 py-3 flex items-center justify-between gap-3 bg-card2">
               <div className="min-w-0">
-                <div className="text-[12.5px] text-tx">Desses, vieram da retirada nos Correios</div>
-                <div className="text-[10.5px] text-dim2">a cliente não buscou o pacote · já contados acima</div>
+                <div className="text-legenda text-tx">Desses, vieram da retirada nos Correios</div>
+                <div className="text-legenda text-dim2">a cliente não buscou o pacote · já contados acima</div>
               </div>
               <div className="text-right shrink-0">
-                <div className="mono text-[13px] font-bold text-tx">{ind.vieram_dos_correios.qtd}</div>
-                <div className="mono text-[10.5px] text-dim2">{formatBRL(ind.vieram_dos_correios.valor)}</div>
+                <div className="mono text-corpo font-semibold text-tx">{ind.vieram_dos_correios.qtd}</div>
+                <div className="mono text-legenda text-dim2">{formatBRL(ind.vieram_dos_correios.valor)}</div>
               </div>
             </div>
           </div>
-          <div className="px-5 py-3 border-t border-line flex items-start gap-2 text-[11px] text-dim2 leading-relaxed">
+          <div className="px-5 py-3 border-t border-line flex items-start gap-2 text-legenda text-dim2 leading-relaxed">
             <Wallet size={13} className="text-gold shrink-0 mt-0.5" />
             Conta os pedidos agendados no período. Em meses recentes ainda há pedidos a caminho — o percentual final
             aparece quando eles se resolvem.
@@ -352,13 +352,13 @@ function Linha({ rotulo, nota, cents, sinal }: { rotulo: string; nota: string; c
   return (
     <div className="px-5 py-3 flex items-center justify-between gap-3">
       <div className="min-w-0 flex items-start gap-3">
-        <span className="mono text-[13px] text-dim2 w-3 shrink-0 text-center">{sinal}</span>
+        <span className="mono text-corpo text-dim2 w-3 shrink-0 text-center">{sinal}</span>
         <div className="min-w-0">
-          <div className="text-[13px] text-tx">{rotulo}</div>
-          <div className="text-[10.5px] text-dim2 leading-snug">{nota}</div>
+          <div className="text-corpo text-tx">{rotulo}</div>
+          <div className="text-legenda text-dim2 leading-snug">{nota}</div>
         </div>
       </div>
-      <div className={`mono text-[13.5px] font-bold shrink-0 ${cor}`}>{formatBRL(cents)}</div>
+      <div className={`mono text-corpo font-semibold shrink-0 ${cor}`}>{formatBRL(cents)}</div>
     </div>
   );
 }

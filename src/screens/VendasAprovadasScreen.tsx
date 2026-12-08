@@ -76,8 +76,8 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
   return (
     <div className="flex flex-col gap-4 lg:gap-5 w-full">
       <div>
-        <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Vendas Aprovadas</h1>
-        <p className="text-[13px] text-dim mt-0.5">
+        <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Vendas Aprovadas</h1>
+        <p className="text-corpo text-dim mt-0.5">
           Tudo que foi pago no período, dia a dia: valor pago, dia do pagamento, forma de pagamento e atendente
         </p>
       </div>
@@ -105,16 +105,16 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
 
       {filtrados.length === 0 ? (
         <Panel>
-          <div className="px-5 py-12 text-center text-[13px] text-dim2">Nenhuma venda paga neste período.</div>
+          <div className="px-5 py-12 text-center text-corpo text-dim2">Nenhuma venda paga neste período.</div>
         </Panel>
       ) : (
         filtrados.map((d) => (
           <Panel key={d.data} title={diaDaSemana(d.data)} hint={`${d.pagamentos.length} ${d.pagamentos.length === 1 ? 'venda' : 'vendas'} · ${brl(d.total)}`}>
             <div className="overflow-x-auto">
               {/* Largura fixa: as colunas ficam alinhadas de um dia para o outro. */}
-              <table className="w-full table-fixed text-[13px] min-w-[335px]">
+              <table className="w-full table-fixed text-corpo min-w-[335px]">
                 <thead>
-                  <tr className="text-dim2 text-[11px] uppercase tracking-wide">
+                  <tr className="text-dim2 text-legenda uppercase tracking-wide">
                     <th className="text-left font-semibold px-3 lg:px-5 py-3">Cliente</th>
                     <th className="w-[96px] sm:w-[19%] text-left font-semibold px-2 lg:px-3 py-3">Atendente</th>
                     <th className="hidden sm:table-cell sm:w-[14%] text-left font-semibold px-3 py-3">Forma</th>
@@ -136,8 +136,8 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
                             <div className={`truncate ${p.cliente ? 'text-tx font-medium' : 'text-dim2 italic'}`}>
                               {p.cliente || 'Cliente sem nome'}
                             </div>
-                            <div className="text-[10px] mono mt-0.5">
-                              {p.internal_id != null && <span className="text-dim font-bold">#{p.internal_id}</span>}
+                            <div className="text-legenda mono mt-0.5">
+                              {p.internal_id != null && <span className="text-dim font-semibold">#{p.internal_id}</span>}
                               {/* No celular a forma vai aqui embaixo (a coluna some). */}
                               <span className="sm:hidden text-dim2"> · {rotuloMetodo(p.metodo_pagamento)}</span>
                             </div>
@@ -151,17 +151,17 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
                                 <MoneyInput cents={rascunho} onChange={setRascunho} autoFocus />
                               </div>
                             ) : (
-                              <div className="mono font-bold text-grn">{brl(valor)}</div>
+                              <div className="mono font-semibold text-grn">{brl(valor)}</div>
                             )}
                             {pg.parcela ? (
                               // Pagamento em partes: qual parcela e o total do pedido.
-                              <div className="text-[10px] text-dim2 mono">
+                              <div className="text-legenda text-dim2 mono">
                                 parcela {pg.parcela.n} de {pg.parcela.de} · total {brl(Number(p.valor) || 0)}
                               </div>
                             ) : (
                               /* Pagou diferente do agendado (desconto, juros, acerto da planilha). */
                               Math.abs(agendado - valor) >= 0.01 && (
-                                <div className="text-[10px] text-dim2 mono">
+                                <div className="text-legenda text-dim2 mono">
                                   agendado {brl(agendado)}
                                   {p.valor_manual && ' · corrigido'}
                                 </div>
@@ -222,7 +222,7 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
                           <tr className="bg-red/10">
                             <td colSpan={6} className="px-3 lg:px-5 py-3">
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                                <span className="text-[12.5px] text-tx flex-1 min-w-[220px]">
+                                <span className="text-legenda text-tx flex-1 min-w-[220px]">
                                   Tirar o pagamento de <b>{p.internal_id != null ? `#${p.internal_id}` : 'esta venda'}</b> ({brl(valor)})? Ele sai dos
                                   pagamentos e o pedido volta para a etapa de antes — a venda continua agendada.
                                 </span>
@@ -231,11 +231,11 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
                                     desfazerPagamento(p.id);
                                     setConfirmando(null);
                                   }}
-                                  className="px-3 py-1 rounded-lg text-[11.5px] font-semibold text-red border border-red/40 bg-red/10 hover:bg-red/10"
+                                  className="px-3 py-1 rounded-lg text-legenda font-semibold text-red border border-red/40 bg-red/10 hover:bg-red/10"
                                 >
                                   Tirar pagamento
                                 </button>
-                                <button onClick={() => setConfirmando(null)} className="px-3 py-1 rounded-lg text-[11.5px] text-dim2 hover:text-tx">
+                                <button onClick={() => setConfirmando(null)} className="px-3 py-1 rounded-lg text-legenda text-dim2 hover:text-tx">
                                   Não
                                 </button>
                               </div>
@@ -252,7 +252,7 @@ export function VendasAprovadasScreen({ periodo }: { periodo: Periodo }) {
         ))
       )}
 
-      <p className="text-[11.5px] text-dim2 leading-relaxed px-1">
+      <p className="text-legenda text-dim2 leading-relaxed px-1">
         Conta pela data do pagamento — a mesma regra da Receita Aprovada da Demonstração de Resultados, então os totais batem.
         O valor pago já vem com as correções da planilha de pagamentos. Venda excluída da plataforma não entra. Entrou valor
         diferente (boleto com juros, cartão parcelado)? O lápis corrige o valor pago, e o aviso do BlueSales não desfaz. Baixa
@@ -277,12 +277,12 @@ function Filtro({
   todos: string;
 }) {
   const classe = (sel: boolean) =>
-    `shrink-0 px-3 py-2 rounded-lg text-[12px] font-semibold border transition-colors ${
+    `shrink-0 px-3 py-2 rounded-lg text-legenda font-semibold border transition-colors ${
       sel ? 'bg-chip text-tx border-gold/40' : 'text-dim border-line2 hover:text-tx'
     }`;
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <span className="w-[68px] shrink-0 text-[11px] uppercase tracking-wide font-semibold text-dim2">{titulo}</span>
+      <span className="w-[68px] shrink-0 text-legenda uppercase tracking-wide font-semibold text-dim2">{titulo}</span>
       <div className="flex gap-2 overflow-x-auto no-scrollbar min-w-0">
         <button onClick={() => onEscolher(null)} className={classe(ativo == null)}>
           {todos}

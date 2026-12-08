@@ -228,7 +228,7 @@ export function PainelVendedor({
           <BotaoTemaCompacto />
           <button
             onClick={onLogout}
-            className="inline-flex items-center gap-2 px-3 h-9 rounded-lg border border-line2 text-[12.5px] text-dim hover:text-tx"
+            className="inline-flex items-center gap-2 px-3 h-9 rounded-lg border border-line2 text-legenda text-dim hover:text-tx"
           >
             <LogOut size={14} /> Sair
           </button>
@@ -237,15 +237,15 @@ export function PainelVendedor({
 
       <main className="max-w-[1100px] mx-auto px-3 lg:px-6 py-4 lg:py-6 flex flex-col gap-4 lg:gap-5">
         <div>
-          <h1 className="text-[21px] lg:text-[26px] font-extrabold text-tx tracking-tight">Olá, {nome}!</h1>
-          <p className="text-[13px] text-dim mt-0.5">Seus agendamentos, pagamentos e comissão</p>
+          <h1 className="text-numero lg:text-destaque font-semibold text-tx tracking-tight">Olá, {nome}!</h1>
+          <p className="text-corpo text-dim mt-0.5">Seus agendamentos, pagamentos e comissão</p>
         </div>
         <div className="overflow-x-auto -mx-3 px-3">
           <PeriodSelector preset={preset} periodo={periodo} onPreset={selecionarPreset} onCustom={definirPersonalizado} />
         </div>
 
         {erro && (
-          <div className="flex items-start gap-3 rounded-xl border border-yel/40 bg-yel/10 px-4 py-3 text-[12.5px] text-dim">
+          <div className="flex items-start gap-3 rounded-xl border border-yel/40 bg-yel/10 px-4 py-3 text-legenda text-dim">
             <TriangleAlert size={15} className="text-yel shrink-0 mt-0.5" />
             Não consegui carregar seus pedidos: {erro}
           </div>
@@ -263,7 +263,7 @@ export function PainelVendedor({
 
             {/* Sem a migração 0026: o resumo pelos pedidos em aberto. */}
             {registrados === null && emAlerta.length > 0 && (
-              <div className="flex items-start gap-3 rounded-xl border border-red/40 bg-red/10 px-4 py-3 text-[12.5px] text-dim leading-relaxed">
+              <div className="flex items-start gap-3 rounded-xl border border-red/40 bg-red/10 px-4 py-3 text-legenda text-dim leading-relaxed">
                 <ShieldAlert size={16} className="text-red shrink-0 mt-0.5" />
                 <span>
                   <b className="text-tx">
@@ -279,11 +279,11 @@ export function PainelVendedor({
             <div className="rounded-xl border border-gold/40 bg-gradient-to-br from-gold/[0.08] via-card to-card px-4 lg:px-6 py-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="text-[11px] font-bold tracking-wide uppercase text-tx2">Hoje você agendou</div>
-                  <div className="mono text-[28px] lg:text-[32px] font-extrabold text-gold2 leading-none mt-2">
+                  <div className="text-legenda font-semibold tracking-wide uppercase text-tx2">Hoje você agendou</div>
+                  <div className="mono text-destaque lg:text-destaque font-semibold text-gold2 leading-none mt-2">
                     {formatBRL(r.agendado_hoje.valor)}
                   </div>
-                  <div className="text-[12px] text-dim mt-1">
+                  <div className="text-legenda text-dim mt-1">
                     {r.agendado_hoje.qtd} pedido{r.agendado_hoje.qtd === 1 ? '' : 's'}
                     {meta > 0 && ` · meta ${formatBRL(meta)}`}
                   </div>
@@ -293,7 +293,7 @@ export function PainelVendedor({
                     <div className="w-[150px]">
                       <MoneyInput cents={metaRascunho} onChange={setMetaRascunho} />
                     </div>
-                    <button onClick={salvarMeta} className="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-[12.5px] font-semibold bg-white text-bg">
+                    <button onClick={salvarMeta} className="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-legenda font-semibold bg-white text-bg">
                       <Check size={14} /> Salvar
                     </button>
                   </div>
@@ -303,7 +303,7 @@ export function PainelVendedor({
                       setMetaRascunho(meta);
                       setEditandoMeta(true);
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-[12.5px] font-semibold border border-line2 text-tx hover:bg-hover"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-legenda font-semibold border border-line2 text-tx hover:bg-hover"
                   >
                     {meta > 0 ? <Pencil size={13} /> : <Target size={14} />}
                     {meta > 0 ? 'Mudar meta' : 'Definir meta do dia'}
@@ -318,7 +318,7 @@ export function PainelVendedor({
                       style={{ width: `${Math.max(2, pctMeta * 100)}%` }}
                     />
                   </div>
-                  <div className={`text-[11.5px] mt-2 ${pctMeta >= 1 ? 'text-grn font-semibold' : 'text-dim2'}`}>
+                  <div className={`text-legenda mt-2 ${pctMeta >= 1 ? 'text-grn font-semibold' : 'text-dim2'}`}>
                     {pctMeta >= 1
                       ? 'Meta batida!'
                       : `${formatPercent(pctMeta, 0)} da meta · faltam ${formatBRL(meta - r.agendado_hoje.valor)}`}
@@ -380,15 +380,15 @@ export function PainelVendedor({
                   ] as [Situacao, string, string][]
                 ).map(([id, rotulo, nota]) => (
                   <div key={id} className="rounded-xl border border-line bg-card2 px-3 py-3 min-w-0">
-                    <div className="text-[11px] text-dim truncate">{rotulo}</div>
-                    <div className="mono text-[20px] font-extrabold text-tx leading-tight mt-0.5">{r.situacao[id].qtd}</div>
-                    <div className="mono text-[11.5px] font-semibold text-tx2">{formatBRL(r.situacao[id].valor)}</div>
-                    <div className="text-[10px] text-dim2 truncate">{nota}</div>
+                    <div className="text-legenda text-dim truncate">{rotulo}</div>
+                    <div className="mono text-numero font-semibold text-tx leading-tight mt-0.5">{r.situacao[id].qtd}</div>
+                    <div className="mono text-legenda font-semibold text-tx2">{formatBRL(r.situacao[id].valor)}</div>
+                    <div className="text-legenda text-dim2 truncate">{nota}</div>
                   </div>
                 ))}
               </div>
               {r.comissao_em_rota > 0 && (
-                <div className="px-4 lg:px-5 pb-4 text-[12px] text-dim">
+                <div className="px-4 lg:px-5 pb-4 text-legenda text-dim">
                   Se os <b className="text-tx">{r.situacao.rota.qtd}</b> pedidos em rota forem pagos, você ganha mais{' '}
                   <b className="text-gold2 mono">{formatBRL(r.comissao_em_rota)}</b> de comissão.
                 </div>
@@ -407,12 +407,12 @@ export function PainelVendedor({
                       setLimite(40);
                     }}
                     placeholder="Buscar por nome do cliente ou #número"
-                    className="flex-1 min-w-0 bg-transparent outline-none text-[13px] text-tx placeholder:text-dim2"
+                    className="flex-1 min-w-0 bg-transparent outline-none text-corpo text-tx placeholder:text-dim2"
                   />
                 </label>
               </div>
               {lista.length === 0 ? (
-                <div className="px-5 py-10 text-center text-[13px] text-dim2">Nenhum pedido no período.</div>
+                <div className="px-5 py-10 text-center text-corpo text-dim2">Nenhum pedido no período.</div>
               ) : (
                 <div className="mt-2">
                   {lista.slice(0, limite).map((p) => {
@@ -420,20 +420,20 @@ export function PainelVendedor({
                     return (
                       <div key={p.id} className="flex items-center gap-3 px-4 lg:px-5 py-3 border-t border-line">
                         <div className="min-w-0 flex-1">
-                          <div className="text-[13px] font-semibold text-tx truncate">{p.cliente || 'Cliente sem nome'}</div>
+                          <div className="text-corpo font-semibold text-tx truncate">{p.cliente || 'Cliente sem nome'}</div>
                           {alertaAberto(p) && (
                             <div className="mt-0.5">
                               <SeloAlerta alerta={alertaAberto(p)!} />
                             </div>
                           )}
-                          <div className="text-[11px] text-dim2 mono">
+                          <div className="text-legenda text-dim2 mono">
                             #{p.internal_id ?? '—'} · {formatDiaMes(p.data)}
                           </div>
                         </div>
-                        <span className={`shrink-0 text-[10.5px] font-semibold rounded-full border px-2 py-0.5 ${COR_SITUACAO[s]}`}>
+                        <span className={`shrink-0 text-legenda font-semibold rounded-full border px-2 py-0.5 ${COR_SITUACAO[s]}`}>
                           {rotuloEtapa(p.status)}
                         </span>
-                        <span className="shrink-0 mono text-[12.5px] font-bold text-tx w-[86px] text-right">
+                        <span className="shrink-0 mono text-legenda font-semibold text-tx w-[86px] text-right">
                           {formatBRL(reaisToCents(Number(p.valor_agendado ?? p.valor) || 0))}
                         </span>
                       </div>
@@ -442,7 +442,7 @@ export function PainelVendedor({
                   {lista.length > limite && (
                     <button
                       onClick={() => setLimite((l) => l + 40)}
-                      className="w-full py-3 border-t border-line text-[12.5px] font-semibold text-gold2 hover:text-gold"
+                      className="w-full py-3 border-t border-line text-legenda font-semibold text-gold2 hover:text-gold"
                     >
                       Ver mais {Math.min(40, lista.length - limite)}
                     </button>
@@ -451,7 +451,7 @@ export function PainelVendedor({
               )}
             </Panel>
 
-            <p className="text-[11px] text-dim2 leading-relaxed">
+            <p className="text-legenda text-dim2 leading-relaxed">
               Comissão = {formatPercent(r.pct, 0)} do valor pago, na data do pagamento — como no BlueSales. Pedido excluído da
               plataforma não entra. A meta do dia fica guardada neste aparelho.
             </p>
