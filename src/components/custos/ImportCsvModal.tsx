@@ -40,12 +40,12 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Importar custos (CSV)"
-        className="w-full max-w-xl bg-card border border-line2 rounded-xl overflow-hidden shadow-lg"
+        className="w-full max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto bg-card border border-line2 rounded-xl shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
@@ -84,7 +84,7 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
             placeholder={EXEMPLO}
             rows={6}
             aria-label="Conteúdo do CSV"
-            className="w-full px-3 py-2 rounded-lg bg-card2 border border-line2 text-legenda text-tx mono outline-none focus:border-gold/40 placeholder:text-dim2 resize-y"
+            className="w-full px-3 py-2 rounded-lg bg-card2 border border-line2 text-legenda text-tx mono outline-none focus:border-gold placeholder:text-dim2 resize-y"
           />
 
           {/* Prévia: separada por linha fina, sem caixa dentro da janela. */}

@@ -288,7 +288,7 @@ export function VendasScreen({ periodo, registro }: { periodo: Periodo; registro
 
   // Busca em todas as datas: no topo, ao lado do título, que é onde se procura.
   const campoBusca = (
-    <label className="flex items-center gap-2 w-full sm:w-80 lg:w-96 h-9 px-3 rounded-lg bg-card border border-line2 focus-within:border-gold/40 transition-colors">
+    <label className="flex items-center gap-2 w-full sm:w-80 lg:w-96 h-9 px-3 rounded-lg bg-card border border-line2 focus-within:border-gold transition-colors">
       <Search size={15} className="text-dim2 shrink-0" />
       <input
         value={busca}

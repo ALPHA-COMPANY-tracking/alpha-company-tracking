@@ -10,7 +10,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, Save, Trash2, TriangleAlert } from 'lucide-react';
+import { Check, Plus, Save, Trash2, TriangleAlert } from 'lucide-react';
 import { useData } from '@/store/DataProvider';
 import { Aviso, Button, CAMPO, Filtros, MARGEM, PageTitle, Panel, Stat, Status, TD, TH, Vazio } from '@/components/ui';
 import { MoneyInput } from '@/components/MoneyInput';
@@ -72,6 +72,13 @@ export function MetasLucroScreen() {
   const [faixas, setFaixas] = useState<Faixas>(FAIXAS_PADRAO);
   const [salva, setSalva] = useState<MetaMensal | null>(null);
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
+  // Depois de salvar, o botão diz "Meta salva" por 2,5 s (além da data nova no subtítulo).
+  const [salvoAgora, setSalvoAgora] = useState(false);
+  useEffect(() => {
+    if (!salvoAgora) return;
+    const t = setTimeout(() => setSalvoAgora(false), 2500);
+    return () => clearTimeout(t);
+  }, [salvoAgora]);
 
   // Ao abrir (e ao trocar o mês): a meta salva do mês, ou os valores iniciais.
   useEffect(() => {
@@ -122,7 +129,8 @@ export function MetasLucroScreen() {
       await salvarMetaMensal(meta);
       setSalva({ ...meta, atualizado_em: new Date().toISOString() });
       if (mes === mesAtual) setMetaDoMesAtual(meta);
-      setAviso({ tipo: 'ok', texto: `Meta de ${nomeDoMes(mes)} salva.` });
+      setAviso(null);
+      setSalvoAgora(true);
     } catch (e) {
       setAviso({ tipo: 'erro', texto: `Não salvou (${String((e as Error)?.message ?? e)}). Rode a migração 0031 no Supabase.` });
     }
@@ -154,8 +162,8 @@ export function MetasLucroScreen() {
               className={CAMPO}
             />
             <Button onClick={voltarAoPadrao}>Voltar ao padrão</Button>
-            <Button variante="principal" Icon={Save} onClick={salvar} disabled={!res}>
-              Salvar meta de {nomeDoMes(mes)}
+            <Button variante="principal" Icon={salvoAgora ? Check : Save} onClick={salvar} disabled={!res}>
+              {salvoAgora ? 'Meta salva' : `Salvar meta de ${nomeDoMes(mes)}`}
             </Button>
           </div>
         }
@@ -220,9 +228,9 @@ function ResultadoDoMes({ res, p, lucroAnterior }: { res: Resultado | null; p: P
         </div>
       )}
 
-      <div className="grid -ml-px -mt-px grid-cols-2 lg:grid-cols-5">
+      <div className="grid -ml-px -mt-px grid-cols-2 xl:grid-cols-5">
         {/* No celular o número principal ocupa a linha inteira: em meia largura não cabe. */}
-        <div className="col-span-2 lg:col-span-1 grid">
+        <div className="col-span-2 xl:col-span-1 grid">
           <Stat
             label="Lucro projetado"
             value={r0(res?.LF)}

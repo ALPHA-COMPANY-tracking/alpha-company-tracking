@@ -109,7 +109,7 @@ export function CobrancaScreen() {
                 ativo ? 'bg-gold/10' : 'hover:bg-hover'
               }`}
             >
-              <div className={`text-legenda ${ativo ? 'text-gold font-semibold' : 'text-dim'}`}>{f.rotulo} da entrega</div>
+              <div className={`text-legenda ${ativo ? 'text-gold2 font-semibold' : 'text-dim'}`}>{f.rotulo} da entrega</div>
               <div className={`mono mt-1 text-numero font-semibold tracking-tight whitespace-nowrap ${t.qtd ? COR_TOM[TOM_FAIXA[f.id]] : 'text-dim2'}`}>
                 {brl(t.valor)}
               </div>

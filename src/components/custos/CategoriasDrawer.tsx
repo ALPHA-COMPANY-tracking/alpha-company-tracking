@@ -38,7 +38,7 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
   const usosAExcluir = confirmar ? usos(confirmar) : 0;
 
   return (
-    <div className={`fixed inset-0 z-50 ${aberto ? '' : 'invisible pointer-events-none'}`} onClick={onClose}>
+    <div className={`fixed inset-0 z-[60] ${aberto ? '' : 'invisible pointer-events-none'}`} onClick={onClose}>
       <div className="absolute inset-0 bg-black/50" />
       <div
         role="dialog"

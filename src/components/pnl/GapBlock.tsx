@@ -50,11 +50,11 @@ export function GapBlock({
               aprovado não é o que falta receber.
             </p>
           )}
-          {antecipados > 0 && <p className="m-0">A conversão não conta as vendas antecipadas, igual ao P&L do BlueSales.</p>}
+          {antecipados > 0 && <p className="m-0">A conversão não conta as vendas antecipadas.</p>}
         </>
       }
     >
-      <div className="grid grid-cols-2 lg:grid-cols-5 -ml-px -mt-px">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 -ml-px -mt-px">
         <Num label="Agendado" value={formatBRL(pnl.valor_agendado)} sub={`${pnl.qtd_agendados} pedidos`} />
         <Num
           label="Aprovado"

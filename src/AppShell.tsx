@@ -256,7 +256,7 @@ export function AppShell({ onLogout, email }: { onLogout?: () => void; email?: s
     <div className="min-h-screen w-full lg:flex">
       {/* ───────── Menu lateral esquerdo ───────── */}
       <aside
-        className={`hidden lg:block lg:shrink-0 lg:min-h-screen lg:border-r border-line lg:bg-card pt-5 lg:sticky lg:top-0 lg:self-start ${
+        className={`hidden lg:block lg:z-30 lg:shrink-0 lg:min-h-screen lg:border-r border-line lg:bg-card pt-5 lg:sticky lg:top-0 lg:self-start ${
           recolhido ? 'lg:w-[72px] px-3' : 'lg:w-[250px] px-4'
         }`}
       >
@@ -338,9 +338,7 @@ export function AppShell({ onLogout, email }: { onLogout?: () => void; email?: s
         <div className="flex items-center justify-between gap-2 px-4 h-14">
           <div className="flex items-center gap-3 min-w-0">
             <LogoMark size={30} />
-            <span className="text-gold font-semibold text-corpo tracking-wide leading-none truncate">
-              AJ ALPHA COMPANY
-            </span>
+            <span className="text-gold font-semibold text-corpo leading-none truncate">AJ Alpha Company</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <BotaoTemaCompacto />
@@ -370,7 +368,7 @@ export function AppShell({ onLogout, email }: { onLogout?: () => void; email?: s
       </header>
 
       {/* ───────── Área principal ───────── */}
-      <main className="flex-1 min-w-0 px-4 lg:px-6 pt-4 lg:pt-5 pb-24 lg:pb-16">
+      <main className="flex-1 min-w-0 px-4 lg:px-6 pt-4 lg:pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-16">
         {/* Barra do topo no computador: períodos à esquerda, atualizar à direita.
             O título fica em cada tela. */}
         <div className="hidden lg:flex items-center gap-4 mb-5 pb-5 border-b border-line">
@@ -420,7 +418,7 @@ export function AppShell({ onLogout, email }: { onLogout?: () => void; email?: s
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-card border-t border-line2 pb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-5">
           {ATALHOS.map(abaPorId).map(({ id, curto, Icon }) => (
-            <BotaoBarra key={id} Icon={Icon} rotulo={curto} ativo={tab === id && !mais} onClick={() => irPara(id)} />
+            <BotaoBarra key={id} Icon={Icon} rotulo={curto} ativo={tab === id && !mais} atual={tab === id} onClick={() => irPara(id)} />
           ))}
           <BotaoBarra
             Icon={Ellipsis}
@@ -428,6 +426,7 @@ export function AppShell({ onLogout, email }: { onLogout?: () => void; email?: s
             ativo={mais || !ATALHOS.includes(tab)}
             onClick={() => setMais(!mais)}
             expandido={mais}
+            paraLeitor={ATALHOS.includes(tab) ? undefined : `, tela atual: ${abaPorId(tab).label}`}
           />
         </div>
       </nav>
@@ -466,7 +465,7 @@ export function AppShell({ onLogout, email }: { onLogout?: () => void; email?: s
                         onClick={() => irPara(a)}
                         aria-current={ativo ? 'page' : undefined}
                         className={`w-full flex items-center gap-3 h-11 px-3 rounded-lg text-corpo text-left ${
-                          ativo ? 'bg-hover text-gold font-semibold' : 'text-tx active:bg-hover'
+                          ativo ? 'bg-hover text-gold2 font-semibold' : 'text-tx active:bg-hover'
                         }`}
                       >
                         <Icon size={17} className={ativo ? 'text-gold' : 'text-dim2'} />
@@ -491,26 +490,35 @@ function BotaoBarra({
   Icon,
   rotulo,
   ativo,
+  atual = false,
   onClick,
   expandido,
+  paraLeitor,
 }: {
   Icon: LucideIcon;
   rotulo: string;
   ativo: boolean;
+  /** É a tela aberta (vale para o leitor de tela mesmo com o "Mais" aberto). */
+  atual?: boolean;
   onClick: () => void;
   expandido?: boolean;
+  /** Texto extra só para leitor de tela. */
+  paraLeitor?: string;
 }) {
   return (
     <button
       onClick={onClick}
-      aria-current={ativo && expandido === undefined ? 'page' : undefined}
+      aria-current={atual ? 'page' : undefined}
       aria-expanded={expandido}
       className={`flex flex-col items-center justify-center gap-1 h-16 transition-colors ${
-        ativo ? 'text-gold' : 'text-dim2 active:text-dim'
+        ativo ? 'text-gold2' : 'text-dim2 active:text-dim'
       }`}
     >
       <Icon size={20} strokeWidth={ativo ? 2.2 : 1.8} />
-      <span className={`text-legenda leading-none ${ativo ? 'font-semibold' : 'font-medium'}`}>{rotulo}</span>
+      <span className={`text-legenda leading-none ${ativo ? 'font-semibold' : 'font-medium'}`}>
+        {rotulo}
+        {paraLeitor && <span className="sr-only">{paraLeitor}</span>}
+      </span>
     </button>
   );
 }
@@ -524,7 +532,7 @@ function BotaoAba({ aba, ativo, onClick, pequeno = false }: { aba: Tab; ativo: b
       aria-current={ativo ? 'page' : undefined}
       className={`w-full inline-flex items-center gap-3 rounded-lg text-corpo text-left transition-colors ${
         pequeno ? 'px-3 py-2' : 'px-3 py-3'
-      } ${ativo ? 'bg-hover text-gold font-semibold' : 'text-dim font-medium hover:text-tx hover:bg-hover'}`}
+      } ${ativo ? 'bg-hover text-gold2 font-semibold' : 'text-dim font-medium hover:text-tx hover:bg-hover'}`}
     >
       {!pequeno && <Icon size={16} className={`shrink-0 ${ativo ? 'text-gold' : 'text-dim2'}`} />}
       {/* Nome longo quebra linha em vez de espremer o ícone. */}

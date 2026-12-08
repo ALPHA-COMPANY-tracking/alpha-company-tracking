@@ -25,7 +25,7 @@ export const TD = 'py-3 text-corpo';
 
 /** Campo de texto, número e data. */
 export const CAMPO =
-  'h-9 px-3 rounded-lg bg-card2 border border-line2 text-corpo text-tx placeholder:text-dim2 outline-none focus:border-gold/40';
+  'h-9 px-3 rounded-lg bg-card2 border border-line2 text-corpo text-tx placeholder:text-dim2 outline-none focus:border-gold';
 
 /** Caixa do tooltip dos gráficos. */
 export const TOOLTIP = 'rounded-lg border border-line2 bg-card px-3 py-2 text-legenda text-tx shadow-lg';
@@ -297,7 +297,7 @@ export function Filtros<T extends string>({
             onClick={() => onChange(o.id)}
             aria-pressed={ativo}
             className={`inline-flex items-center gap-2 h-7 px-3 rounded-lg text-corpo whitespace-nowrap shrink-0 transition-colors ${
-              ativo ? 'bg-gold/10 text-gold font-semibold' : 'text-dim hover:text-tx font-medium'
+              ativo ? 'bg-gold/10 text-gold2 font-semibold' : 'text-dim hover:text-tx font-medium'
             }`}
           >
             {o.label}
@@ -388,7 +388,7 @@ export function Chave({
         className={`relative w-8 h-5 rounded-full transition-colors shrink-0 ${ligada ? 'bg-gold' : 'bg-line2'}`}
       >
         <span
-          className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-card transition-transform ${ligada ? 'translate-x-3' : ''}`}
+          className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full transition-transform ${ligada ? 'bg-card translate-x-3' : 'bg-dim'}`}
         />
       </button>
       <span className="text-corpo text-tx">{label}</span>

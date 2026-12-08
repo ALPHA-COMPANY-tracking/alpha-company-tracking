@@ -58,7 +58,7 @@ const fimDoMesDe = (eq: EquilibrioMes) => `${eq.diasMes}/${eq.mes.slice(5, 7)}`;
 /** Grade de números dentro de um bloco (as linhas finas da Faixa, sem a borda de fora). */
 const GRADE = 'grid -ml-px -mt-px';
 /** Número que ocupa a linha inteira no celular (o grande não cabe em meia largura). */
-const LARGA = 'col-span-2 lg:col-span-1 grid';
+const LARGA = 'col-span-2 xl:col-span-1 grid';
 
 export function MetricasAprovadosScreen({ periodo }: { periodo: Periodo }) {
   const { dailies, custos, pedidos } = useData();
@@ -126,7 +126,7 @@ export function MetricasAprovadosScreen({ periodo }: { periodo: Periodo }) {
           </>
         }
       >
-        <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+        <div className={`${GRADE} grid-cols-2 xl:grid-cols-4`}>
           <Stat
             label="Taxa de conversão"
             value={pct(conversao.pct_qtd)}
@@ -166,7 +166,7 @@ export function MetricasAprovadosScreen({ periodo }: { periodo: Periodo }) {
           </>
         }
       >
-        <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+        <div className={`${GRADE} grid-cols-2 xl:grid-cols-4`}>
           <Stat label="Conversão em R$" value={pct(safra.pct_valor)} sub={`${brl(safra.recebido)} de ${brl(safra.valor)} agendados`} />
           <Stat
             label="Pedidos que pagaram"
@@ -273,7 +273,7 @@ function BlocoEquilibrio({ eq }: { eq: EquilibrioMes }) {
     >
       <div className={`${MARGEM} py-3 lg:py-4 text-titulo font-medium text-tx`}>{veredito}</div>
 
-      <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+      <div className={`${GRADE} grid-cols-2 xl:grid-cols-4`}>
         <div className={LARGA}>
           <Stat label="Projeção do mês" value={formatBRL(eq.projecao)} grande tom={eq.cobre == null ? 'neutro' : eq.cobre ? 'bom' : 'ruim'} sub={ritmo} />
         </div>
@@ -295,7 +295,7 @@ function BlocoEquilibrio({ eq }: { eq: EquilibrioMes }) {
       </div>
 
       {eq.conversaoMinima != null && (
-        <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+        <div className={`${GRADE} grid-cols-2 xl:grid-cols-4`}>
           <Stat
             label="Conversão mínima para empatar"
             value={pct(eq.conversaoMinima)}
@@ -361,10 +361,10 @@ function SairDoNegativo({ eq }: { eq: EquilibrioMes }) {
         <>
           <p className="m-0">
             Parte do lucro real da Demonstração em "Este mês", que já desconta os custos variáveis até hoje (os mesmos de
-            Custos Variáveis em "Este mês").
+            Custos variáveis em "Este mês").
           </p>
           <p className="m-0">
-            A conta lançada em Custos Variáveis com data entre amanhã e {fimDoMes} aparece em "Contas a pagar" e entra na
+            A conta lançada em Custos variáveis com data entre amanhã e {fimDoMes} aparece em "Contas a pagar" e entra na
             conta sozinha; a lançada com data de hoje ou de antes já está no lucro real até hoje.
           </p>
           <p className="m-0">
@@ -374,7 +374,7 @@ function SairDoNegativo({ eq }: { eq: EquilibrioMes }) {
         </>
       }
     >
-      <div className={`${GRADE} grid-cols-2 lg:grid-cols-4`}>
+      <div className={`${GRADE} grid-cols-2 xl:grid-cols-4`}>
         <Stat label="Lucro real até hoje" value={formatBRL(eq.lucroHoje)} tom={tomLucro(eq.lucroHoje)} />
         <Stat
           label="Custos variáveis do mês"
@@ -504,7 +504,7 @@ function ComoECalculado({ eq }: { eq: EquilibrioMes }) {
         com isso, se o mês chega lá. Isso está na projeção do mês, no bloco "Mínimo do mês" ({formatBRL(eq.projecao)} no
         ritmo de hoje).
       </p>
-      <p className="m-0 text-dim2">Lançou, mudou ou apagou um custo em Custos Variáveis? Os números desta tela mudam juntos.</p>
+      <p className="m-0 text-dim2">Lançou, mudou ou apagou um custo em Custos variáveis? Os números desta tela mudam juntos.</p>
     </ComoCalculamos>
   );
 }
@@ -524,7 +524,7 @@ function ContasAPagar({
   if (contas.length === 0) {
     return (
       <div className={`${MARGEM} py-3 border-t border-line text-corpo text-dim`}>
-        Nenhuma conta a pagar até {fimDoMes} lançada em Custos Variáveis.
+        Nenhuma conta a pagar até {fimDoMes} lançada em Custos variáveis.
       </div>
     );
   }
@@ -609,7 +609,7 @@ function GraficoDias({ dados, minimoDia }: { dados: { data: string; rotulo: stri
           <XAxis dataKey="rotulo" tick={{ fill: HEX.eixo, fontSize: 12 }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
           <YAxis tick={{ fill: HEX.eixo, fontSize: 12 }} tickLine={false} axisLine={false} width={38} tickFormatter={compacto} />
           <Tooltip
-            cursor={{ fill: HEX.grade }}
+            cursor={{ fill: HEX.eixo, fillOpacity: 0.12 }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const d = payload[0].payload as { data: string; valor: number };

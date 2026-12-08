@@ -57,9 +57,8 @@ const INICIO_INTEGRACAO = '2026-09-15';
 /** Primeira coluna e última coluna de tabela alinhadas com o título do bloco. */
 const COL1 = 'pl-4 lg:pl-5 pr-3';
 const COLN = 'pl-3 pr-4 lg:pr-5';
-/** Célula com outra cor de texto. Troca a cor do TD em vez de somar: no CSS
- *  gerado o text-tx vem depois de text-dim/text-dim2 e venceria. */
-const tdCor = (cor: string) => TD.replace('text-tx', cor);
+/** Célula com cor de texto própria. O TD não tem cor, então a cor somada vale. */
+const tdCor = (cor: string) => `${TD} ${cor}`;
 
 /** Rótulo em cima de um campo. */
 const ROTULO = 'block mb-1 text-legenda font-medium text-dim';

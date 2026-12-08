@@ -19,7 +19,7 @@ export function ConfirmDialog({
 }) {
   if (!aberto) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onClick={onCancelar}>
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4" onClick={onCancelar}>
       <div
         role="alertdialog"
         aria-modal="true"

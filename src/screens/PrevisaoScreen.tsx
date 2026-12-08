@@ -141,7 +141,7 @@ export function PrevisaoScreen() {
 
         <Panel title={positivo ? 'Lucro previsto' : 'Prejuízo previsto'}>
           <div className="divide-y divide-line">
-            <Linha rotulo="Lucro real até agora" nota='O mesmo da Demonstração de Resultados em "Este mês"' cents={l.ate_agora} sinal="=" />
+            <Linha rotulo="Lucro real até agora" nota='O mesmo da Demonstração de resultados em "Este mês"' cents={l.ate_agora} sinal="=" />
             <Linha rotulo="Receita que deve entrar" nota="Dos pedidos da base" cents={l.receita_prevista} sinal="+" />
             <Linha rotulo="Custos dessa receita" nota="Produto, frete, comissões e taxa de boleto" cents={-l.custos_da_receita} sinal="−" />
             <Linha

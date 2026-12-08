@@ -14,7 +14,7 @@ type Rascunho = Omit<CustoVariavel, 'id'>;
  * lado a lado com a data; por isso não usa o CAMPO (h-9) de ui.tsx.
  */
 const CAMPO_FORM =
-  'w-full px-3 py-2 rounded-lg bg-card2 border border-line2 text-corpo text-tx placeholder:text-dim2 outline-none focus:border-gold/40';
+  'w-full px-3 py-2 rounded-lg bg-card2 border border-line2 text-corpo text-tx placeholder:text-dim2 outline-none focus:border-gold';
 
 function vazio(): { data: string; categoria_id: string; descricao: string; cents: number; mensal: boolean; observacao: string } {
   return { data: hojeIso(), categoria_id: '', descricao: '', cents: 0, mensal: false, observacao: '' };
@@ -83,12 +83,12 @@ export function CustoModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={editar ? 'Editar custo' : 'Adicionar custo'}
-        className="w-full max-w-md bg-card border border-line2 rounded-xl overflow-hidden shadow-lg"
+        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-card border border-line2 rounded-xl shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">

@@ -74,7 +74,7 @@ function BlocoRanking({
               <div key={l.nome}>
                 <div className="flex items-baseline justify-between gap-2 mb-1">
                   <span className="flex items-baseline gap-2 min-w-0">
-                    <span className={`mono text-legenda w-5 shrink-0 ${primeiro ? 'text-gold font-semibold' : 'text-dim2'}`}>
+                    <span className={`mono text-legenda w-5 shrink-0 ${primeiro ? 'text-gold2 font-semibold' : 'text-dim2'}`}>
                       {zerado ? '—' : `${i + 1}º`}
                     </span>
                     <span className={`text-corpo truncate ${zerado ? 'text-dim2' : 'text-tx'}`}>{l.nome}</span>
@@ -234,7 +234,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
       ) : (
         <>
           {/* Os quatro rankings, juntos. O total da equipe vai no subtítulo. */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4 lg:gap-5">
             <BlocoRanking
               titulo="Agendamentos"
               hint={`${totalAgendamentos} pedidos de ${qtdVendedores} vendedor${qtdVendedores === 1 ? '' : 'es'}`}
