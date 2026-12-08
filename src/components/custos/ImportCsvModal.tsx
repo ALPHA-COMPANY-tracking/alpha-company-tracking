@@ -118,7 +118,7 @@ export function ImportCsvModal({ aberto, onClose }: { aberto: boolean; onClose: 
           <button
             onClick={importar}
             disabled={validas.length === 0}
-            className="px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Importar {validas.length > 0 ? validas.length : ''}
           </button>

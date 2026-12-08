@@ -20,7 +20,6 @@ import { Panel } from '@/components/ui';
 import { BarsVertical } from '@/components/viz/BarsVertical';
 import { HEX, alfa } from '@/lib/cores';
 
-const MEDALHA = ['🥇', '🥈', '🥉'];
 
 /** Como cada métrica é escrita. */
 function formatar(valor: number, metrica: MetricaRanking): string {
@@ -86,10 +85,8 @@ function BlocoRanking({
                     <span className="text-corpo leading-none shrink-0 w-[17px] text-center">
                       {zerado ? (
                         <span className="text-dim2 text-legenda">—</span>
-                      ) : i < 3 && !negativo ? (
-                        MEDALHA[i]
                       ) : (
-                        <span className="text-dim2 text-legenda">{i + 1}º</span>
+                        <span className={`mono text-legenda ${i === 0 && !negativo ? 'text-gold font-semibold' : 'text-dim2'}`}>{i + 1}º</span>
                       )}
                     </span>
                     <span
@@ -324,8 +321,8 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                         key={l.nome}
                         className={`border-t border-line hover:bg-hover ${ativo ? '' : 'opacity-50'}`}
                       >
-                        <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4 mono text-dim2">
-                          {ativo ? (i < 3 ? MEDALHA[i] : `${i + 1}º`) : '—'}
+                        <td className={`px-2 sm:px-3 lg:px-5 py-4 lg:py-4 mono ${ativo && i === 0 ? 'text-gold font-semibold' : 'text-dim2'}`}>
+                          {ativo ? `${i + 1}º` : '—'}
                         </td>
                         <td className="px-2 sm:px-3 lg:px-5 py-4 lg:py-4">
                           <div className="text-tx font-medium truncate max-w-[80px] sm:max-w-none">{l.nome}</div>
@@ -426,7 +423,7 @@ export function RankingScreen({ periodo }: { periodo: Periodo }) {
                                       pos === 1 ? 'text-gold' : pos === 2 ? 'text-tx2' : 'text-dim'
                                     }`}
                                   >
-                                    {pos <= 3 ? MEDALHA[pos - 1] : `${pos}º`}
+                                    {pos}º
                                   </div>
                                   <div className="text-legenda text-tx2 mt-0.5">
                                     {dele?.qtd_agendados ?? 0} agend.

@@ -42,7 +42,7 @@ export class ErrorBoundary extends Component<Props, State> {
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="inline-flex items-center gap-2 text-[#15120a] px-5 py-3 rounded-lg text-corpo font-semibold bg-gold"
+            className="inline-flex items-center gap-2 text-ongold px-5 py-3 rounded-lg text-corpo font-semibold bg-gold"
           >
             <RefreshCw size={16} /> Recarregar a dashboard
           </button>

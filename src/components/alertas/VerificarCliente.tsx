@@ -6,7 +6,7 @@ import { formatDiaMes } from '@/lib/dates';
 import { type NivelAlerta, ROTULO_ALERTA, nivelDoAlerta } from '@/lib/clientes';
 import { type PedidoVerificado, verificarCliente } from '@/lib/clientesApi';
 import { situacaoDoPedido } from '@/lib/indicadores';
-import { COR_ALERTA } from '@/components/alertas/SeloAlerta';
+import { COR_ALERTA, IconeAlerta } from '@/components/alertas/SeloAlerta';
 
 const campo =
   'w-full bg-card2 border border-line2 rounded-lg px-3 py-3 text-corpo text-tx outline-none focus:border-gold/40 placeholder:text-dim2/70';
@@ -58,7 +58,7 @@ export function VerificarCliente() {
         <button
           onClick={verificar}
           disabled={ocupado || (!cpf.trim() && !tel.trim())}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-50"
         >
           {ocupado ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
           Verificar
@@ -78,9 +78,11 @@ export function VerificarCliente() {
       {res && (
         <div className="rounded-xl border border-line overflow-hidden">
           {nivel ? (
-            <div className={`px-4 py-3 border-b border-line text-corpo font-semibold ${COR_ALERTA[nivel]} border-x-0 border-t-0`}>
-              {nivel === 'roubo' ? '🚨 ' : nivel === 'recompra' ? '' : '⚠️ '}
-              {ROTULO_ALERTA[nivel]} — {FRASE[nivel]}
+            <div className={`flex items-center gap-2 px-4 py-3 border-b border-line text-corpo font-semibold ${COR_ALERTA[nivel]} border-x-0 border-t-0`}>
+              <IconeAlerta nivel={nivel} size={16} />
+              <span>
+                {ROTULO_ALERTA[nivel]}: {FRASE[nivel]}
+              </span>
             </div>
           ) : (
             <div className="px-4 py-3 flex items-center gap-2 text-corpo font-semibold text-grn bg-grn/10">

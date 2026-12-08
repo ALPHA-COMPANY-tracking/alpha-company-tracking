@@ -90,7 +90,7 @@ export function LoginScreen() {
             <button
               type="submit"
               disabled={carregando}
-              className="mt-1 inline-flex items-center justify-center gap-2 bg-gold text-[#2a1e08] px-4 py-3 rounded-lg text-corpo font-semibold tracking-wide disabled:opacity-60 hover:brightness-105 shadow-[0_8px_24px_-8px_rgba(212,175,55,0.5)] transition"
+              className="mt-1 inline-flex items-center justify-center gap-2 bg-gold text-ongold px-4 py-3 rounded-lg text-corpo font-semibold tracking-wide disabled:opacity-60 hover:brightness-105 shadow-[0_8px_24px_-8px_rgba(212,175,55,0.5)] transition"
             >
               {carregando && <Loader2 size={16} className="animate-spin" />}
               {modo === 'entrar' ? 'ENTRAR' : 'CRIAR CONTA'}

@@ -146,7 +146,7 @@ export function PnlScreen({
               {onLancarManual && (
                 <button
                   onClick={onLancarManual}
-                  className="px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold"
+                  className="px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold"
                 >
                   Lançar Ads (Meta)
                 </button>

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { BadgeCheck, BarChart3, Briefcase, Camera, ChevronDown, ChevronsLeft, ChevronsRight, Download, Gauge, HandCoins, LayoutDashboard, LogOut, MapPinned, Megaphone, PieChart, Plug, Receipt, RefreshCw, ShieldAlert, ShoppingBag, Target, TrendingUp, Trophy, TriangleAlert, Wallet } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { BadgeCheck, BarChart3, Briefcase, Camera, ChevronDown, ChevronsLeft, ChevronsRight, Download, Ellipsis, Gauge, HandCoins, LayoutDashboard, LogOut, MapPinned, Megaphone, PieChart, Plug, Receipt, RefreshCw, ShieldAlert, ShoppingBag, Target, TrendingUp, Trophy, TriangleAlert, Wallet, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { LogoMark, Wordmark } from '@/components/Logo';
 import { usePeriodo } from '@/store/usePeriodo';
@@ -25,7 +25,7 @@ import { VendasAprovadasScreen } from '@/screens/VendasAprovadasScreen';
 import { PrevisaoScreen } from '@/screens/PrevisaoScreen';
 import { RankingScreen } from '@/screens/RankingScreen';
 import { InstagramScreen } from '@/screens/InstagramScreen';
-import { haQuanto, resumoDoPeriodo, saudacao } from '@/lib/saudacao';
+import { haQuanto } from '@/lib/saudacao';
 import { metaDisponivel, sincronizarMeta } from '@/lib/metaAds';
 import { useData } from '@/store/DataProvider';
 import { useRegistroAlertas } from '@/store/useRegistroAlertas';
@@ -90,8 +90,11 @@ const MENU: ItemMenu[] = MENU_COMPLETO.flatMap((m): ItemMenu[] => {
   return abas.length ? [{ ...m, abas }] : [];
 });
 
-/** A mesma ordem do menu, sem os grupos — a barra de baixo do celular. */
+/** A mesma ordem do menu, sem os grupos. */
 const ORDEM_ABAS: Tab[] = MENU.flatMap((m) => ('aba' in m ? [m.aba] : m.abas));
+
+/** Barra de baixo do celular: quatro atalhos fixos; o resto fica no "Mais". */
+const ATALHOS: Tab[] = (['pnl', 'vendas', 'aprovadas', 'ranking'] as Tab[]).filter((a) => ORDEM_ABAS.includes(a));
 const abaPorId = (id: Tab) => TABS.find((t) => t.id === id)!;
 
 const KEY_ABA = 'afterpay-pnl:aba';
@@ -160,6 +163,12 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
   }
   const [modal, setModal] = useState(false);
   const [atualizando, setAtualizando] = useState(false);
+  // Folha do "Mais" no celular (as telas que não cabem na barra de baixo).
+  const [mais, setMais] = useState(false);
+  function irPara(a: Tab) {
+    setTab(a);
+    setMais(false);
+  }
 
   // "Última atualização": os dados são buscados quando a página abre, e o
   // Atualizar recarrega a página inteira — então é a hora deste carregamento.
@@ -222,16 +231,6 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
     }
   }, [tab]);
 
-  // A barra de baixo desliza (são 9 destinos, não cabem fixos a 375px).
-  // Ao trocar de tela, traz o item ativo para a vista — senão a aba
-  // selecionada pode ficar fora do campo de visão.
-  const barraRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    barraRef.current
-      ?.querySelector('[aria-current="page"]')
-      ?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }, [tab]);
-
   /**
    * Busca o gasto do Meta de hoje e recarrega a página inteira, como um F5 —
    * nada de estado antigo em tela. O Meta tem 8 s: se demorar ou falhar, a
@@ -252,7 +251,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
   }
 
   const nome = email ? email.split('@')[0] : 'Jonas';
-  // Saudação: o dono é o Jonas; um sócio é chamado pelo começo do e-mail.
+  // O dono é o Jonas; um sócio é chamado pelo começo do e-mail.
   const primeiroNome = socio && email ? nome.charAt(0).toUpperCase() + nome.slice(1).split(/[._-]/)[0] : 'Jonas';
 
   return (
@@ -338,7 +337,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
       {/* pt-safe: instalado na tela inicial, o app ocupa a tela toda e o
           relógio/bateria ficariam por cima dos botões. */}
       <header className="lg:hidden sticky top-0 z-40 bg-bg border-b border-line pt-[env(safe-area-inset-top)]">
-        <div className="flex items-center justify-between gap-2 px-3 h-[52px]">
+        <div className="flex items-center justify-between gap-2 px-4 h-14">
           <div className="flex items-center gap-3 min-w-0">
             <LogoMark size={30} />
             <span className="text-gold font-semibold text-corpo tracking-wide leading-none truncate">
@@ -352,7 +351,7 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
               onClick={atualizar}
               disabled={atualizando}
               aria-label="Atualizar"
-              className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-tx active:bg-hover disabled:opacity-60"
+              className="grid place-items-center w-9 h-9 rounded-lg border border-line2 text-tx active:bg-hover disabled:opacity-60"
             >
               <RefreshCw size={16} className={atualizando ? 'animate-spin' : ''} />
             </button>
@@ -360,47 +359,36 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
               <button
                 onClick={onLogout}
                 aria-label="Sair"
-                className="grid place-items-center w-10 h-10 rounded-full border border-line2 text-dim2 active:bg-hover"
+                className="grid place-items-center w-9 h-9 rounded-lg border border-line2 text-dim2 active:bg-hover"
               >
                 <LogOut size={15} />
               </button>
             )}
           </div>
         </div>
-        {/* Períodos deslizam colados na borda, como numa aba de app */}
         <div className="px-4 pb-3">
           <PeriodSelector preset={preset} periodo={periodo} onPreset={selecionarPreset} onCustom={definirPersonalizado} />
         </div>
       </header>
 
       {/* ───────── Área principal ───────── */}
-      <main className="flex-1 min-w-0 px-3 lg:px-6 py-3 lg:py-5 pb-23 lg:pb-16">
-        {/* Barra do topo no computador: saudação à esquerda (no P&L),
-            períodos no centro, atualizar à direita. */}
-        <div className="hidden lg:flex items-center gap-4 flex-nowrap mb-5 pb-5 border-b border-line">
+      <main className="flex-1 min-w-0 px-4 lg:px-6 pt-4 lg:pt-5 pb-24 lg:pb-16">
+        {/* Barra do topo no computador: períodos à esquerda, atualizar à direita.
+            O título fica em cada tela. */}
+        <div className="hidden lg:flex items-center gap-4 mb-5 pb-5 border-b border-line">
           <div className="flex-1 min-w-0">
-            {tab === 'pnl' && (
-              <>
-                <div className="text-numero font-semibold text-tx tracking-tight truncate">{saudacao()}, {primeiroNome}! 👋</div>
-                <div className="text-legenda text-dim leading-snug">Aqui está o resumo da sua operação {resumoDoPeriodo(preset)}.</div>
-              </>
-            )}
+            <PeriodSelector preset={preset} periodo={periodo} onPreset={selecionarPreset} onCustom={definirPersonalizado} />
           </div>
-          <PeriodSelector preset={preset} periodo={periodo} onPreset={selecionarPreset} onCustom={definirPersonalizado} />
-          <div className="flex items-center gap-2 flex-1 justify-end">
-            <button
-              onClick={atualizar}
-              disabled={atualizando}
-              className="inline-flex items-center gap-3 bg-card border border-line2 text-tx hover:border-gold/40 px-4 py-2 rounded-xl transition-colors disabled:opacity-60"
-              title="Recarregar os dados"
-            >
-              <RefreshCw size={15} className={`text-gold ${atualizando ? 'animate-spin' : ''}`} />
-              <span className="text-left leading-tight">
-                <span className="block text-corpo font-semibold">Atualizar</span>
-                <span className="block text-legenda text-dim2">Última atualização: {haQuanto(carregadoEm, agora)}</span>
-              </span>
-            </button>
-          </div>
+          <span className="text-legenda text-dim2 whitespace-nowrap">Atualizado {haQuanto(carregadoEm, agora)}</span>
+          <button
+            onClick={atualizar}
+            disabled={atualizando}
+            className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-card border border-line2 text-corpo font-semibold text-tx hover:bg-hover transition-colors disabled:opacity-60"
+            title="Recarregar os dados"
+          >
+            <RefreshCw size={15} className={atualizando ? 'animate-spin' : ''} />
+            Atualizar
+          </button>
         </div>
 
         {tab === 'pnl' && <PnlScreen
@@ -431,50 +419,117 @@ export function AppShell({ onLogout, email, socio = false }: { onLogout?: () => 
       </main>
 
       {/* ───────── Barra de navegação inferior (celular) ───────── */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card3 border-t border-line2 pb-[env(safe-area-inset-bottom)]">
-        <div ref={barraRef} className="flex overflow-x-auto no-scrollbar">
-          {ORDEM_ABAS.map(abaPorId).map(({ id, curto, Icon }) => {
-            const ativo = tab === id;
-            return (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                aria-current={ativo ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-1 py-2 min-h-[54px] flex-1 min-w-[62px] shrink-0 transition-colors ${
-                  ativo ? 'text-gold' : 'text-dim2 active:text-dim'
-                }`}
-              >
-                <Icon size={19} strokeWidth={ativo ? 2.3 : 1.9} />
-                <span className={`text-legenda leading-none ${ativo ? 'font-semibold' : 'font-medium'}`}>{curto}</span>
-              </button>
-            );
-          })}
+      {/* Quatro atalhos fixos e o "Mais", que abre as outras telas. */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card border-t border-line2 pb-[env(safe-area-inset-bottom)]">
+        <div className="grid grid-cols-5">
+          {ATALHOS.map(abaPorId).map(({ id, curto, Icon }) => (
+            <BotaoBarra key={id} Icon={Icon} rotulo={curto} ativo={tab === id && !mais} onClick={() => irPara(id)} />
+          ))}
+          <BotaoBarra
+            Icon={Ellipsis}
+            rotulo="Mais"
+            ativo={mais || !ATALHOS.includes(tab)}
+            onClick={() => setMais(!mais)}
+            expandido={mais}
+          />
         </div>
-        {/* Sombra na borda: diz que a barra continua para o lado. */}
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-card3 to-transparent" />
       </nav>
+
+      {mais && (
+        <div className="lg:hidden fixed inset-0 z-30" onClick={() => setMais(false)}>
+          <div className="absolute inset-0 bg-black/50" />
+          <div
+            role="dialog"
+            aria-label="Outras telas"
+            onClick={(e) => e.stopPropagation()}
+            className="absolute inset-x-0 bottom-0 bg-card border-t border-line2 rounded-t-xl pb-[calc(64px+env(safe-area-inset-bottom))] max-h-[80vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between px-4 pt-4 pb-2">
+              <span className="text-titulo font-semibold text-tx">Telas</span>
+              <button
+                onClick={() => setMais(false)}
+                aria-label="Fechar"
+                className="grid place-items-center w-9 h-9 rounded-lg text-dim hover:bg-hover"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            {MENU.map((m) => {
+              const abas = ('aba' in m ? [m.aba] : m.abas).filter((a) => !ATALHOS.includes(a));
+              if (!abas.length) return null;
+              return (
+                <div key={'aba' in m ? m.aba : m.grupo} className="px-4 pb-3">
+                  {'grupo' in m && <div className="pt-2 pb-1 text-legenda text-dim2">{m.label}</div>}
+                  {abas.map((a) => {
+                    const { label, Icon } = abaPorId(a);
+                    const ativo = tab === a;
+                    return (
+                      <button
+                        key={a}
+                        onClick={() => irPara(a)}
+                        aria-current={ativo ? 'page' : undefined}
+                        className={`w-full flex items-center gap-3 h-11 px-3 rounded-lg text-corpo text-left ${
+                          ativo ? 'bg-hover text-gold font-semibold' : 'text-tx active:bg-hover'
+                        }`}
+                      >
+                        <Icon size={17} className={ativo ? 'text-gold' : 'text-dim2'} />
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <CustoModal aberto={modal} onClose={() => setModal(false)} />
     </div>
   );
 }
 
-/** Uma tela no menu lateral (solta ou dentro de um grupo). */
+/** Um botão da barra de baixo do celular. */
+function BotaoBarra({
+  Icon,
+  rotulo,
+  ativo,
+  onClick,
+  expandido,
+}: {
+  Icon: LucideIcon;
+  rotulo: string;
+  ativo: boolean;
+  onClick: () => void;
+  expandido?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      aria-current={ativo && expandido === undefined ? 'page' : undefined}
+      aria-expanded={expandido}
+      className={`flex flex-col items-center justify-center gap-1 h-16 transition-colors ${
+        ativo ? 'text-gold' : 'text-dim2 active:text-dim'
+      }`}
+    >
+      <Icon size={20} strokeWidth={ativo ? 2.2 : 1.8} />
+      <span className={`text-legenda leading-none ${ativo ? 'font-semibold' : 'font-medium'}`}>{rotulo}</span>
+    </button>
+  );
+}
+
+/** Uma tela no menu lateral. Dentro de um grupo vai sem ícone (o ícone é do grupo). */
 function BotaoAba({ aba, ativo, onClick, pequeno = false }: { aba: Tab; ativo: boolean; onClick: () => void; pequeno?: boolean }) {
   const { label, Icon } = abaPorId(aba);
   return (
     <button
       onClick={onClick}
       aria-current={ativo ? 'page' : undefined}
-      className={`w-full inline-flex items-center gap-3 rounded-lg font-semibold text-left transition-colors ${
-        pequeno ? 'px-3 py-2 text-legenda' : 'px-3 py-3 text-corpo'
-      } ${
-        ativo
-          ? 'bg-hover text-tx border border-line2'
-          : 'text-dim hover:text-tx hover:bg-hover border border-transparent'
-      }`}
+      className={`w-full inline-flex items-center gap-3 rounded-lg text-corpo text-left transition-colors ${
+        pequeno ? 'px-3 py-2' : 'px-3 py-3'
+      } ${ativo ? 'bg-hover text-gold font-semibold' : 'text-dim font-medium hover:text-tx hover:bg-hover'}`}
     >
-      <Icon size={pequeno ? 15 : 16} className={`shrink-0 ${ativo ? 'text-gold' : 'text-dim2'}`} />
+      {!pequeno && <Icon size={16} className={`shrink-0 ${ativo ? 'text-gold' : 'text-dim2'}`} />}
       {/* Nome longo quebra linha em vez de espremer o ícone. */}
       <span className="whitespace-normal leading-snug">{label}</span>
     </button>
@@ -488,7 +543,7 @@ function BotaoSeta({ Icon, rotulo, onClick }: { Icon: LucideIcon; rotulo: string
       onClick={onClick}
       title={rotulo}
       aria-label={rotulo}
-      className="grid place-items-center w-8 h-8 rounded-lg border border-line2 text-dim2 hover:text-gold hover:border-gold/40 transition-colors"
+      className="grid place-items-center w-8 h-8 rounded-lg border border-line2 text-dim2 hover:text-tx hover:bg-hover transition-colors"
     >
       <Icon size={16} />
     </button>

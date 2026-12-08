@@ -142,7 +142,7 @@ export function FrustradosScreen({ periodo }: { periodo: Periodo }) {
               {frustrados.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-10 text-center text-dim2">
-                    Nenhum pedido frustrado neste período. 🎉
+                    Nenhum pedido frustrado neste período.
                   </td>
                 </tr>
               ) : (

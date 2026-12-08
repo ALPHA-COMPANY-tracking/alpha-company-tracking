@@ -157,7 +157,7 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
                 <CheckCircle2 size={17} /> Período lançado e salvo na nuvem!
               </span>
               {onConcluir && (
-                <button onClick={onConcluir} className="text-corpo font-semibold text-[#15120a] bg-gold px-4 py-2 rounded-lg">
+                <button onClick={onConcluir} className="text-corpo font-semibold text-ongold bg-gold px-4 py-2 rounded-lg">
                   Ver no P&amp;L
                 </button>
               )}
@@ -166,7 +166,7 @@ export function ManualEntryScreen({ periodo, onConcluir }: { periodo: Periodo; o
             <button
               onClick={lancar}
               disabled={dias.length === 0}
-              className="self-start inline-flex items-center gap-2 text-[#15120a] px-5 py-3 rounded-lg text-corpo font-semibold bg-gold disabled:opacity-40"
+              className="self-start inline-flex items-center gap-2 text-ongold px-5 py-3 rounded-lg text-corpo font-semibold bg-gold disabled:opacity-40"
             >
               Lançar período
             </button>

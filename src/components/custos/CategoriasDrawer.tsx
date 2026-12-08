@@ -63,7 +63,7 @@ export function CategoriasDrawer({ aberto, onClose }: { aberto: boolean; onClose
             />
             <button
               onClick={criar}
-              className="inline-flex items-center gap-1 px-3 rounded-lg text-[#15120a] text-corpo font-semibold bg-gold"
+              className="inline-flex items-center gap-1 px-3 rounded-lg text-ongold text-corpo font-semibold bg-gold"
             >
               <Plus size={15} />
             </button>

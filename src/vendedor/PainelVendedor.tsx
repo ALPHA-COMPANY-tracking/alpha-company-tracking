@@ -142,11 +142,11 @@ export function PainelVendedor({
     };
   }, [carregar]);
 
-  // Na aba do navegador: "(2) ⚠️" enquanto houver alerta novo.
+  // Na aba do navegador: "(2)" na frente do nome enquanto houver alerta novo.
   const qtdNovos = alertasNovos(registroVisivel, pedidos ?? []).length;
   useEffect(() => {
-    const original = document.title.replace(/^\(\d+\) ⚠️ /, '');
-    document.title = qtdNovos > 0 ? `(${qtdNovos}) ⚠️ ${original}` : original;
+    const original = document.title.replace(/^\(\d+\) (⚠️ )?/, '');
+    document.title = qtdNovos > 0 ? `(${qtdNovos}) ${original}` : original;
     return () => {
       document.title = original;
     };

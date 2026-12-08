@@ -176,7 +176,7 @@ export function ConferenciaExport() {
               type="button"
               onClick={aplicar}
               disabled={estado.fase === 'aplicando'}
-              className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold disabled:opacity-60"
+              className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-60"
             >
               {estado.fase === 'aplicando' && <Loader2 size={14} className="animate-spin" />}
               Corrigir {n} pedido{n === 1 ? '' : 's'}

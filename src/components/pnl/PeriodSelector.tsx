@@ -1,6 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 import type { Periodo } from '@/types';
 import { PRESETS, type PresetPeriodo } from '@/lib/periodo';
+import { Filtros } from '@/components/ui';
 
 export function PeriodSelector({
   preset,
@@ -13,51 +14,40 @@ export function PeriodSelector({
   onPreset: (p: PresetPeriodo) => void;
   onCustom: (p: Periodo) => void;
 }) {
+  const opcoes = PRESETS.map((p) => ({
+    id: p.id,
+    label:
+      p.id === 'personalizado' ? (
+        <>
+          <CalendarDays size={14} />
+          {p.label}
+        </>
+      ) : (
+        p.label
+      ),
+  }));
   return (
     <div className="flex items-center gap-2 lg:flex-wrap min-w-0">
-      {/* No celular fica só o pontinho: o texto roubaria espaço dos períodos */}
-      <span className="inline-flex items-center gap-2 text-legenda font-semibold text-grn tracking-wide mr-0.5 shrink-0">
-        <span className="relative flex w-2 h-2">
-          <span className="absolute inline-flex w-full h-full rounded-full bg-grn opacity-60 animate-ping" />
-          <span className="relative inline-flex w-2 h-2 rounded-full bg-grn" />
-        </span>
-        <span className="hidden lg:inline">AO VIVO</span>
-      </span>
-
-      <div className="flex items-center gap-1 bg-card border border-line2 rounded-full p-1 overflow-x-auto max-w-full min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {PRESETS.map((p) => {
-          const ativo = preset === p.id;
-          return (
-            <button
-              key={p.id}
-              onClick={() => onPreset(p.id)}
-              className={`inline-flex items-center gap-2 px-3 lg:px-4 py-2 lg:py-2 rounded-full text-corpo lg:text-corpo font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                ativo ? 'bg-tx text-bg' : 'text-dim hover:text-tx'
-              }`}
-            >
-              {p.id === 'personalizado' && <CalendarDays size={13} />}
-              {p.label}
-            </button>
-          );
-        })}
-      </div>
+      <Filtros opcoes={opcoes} valor={preset} onChange={onPreset} className="min-w-0" />
 
       {preset === 'personalizado' && (
-        <div className="inline-flex items-center gap-2 bg-card border border-line2 rounded-full px-3 py-2">
+        <div className="inline-flex items-center gap-2 h-9 bg-card border border-line2 rounded-lg px-3">
           <input
             type="date"
+            aria-label="Início"
             value={periodo.inicio}
             max={periodo.fim}
             onChange={(e) => onCustom({ ...periodo, inicio: e.target.value })}
-            className="bg-transparent text-legenda text-tx outline-none "
+            className="bg-transparent text-corpo text-tx outline-none"
           />
-          <span className="text-dim2 text-legenda">→</span>
+          <span className="text-dim2 text-corpo">até</span>
           <input
             type="date"
+            aria-label="Fim"
             value={periodo.fim}
             min={periodo.inicio}
             onChange={(e) => onCustom({ ...periodo, fim: e.target.value })}
-            className="bg-transparent text-legenda text-tx outline-none "
+            className="bg-transparent text-corpo text-tx outline-none"
           />
         </div>
       )}

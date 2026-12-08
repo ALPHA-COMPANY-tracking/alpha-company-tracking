@@ -126,7 +126,7 @@ export function CobrancaScreen() {
         title="Quem cobrar primeiro"
         hint={faixa || vendedorAtivo ? `${lista.length} de ${fila.itens.length} · filtrado` : `${lista.length} ${lista.length === 1 ? 'pedido' : 'pedidos'}`}
       >
-        <Tabela itens={lista} vazio={fila.itens.length ? 'Nenhum pedido neste filtro.' : 'Nenhum pedido entregue esperando pagamento. 🎉'} />
+        <Tabela itens={lista} vazio={fila.itens.length ? 'Nenhum pedido neste filtro.' : 'Nenhum pedido entregue esperando pagamento.'} />
         {fila.semDiaDaEntrega > 0 && (
           <div className="px-4 lg:px-5 py-3 border-t border-line text-legenda text-dim2 leading-relaxed">
             * {fila.semDiaDaEntrega} {fila.semDiaDaEntrega === 1 ? 'pedido ainda não tem' : 'pedidos ainda não têm'} o dia da entrega

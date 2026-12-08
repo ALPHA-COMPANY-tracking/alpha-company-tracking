@@ -160,7 +160,7 @@ export function CustoModal({
           )}
           <button
             onClick={() => salvar(true)}
-            className="px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold"
+            className="px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold"
           >
             Salvar
           </button>

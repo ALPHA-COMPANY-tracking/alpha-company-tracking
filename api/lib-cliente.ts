@@ -127,12 +127,12 @@ export function textoDoAlerta(
     const [, m, d] = String(o.data ?? '').split('-');
     return ` no #${o.internal_id ?? '?'}${d ? ` (${d}/${m})` : ''}`;
   };
-  if (nivel === 'roubo') return `🚨 Cliente com ROUBO${ref((s) => ROUBO.test(s))} — confirme antes de enviar.`;
-  if (nivel === 'frustracao') return `⚠️ Cliente já frustrou${ref((s) => FRUSTRACAO.test(s))} — confirme antes de enviar.`;
+  if (nivel === 'roubo') return `Cliente com roubo${ref((s) => ROUBO.test(s))}. Confirme antes de enviar.`;
+  if (nivel === 'frustracao') return `Cliente já frustrou${ref((s) => FRUSTRACAO.test(s))}. Confirme antes de enviar.`;
   if (nivel === 'duplicado') {
-    return `⚠️ Possível pedido DUPLICADO: a cliente já tem pedido em aberto${ref((s, outro) => !outro && !!s && !PAGO.has(s))}.`;
+    return `Possível pedido duplicado: a cliente já tem pedido em aberto${ref((s, outro) => !outro && !!s && !PAGO.has(s))}.`;
   }
-  if (nivel === 'whatsapp') return `⚠️ Mesmo WhatsApp de outra cliente (outro CPF)${ref((_s, outro) => outro)} — confirme quem é.`;
+  if (nivel === 'whatsapp') return `Mesmo WhatsApp de outra cliente (outro CPF)${ref((_s, outro) => outro)}. Confirme quem é.`;
   return `Cliente já comprou e pagou${ref((s) => PAGO.has(s))} (recompra).`;
 }
 

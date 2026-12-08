@@ -260,7 +260,7 @@ export function FacebookScreen() {
             <button
               onClick={sincronizar}
               disabled={ocupado !== null}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-60"
             >
               <RefreshCw size={15} className={ocupado === 'sincronizar' ? 'animate-spin' : ''} />
               Sincronizar agora
@@ -343,7 +343,7 @@ export function FacebookScreen() {
                         <td className="pl-4 lg:pl-5 py-3">
                           <span
                             className={`grid place-items-center w-[18px] h-[18px] rounded-full border ${
-                              marcada ? 'bg-gold border-gold text-[#15120a]' : 'border-line2'
+                              marcada ? 'bg-gold border-gold text-ongold' : 'border-line2'
                             }`}
                           >
                             {marcada && <Check size={12} strokeWidth={3} />}
@@ -711,7 +711,7 @@ function CadastroContas({
             <button
               onClick={buscarNomes}
               disabled={ocupado !== null || !bmLimpo}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-50"
             >
               {ocupado === 'buscar' ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
               Buscar nomes
@@ -755,7 +755,7 @@ function CadastroContas({
                     >
                       <span
                         className={`grid place-items-center shrink-0 w-[18px] h-[18px] rounded-full border ${
-                          escolhidas.has(x.id) ? 'bg-gold border-gold text-[#15120a]' : 'border-line2'
+                          escolhidas.has(x.id) ? 'bg-gold border-gold text-ongold' : 'border-line2'
                         }`}
                       >
                         {escolhidas.has(x.id) && <Check size={12} strokeWidth={3} />}
@@ -845,7 +845,7 @@ function CadastroContas({
             <button
               onClick={salvarManual}
               disabled={ocupado !== null || !mId.replace(/\D/g, '')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-[#15120a] bg-gold disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-corpo font-semibold text-ongold bg-gold disabled:opacity-50"
             >
               {ocupado === 'manual' ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
               Cadastrar conta

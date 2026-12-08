@@ -116,7 +116,7 @@ export function CustosScreen({ periodo }: { periodo: Periodo }) {
         </button>
         <button
           onClick={abrirAdd}
-          className="inline-flex items-center gap-2 text-[#15120a] px-4 py-2 rounded-lg text-corpo font-semibold bg-gold"
+          className="inline-flex items-center gap-2 text-ongold px-4 py-2 rounded-lg text-corpo font-semibold bg-gold"
         >
           <Plus size={15} /> Adicionar custo
         </button>

@@ -17,11 +17,11 @@ export type PresetPeriodo =
 export const PRESETS: { id: PresetPeriodo; label: string }[] = [
   { id: 'hoje', label: 'Hoje' },
   { id: 'ontem', label: 'Ontem' },
-  { id: '7d', label: '7D' },
-  { id: '30d', label: '30D' },
+  { id: '7d', label: '7 dias' },
+  { id: '30d', label: '30 dias' },
   { id: 'mes_atual', label: 'Este mês' },
   { id: 'mes_passado', label: 'Mês passado' },
-  { id: 'personalizado', label: 'Custom' },
+  { id: 'personalizado', label: 'Datas' },
 ];
 
 export function periodoDoPreset(preset: PresetPeriodo, hoje: IsoDate = hojeIso()): Periodo {

@@ -35,6 +35,8 @@ export default {
         gold: 'rgb(var(--gold) / <alpha-value>)',
         gold2: 'rgb(var(--gold2) / <alpha-value>)',
         gold3: 'rgb(var(--gold3) / <alpha-value>)',
+        // Texto escuro sobre o dourado liso (botão principal).
+        ongold: '#15120a',
         // Semânticas: só onde a cor tem significado.
         grn: '#34d399', // entrou / melhorou
         red: '#fb7185', // saiu / piorou

@@ -51,7 +51,7 @@ describe('código do CPF e do WhatsApp', () => {
   it('servidor: roubo > frustração > duplicado > recompra, com o número no aviso', () => {
     const roubo = [{ internal_id: 1296, status: 'roubo', data: '2026-09-16' }, { internal_id: 1300, status: 'pagos', data: '2026-09-18' }];
     expect(nivelServidor(roubo)).toBe('roubo');
-    expect(textoDoAlerta('roubo', roubo)).toBe('🚨 Cliente com ROUBO no #1296 (16/09) — confirme antes de enviar.');
+    expect(textoDoAlerta('roubo', roubo)).toBe('Cliente com roubo no #1296 (16/09). Confirme antes de enviar.');
     expect(nivelServidor([{ status: 'devolvido' }, { status: 'enviados' }])).toBe('frustracao');
     expect(nivelServidor([{ status: 'enviados' }])).toBe('duplicado');
     expect(nivelServidor([{ status: 'pagos' }])).toBe('recompra');
